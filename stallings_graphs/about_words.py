@@ -1,0 +1,1004 @@
+# -*- coding: utf-8 -*-
+r"""
+About words, in the context of group theory
+
+A word is a string of characters from either a numerical or an alphabetical set
+of letters: alphabet_type='123' or 'abc'
+
+alphabet_type='123': positive letters form an interval [1,r]. Their inverses (aka
+negative letters) are the corresponding negative integers. The symmetrized
+alphabet is the union of positive and negative letters (zero is NOT a letter).
+The rank of a word is the maximal absolute value of a letter occurring in the word.
+When represented in a (say LaTeX) file (.tex, .pdf), the letters are written
+$a_i$.
+
+alphabet_type='abc': positive letters are lower case (at most 26 letters, a:z)
+and their inverses are the corresponding upper case letters (A:Z).
+
+Automata are DiGraphs whose labels are positive letters (always numerical).
+When they are represented in a (say LaTeX) file (.tex, .pdf),
+alphabet_type='abc' leads to edge labels in (a:z) and alphabet_type='123' leads
+to edge labels of the form $a_i$.
+
+Contains functions to
+- translate a word from one alphabet_type to the other and vice versa
+- test whether a word of alphabet_type '123' is (freely) reduced or
+cyclically reduced
+- freely reduce a word of alphabet_type '123'
+- produce a random word of alphabet_type '123' of given length on a
+given alphabet (given positive integer r)
+- computes the bouquet of a list of Words (of alphabet_type '123' or 'abc')
+- extracts from a DiGraph the list of transitions, determines whether it is
+deterministic and in that case, computes the transition function
+- extracts from a folded DiGraph the corresponding tuples of partial injections
+- shows a rooted DiGraph (using plot), with the root in a different color
+(interesting only for smallish graphs)
+- modifies a rooted DiGraph to be visualized using TikzPicture with alphabet
+type '123' or 'abc'
+- folds a DiGraph, using Nicholas Touikan's algorithm (Intern. J. of Algebra
+and Computation, 2006)
+
+EXAMPLES::
+
+    sage: from FinitelyGeneratedSubgroup.about_words import random_reduced_word
+    sage: L = [random_reduced_word(10,2) for _ in range(6)]
+    sage: from FinitelyGeneratedSubgroup.about_words import NT_fold, bouquet
+    sage: G = bouquet(L)
+    sage: GG = NT_fold(G)
+    sage: GG   # random
+    Looped multi-digraph on 43 vertices
+
+
+AUTHOR:
+
+- Pascal WEIL (2018-06-09): initial version
+  CNRS, Univ. Bordeaux, LaBRI <pascal.weil@cnrs.fr>
+
+"""
+
+from sage.misc.prandom import randint
+from sage.combinat.words.word import Word
+from sage.graphs.digraph import DiGraph
+from sage.sets.disjoint_set import DisjointSet
+from sage.misc.latex import LatexExpr
+
+
+### Letters ###
+
+def positive_letters(r):
+    r"""
+    Assumes that r is a strictly positive integer.
+    Returns [1, ..., r]
+
+    EXAMPLES::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import positive_letters
+        sage: positive_letters(6)
+        [1, 2, 3, 4, 5, 6]
+
+    """
+    return range(1,r + 1)
+
+def negative_letters(r):
+    r"""
+    Assumes that r is a strictly positive integer.
+    Returns [-1, ..., -r]
+
+    EXAMPLES::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import negative_letters
+        sage: negative_letters(6)
+        [-1, -2, -3, -4, -5, -6]
+
+    """
+    return range(-1,-r-1,-1)
+
+def symmetric_alphabet(r):
+    r"""
+    Assumes that r is a strictly positive integer.
+    The full (symmetric) alphabet is [1, ..., r, -1, ..., -r]
+    
+    EXAMPLES::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import symmetric_alphabet
+        sage: symmetric_alphabet(6)
+        [1, 2, 3, 4, 5, 6, -1, -2, -3, -4, -5, -6]
+
+    
+    """
+    L = positive_letters(r)
+    L.extend(negative_letters(r))
+    return L
+
+def inverse_letter(i, check=False):
+    r"""
+    returns the inverse of letter i, whether i is positive or negative
+    
+    EXAMPLES::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import inverse_letter
+        sage: inverse_letter(3)
+        -3
+        sage: inverse_letter(-4)
+        4
+        
+    """
+    return -i
+
+def positive_value(i):
+    r"""
+    Returns i if is a positive letter and inverse_letter(i) otherwise
+    
+    EXAMPLES::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import positive_value
+        sage: positive_value(3)
+        3
+        sage: positive_value(-4)
+        4
+
+    """
+    if i < 0:
+        return inverse_letter(i)
+    else:
+        return i
+
+def translate_character_to_numeric(x):
+    r"""
+    Assumes that x is a character in a:z or A:Z. Returns a numerical
+    value, 1-26 for a-z and the opposite for A:Z
+    
+    EXAMPLES::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import translate_character_to_numeric
+        sage: translate_character_to_numeric('b')
+        2
+        sage: translate_character_to_numeric('D')
+        -4
+
+    """
+    if ord(x) in range(65,91):
+        return -(ord(x) - 64)
+    elif ord(x) in range(97,123):
+        return ord(x) - 96
+    else:
+        raise ValueError('the argument must be a letter in a:z or A:Z')
+
+def translate_numeric_to_character(x):
+    r"""
+    Assumes that x is a non-zero integer between -26 and 26. Returns the
+    corresponding letter (positive numbers to lowercase, negative numbers to
+    uppercase.
+    
+    EXAMPLES::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import translate_numeric_to_character
+        sage: translate_numeric_to_character(16)
+        'p'
+        sage: translate_numeric_to_character(-10)
+        'J'
+    
+    """
+    if x in range(-26,0):
+        return chr(- x + 64)
+    elif x in range(1,27):
+        return chr(x + 96)
+    else:
+        raise ValueError('the argument must be a non-zero integer between -26 and 26')
+
+def alphabetic_inverse(x):
+    r"""
+    Assumes that x is a letter in a:z or A:Z, and returns the same letter in
+    uppercase if x is lowercase, in lowercase if x is uppercase.
+    
+    EXAMPLES::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import alphabetic_inverse
+        sage: alphabetic_inverse('b')
+        'B'
+        sage: alphabetic_inverse('D')
+        'd'
+        
+    """
+    return translate_numeric_to_character(-translate_character_to_numeric(x))
+
+### Words and lists of Words ###
+
+def translate_alphabetic_Word_to_numeric(w):
+    r"""
+    Assumes that w is a Word on alphabet a:z+A:Z. Returns the
+    corresponding Word on alphabet {+/-1, ..., +/-26}.
+    
+    EXAMPLES::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import translate_alphabetic_Word_to_numeric
+        sage: translate_alphabetic_Word_to_numeric(Word('aBBaAc'))
+        word: 1,-2,-2,1,-1,3
+        
+    """
+    u = [translate_character_to_numeric(x) for x in w]
+    return Word(u)
+
+def translate_numeric_Word_to_alphabetic(w):
+    r"""
+    Assumes that w is a Word on alphabet {+/-1, ..., +/-26}. Returns the
+    corresponding Word on alphabet a:z+A:Z.
+    
+    EXAMPLES::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import translate_numeric_Word_to_alphabetic
+        sage: translate_numeric_Word_to_alphabetic(Word([2,-1,-2,3,1,3]))
+        word: bABcac
+        
+    """
+    u = [translate_numeric_to_character(x) for x in w]
+    return Word(u)
+
+def is_valid_Word(w, alphabet_type='123'):
+    r"""
+    Assumes that w is a Word and alphabet_type is either '123' or 'abc'.
+    Returns a boolean, which is True exactly if
+    w is empty,
+    or all the letters in w are non-zero integers and alphabet_type='123',
+    or all the letters in w are a:z+A:Z and alphabet_type='abc'.
+    
+    EXAMPLES::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import is_valid_Word
+        sage: w = Word([2,-1,-2,3,1,3])
+        sage: is_valid_Word(w)
+        True
+        sage: is_valid_Word(Word('bABcac'), alphabet_type='abc')
+        True
+        sage: is_valid_Word(Word([2,-1,-2,0,1,3]))
+        False
+        
+    """
+    from sage.rings.integer_ring import ZZ
+    if (alphabet_type != '123') and (alphabet_type != 'abc'):
+        raise ValueError('the second argument is neither "123" nor "abc".')
+    valid = False
+    if len(w) == 0:
+        valid = True
+   #     print 'true because length 0'
+    if len(w) > 0 and (alphabet_type == '123'):
+        if all((x in ZZ and x != 0) for x in w):
+            valid = True
+    if len(w) > 0 and (alphabet_type == 'abc'):
+        if all(isinstance(x,str) for x in w):
+            L = range(65,91)
+            L.extend(range(97,123))
+            if all(ord(x) in L for x in w):
+                valid = True
+    return valid
+
+def is_valid_list_of_Words(L,alphabet_type='123'):
+    r"""
+    Assumes that L is a list of Words and alphabet_type is either '123' or 'abc'.
+    Returns a boolean, which is True exactly if
+    L is empty,
+    or every word in L is valid with respect to alphabet_type.
+    
+    EXAMPLES::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import is_valid_list_of_Words
+        sage: L = [Word([2,-1,-2,3,1,3]), Word([1,2,-3,1,-1])]
+        sage: is_valid_list_of_Words(L)
+        True
+        sage: L = [Word('bABcac'),'abcBA','baaCB']
+        sage: is_valid_list_of_Words(L, alphabet_type='abc')
+        True
+        
+    """
+    if (alphabet_type != '123') and (alphabet_type != 'abc'):
+        raise ValueError('the second argument is neither "123" nor "abc".')
+    return all(is_valid_Word(w, alphabet_type) for w in L)
+        
+
+def group_inverse(w,alphabet_type='123',check=False):
+    r"""
+    Assumes that w is a Word (the option check verifies that it is valid).
+    Returns the inverse of w (in the free group over A)
+    
+    EXAMPLES ::
+    
+        sage: from FinitelyGeneratedSubgroup.about_words import group_inverse
+        sage: w = Word([3,1,-9,-2,5])
+        sage: group_inverse(w)
+        word: -5,2,9,-1,-3
+
+    """
+    if check == True:
+        if not(is_valid_Word(w,alphabet_type)):
+            raise ValueError('the first argument is not a valid Word of the given alphabet_type')
+    if alphabet_type == 'abc':
+        w1 = translate_alphabetic_Word_to_numeric(w)
+    else:
+        w1 = w
+    v = [inverse_letter(x) for x in w1]
+    v.reverse()
+    if alphabet_type == 'abc':
+        v1 = translate_numeric_Word_to_alphabetic(v)
+    else:
+        v1 = v
+    return Word(v1)
+
+
+def rank(w,check=False):
+    r"""
+    Assumes that w is a Word on some numerical symmetric_alphabet(r)
+    -- the option check verifies that it is the case.
+    Returns the minimum such r.
+    
+    EXAMPLES ::
+        sage: from FinitelyGeneratedSubgroup.about_words import rank
+        sage: w = Word([3,1,-2,-2,5,-3])
+        sage: rank(w)
+        5
+        
+    """
+    if check == True:
+        if not(is_valid_Word(w,alphabet_type='123')):
+            raise ValueError('the argument is not a valid (numerical) Word: probably contains 0, which is not a letter, or is of type "abc".')
+    return max([positive_value(x) for x in w])
+
+
+def is_reduced(w,check=False):
+    r"""
+    Assumes that w is a Word on some numerical symmetric_alphabet(r)
+    -- the option check verifies that it is the case.
+    Returns a boolean: whether the word is group reduced or not.
+    
+    EXAMPLES ::
+        sage: from FinitelyGeneratedSubgroup.about_words import is_reduced
+        sage: w = Word([3,1,-2,-2,5,-3])
+        sage: is_reduced(w)
+        True
+        sage: u = Word([3,1,-2,2,5,-3])
+        sage: is_reduced(u)
+        False
+        
+    """
+    if check == True:
+        if not(is_valid_Word(w,alphabet_type='123')):
+            raise ValueError('the argument is not a valid (numerical) Word: probably contains 0, which is not a letter')
+    if len(w) < 2:
+        return True
+    else:
+        return all(inverse_letter(w[i]) != w[i+1] for i in range(len(w) - 1))
+
+def is_cyclically_reduced(w,check=False):
+    r"""
+    Assumes that w is a Word on some numerical symmetric_alphabet(r)
+    -- the option check verifies that it is the case.
+    Returns a boolean: whether the word is group reduced or not.
+    
+    EXAMPLES ::
+        sage: from FinitelyGeneratedSubgroup.about_words import is_cyclically_reduced
+        sage: w = Word([3,1,-2,-2,5,-3])
+        sage: is_cyclically_reduced(w)
+        False
+        sage: u = Word([3,1,-2,-2,5,3])
+        sage: is_cyclically_reduced(u)
+        True
+        
+    """
+    if check == True:
+        if not(is_valid_Word(w,alphabet_type='123')):
+            raise ValueError('the argument is not a valid (numerical) Word: probably contains 0, which is not a letter')
+    if len(w) < 2:
+        return True
+    else:
+        return is_reduced(w) and inverse_letter(w[0]) != w[-1]
+
+def free_group_reduction(w,check=False):
+    r"""
+    Assumes that w is a Word on some numerical symmetric_alphabet(r)
+    -- the option check verifies that it is the case.
+    Returns a Word, the free group reduction of w.
+    Implements a pushdown automaton
+    
+    EXAMPLES ::
+    
+        sage: from FinitelyGeneratedSubgroup.about_words import free_group_reduction
+        sage: w = Word([3,1,-2,-2,2,1,-1,2,5,-3])
+        sage: free_group_reduction(w)
+            word: 3,1,5,-3
+            
+    """
+    if check == True:
+        if not(is_valid_Word(w,alphabet_type='123')):
+            raise ValueError('the argument is not a valid (numerical) Word: probably contains 0, which is not a letter')
+    if len(w) < 2:
+        return w
+    else:
+        stack = []
+        for i in range(len(w)):
+            if stack == []:
+                stack.append(w[i])
+            elif stack[-1] != inverse_letter(w[i]):
+                stack.append(w[i])
+            else:
+                stack = stack[:-1]
+        return Word(stack)
+
+                
+def random_letter(r):
+    r"""
+    produces a random letter in symmetric_alphabet(r).
+    
+    EXAMPLES ::
+    
+        sage: from FinitelyGeneratedSubgroup.about_words import random_letter
+        sage: random_letter(4)   # random
+        2
+        
+    """
+    a = randint(0,2 * r - 1)
+    return symmetric_alphabet(r)[a]
+
+def random_word(n,r):
+    r"""
+    produces a random Word (not necessarily reduced) of length n
+    over symmetric_alphabet(r).
+    
+    EXAMPLES ::
+    
+        sage: from FinitelyGeneratedSubgroup.about_words import random_word
+        sage: random_word(4,5)   # random
+        Word([2,-1,3,-4,-1])
+        
+    """
+    if n == 0:
+        return []
+    else:
+        return Word([random_letter(r) for _ in range(n)])
+
+def random_reduced_word(n,r):
+    r"""
+    produces a random reduced Word of length n over symmetric_alphabet(r).
+    
+    EXAMPLES ::
+    
+        sage: from FinitelyGeneratedSubgroup.about_words import random_reduced_word
+        sage: random_reduced_word(4,5)   # random
+        Word([2,-1,3,-4,-1])
+    
+
+    """
+    if n == 0:
+        return []
+    else:
+        v = [random_letter(r)]
+        for i in range(1,n):
+            k = symmetric_alphabet(r).index(inverse_letter(v[-1]))
+            x = randint(0,2 * r - 2)
+            if x < k:
+                v.append(symmetric_alphabet(r)[x])
+            else:
+                v.append(symmetric_alphabet(r)[x + 1])
+    return Word(v)
+
+### Automata ###
+
+def bouquet(list_of_Words, alphabet_type='123', check=False):
+    r"""
+    Assumes that the Words in list_of_words are not empty.
+    Produces a DiGraph with numerical edge labels.
+    
+    EXAMPLES::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, transitions
+        sage: L = [[4,1,1,-4], [-4, -2, -1, 2, -1],[4]]
+        sage: G = bouquet(L)
+        sage: G
+        Looped multi-digraph on 8 vertices
+        
+    """
+    if check:
+        if not is_valid_list_of_Words(list_of_Words,alphabet_type):
+            raise ValueError('the first argument is not a valid list of words, with respect to the alphabet type.')
+    if alphabet_type == 'abc':
+        new_list_of_Words = [translate_alphabetic_Word_to_numeric(w) for w in list_of_Words]
+    else:
+        new_list_of_Words = list_of_Words
+    edge_list = []
+    m = 0
+    for u in new_list_of_Words:
+        new_edge_list = []
+        if len(u) == 1:
+            new_edge_list.append([0,0,u[0]])
+        elif len(u) > 1:
+            if u[0] > 0:
+                new_edge_list.append([0,m + 1,u[0]])
+            else:
+                new_edge_list.append([m + 1,0,inverse_letter(u[0])])
+            for i in range(1,len(u) - 1):
+                if u[i] > 0:
+                    new_edge_list.append([m + i,m + i + 1,u[i]])            
+                else:
+                    new_edge_list.append([m + i + 1,m + i,inverse_letter(u[i])])
+            if u[-1] >0:
+                new_edge_list.append([m + len(u) - 1,0,u[-1]])
+            else:
+                new_edge_list.append([0, m + len(u) - 1,inverse_letter(u[-1])])
+        edge_list.extend(new_edge_list)
+        m = m + len(u) - 1
+    
+    vertex_list = range(m + 1)
+
+    G = DiGraph([vertex_list, edge_list], format='vertices_and_edges',
+                loops=True, multiedges=True)
+    return G 
+
+def transitions(digr):
+    r"""
+    Assumes that digr is a DiGraph, with labeled edges
+    and with vertex set of the form range(n).
+    Produces a dictionary {edge labels} --> list of sets:
+    the image of edge label x is a list indexed by the vertex set, where
+    the v-entry is the set of end vertices of x-labeled edges out of v, or
+    is None if that set is empty.
+    
+    EXAMPLES::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, transitions
+        sage: L = [[4,1,1,-4], [-4, -2, -1, 2, -1]]
+        sage: digr = bouquet(L)
+        sage: transitions(digr)
+        {1: [{7}, {2}, {3}, None, None, None, {5}, None],
+         2: [None, None, None, None, None, {4}, {7}, None],
+         4: [{1, 3}, None, None, None, {0}, None, None, None]}
+    """
+    alphabet = set()
+    for x in digr.edge_labels():
+        alphabet.add(x)
+    emptyset = set()
+    transitions_dict = {}
+    for x in alphabet:
+        transitions_dict[x] = [set() for _ in digr.vertices()]
+    for e in digr.edges():
+        transitions_dict[e[2]][e[0]].add(e[1])
+    for x in alphabet:
+        for v in digr.vertices():
+            if len(transitions_dict[x][v]) == 0:
+                transitions_dict[x][v] = None
+    return transitions_dict
+
+def is_deterministic(digr):
+    r"""
+    Assumes that digr is a DiGraph, with labeled edges
+    and with vertex set of the form range(n)
+    Produces a boolean
+    
+        EXAMPLES ::
+        
+        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, is_deterministic
+        sage: L = [[3,1,1,-3], [-3, -2, -1, 2, -1]]
+        sage: digr = bouquet(L)
+        sage: is_deterministic(digr)
+        False
+    """
+    determin = True
+    for L in transitions(digr).values():
+        for x in L:
+            if x != None and len(x) > 1:
+                determin = False
+    return determin
+    
+def transition_function(digr):
+    r"""
+    Assumes that digr is a deterministic DiGraph, with edge labels all >=0.
+    Produces a dictionary {edge labels} --> {list of 'vertices or None'}:
+    the image of edge label a is a list indexed by the vertex set, where
+    the v-entry is None if one cannot read a from v, and the result of the
+    a-transition from v otherwise.
+    In other words, we check whether digr is deterministic (guard) and then
+    transforms the dictionary produced by transitions(digr).
+    
+    EXAMPLES ::
+
+        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, transition_function
+        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[-1,2,-3,-3,1]]
+        sage: digr = bouquet(L)
+        sage: transition_function(digr)
+        {1: [5, 2, None, None, 3, None, None, 6, 9, None, 0, None, None, 0],
+         2: [None, None, None, 2, None, 6, None, None, 7, 0, 11, None, None, None],
+         3: [1, None, None, None, 0, None, None, None, None, None, None, None, 11, 12]}
+         """
+    D = transitions(digr)
+    E = {}
+    if not is_deterministic(digr):
+        raise ValueError('the argument is not a deterministic DiGraph')
+    else:
+        for a in D.keys():
+            M = [None for _ in D[a]]
+            for i,x in enumerate(D[a]):
+                if x != None:
+                    M[i] = x.pop()
+            E[a] = M
+    return E
+
+def DiGraph_to_partial_injections(G):
+    r"""
+    Assumes that G is a folded DiGraph with edge labels in [1..r] and 
+    vertex set [0..n-1] (r and n not given).
+    Returns the r-tuple of partial injections induced by edge 
+    labels 1, 2, ..., r, respectively.
+    
+    EXAMPLES ::
+    
+        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, NT_fold, DiGraph_to_partial_injections
+        sage: L = [[3,1,-2,-1,-3],[-1,2,-1,-2,1,2],[3,2,-3,-3,1]]
+        sage: G = bouquet(L)
+        sage: GG = NT_fold(G)
+        sage: DiGraph_to_partial_injections(GG)
+        [[None, 2, None, 0, None, 4, 7, None, None, None],
+         [None, 8, 2, 4, None, None, 5, 0, None, None],
+         [1, None, None, 9, None, None, None, None, None, 8]]
+    
+    """
+    r = max(G.edge_labels())
+    n = len(G.vertices())
+    pinj = [[] for _ in range(r)]
+    for i in range(r):
+        pinj[i] = [None for _ in range(n)]
+    for [p,q,i] in G.edges():
+        pinj[i - 1][p] = q
+    return pinj
+
+### Showing an automaton
+
+def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz'):
+    r"""
+    G is assumed to be a DiGraph with numerical edge labels.
+    The variable alphabet_type decides whether these labels will appear
+    as a_1,...,a_r (alphabet_type='123') or as a,b,c,...,z (alphabet_type='abc').
+    The variable visu_tools chooses the appropriate format to deal with
+    the plot method for graphs (visu_tool='plot') or for Sébastien Labbé's
+    TikzPicture method (visu_tool='tikz'). 
+        
+    EXAMPLES::
+    
+        sage: from FinitelyGeneratedSubgroup.about_words import prepare4visualization_graph, bouquet, NT_fold, show_rooted_graph
+        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
+        sage: G = bouquet(L)
+        sage: GG = NT_fold(G)
+        sage: GGG = prepare4visualization_graph(GG,alphabet_type='abc',visu_tool='plot')
+        sage: show_rooted_graph(GGG,0)
+        Graphics object consisting of 41 graphics primitives
+        
+    ::
+    
+        sage: GGG = prepare4visualization_graph(GG,alphabet_type='abc',visu_tool='tikz')
+        sage: from slabbe import TikzPicture
+        sage: t = TikzPicture.from_graph(GGG, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
+        sage: t.tex()         # not tested
+        sage: t.pdf()         # not tested
+        sage: t.png()         # not tested
+    
+    TESTS:
+
+    Dear User, we make sure that production of images works::
+    
+        sage: _ = t.tex()
+        sage: _ = t.pdf(view=False)
+        sage: _ = t.png(view=False)
+    
+    """
+    if alphabet_type == '123':
+        if visu_tool == 'plot':
+            edges = [(a,b,'$a_{}$'.format(c)) for (a,b,c) in G.edges()]
+        elif visu_tool == 'tikz':
+            edges = [(a,b,LatexExpr('a_{}'.format(c))) for (a,b,c) in G.edges()]
+        else:
+            raise ValueError('the 3rd argument must be "plot" or "tikz"')
+    elif alphabet_type == 'abc':
+        if visu_tool == 'plot':
+            edges = [(a,b,translate_numeric_to_character(c)) for (a,b,c) in G.edges()]
+        elif visu_tool == 'tikz':
+            edges = [(a,b,LatexExpr(translate_numeric_to_character(c))) for (a,b,c) in G.edges()]
+        else:
+            raise ValueError('the 3rd argument must be "plot" or "tikz"')
+    else:
+        raise ValueError('the 2rd argument must be "123" or "abc"')
+    return DiGraph(edges, format='list_of_edges', loops=True, multiedges=True)
+
+def show_rooted_graph(G,base_vertex=0):
+    r"""
+    uses the graph.plot function to show the DiGraph G.
+    The declared base_vertex is colored green, the others are colored white.
+        
+    EXAMPLES ::
+    
+        sage: from FinitelyGeneratedSubgroup.about_words import show_rooted_graph, bouquet, NT_fold
+        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
+        sage: G = bouquet(L)
+        sage: GG = NT_fold(G)
+        sage: show_rooted_graph(GG, base_vertex=0)
+        Graphics object consisting of 41 graphics primitives
+
+    """
+    V = G.vertices()
+#    print V
+    V.remove(base_vertex)
+#    print V
+    return G.plot(vertex_colors = {"green" : [base_vertex], "white" : V}, edge_labels=True, spring = True)
+
+
+
+### Folding ###
+# Leads to the function NT_fold(G), which implements the folding algorithm
+# (on a DiGraph with ***numerical*** edge labels) given in [Nicholas Touikan.
+# Intern. J. Algebra and Computation, vol 16, 2006, pages 1031--1045].
+# This algorithm is supposed to have time complexity O(n log^*n).
+
+    
+def NT_data_structures_initialization(digr):
+    r"""
+    The idea is that digr is a labeled DiGraph, with vertex set of the form [0..n-1]
+    and edges labeled by integers in [1..r].
+    Returns a dictionary of dictionaries representing the edges of digr
+    and a DisjointSet, initially set to be the vertices of digr.
+    The DisjointSet allows an implementation of the union-find algorithm.
+    The dictionary of dictionaries is a variant of the data structures
+    used by Nicholas Touikan in his folding algorithm.
+    
+    EXAMPLES ::
+    
+        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, NT_data_structures_initialization
+        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
+        sage: G = bouquet(L)
+        sage: NT_data_structures_initialization(G)
+        (3,
+         {{0}, {10}, {11}, {12}, {13}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}},
+         {1: {0: [{13}, {5, 10}],
+           1: [set(), {2}],
+           2: [{1}, set()],
+           3: [{4}, set()],
+           4: [set(), {3}],
+           5: [{0}, set()],
+           6: [{7}, set()],
+           7: [set(), {6}],
+           8: [set(), {9}],
+           9: [{8}, set()],
+           10: [{0}, set()],
+           11: [set(), set()],
+           12: [set(), set()],
+           13: [set(), {0}]},
+          2: {0: [{9}, set()],
+           1: [set(), set()],
+           2: [{3}, set()],
+           3: [set(), {2}],
+           4: [set(), set()],
+           5: [set(), {6}],
+           6: [{5}, set()],
+           7: [{8}, set()],
+           8: [set(), {7}],
+           9: [set(), {0}],
+           10: [set(), {11}],
+           11: [{10}, set()],
+           12: [set(), set()],
+           13: [set(), set()]},
+          3: {0: [{4}, {1}],
+           1: [{0}, set()],
+           2: [set(), set()],
+           3: [set(), set()],
+           4: [set(), {0}],
+           5: [set(), set()],
+           6: [set(), set()],
+           7: [set(), set()],
+           8: [set(), set()],
+           9: [set(), set()],
+           10: [set(), set()],
+           11: [{12}, set()],
+           12: [{13}, {11}],
+           13: [set(), {12}]}})
+    
+    """
+    # r is the maximum (numeric) value of the edge labels of digr.
+    r = max(digr.edge_labels())
+    # NT_vertices initially holds the partition of the vertex set of digr,
+    # each in its own singleton
+    NT_vertices = DisjointSet(digr.vertices())
+    ### NT_rank maps every vertex to an integer, its depth in the tree
+    ### underlying the DisjointSet (union-find) data structure NT_vertices
+    ### NT_rank = [0 for _ in digr.vertices()]
+    # NT_edge_structure is a dictionary, whose keys are the alphabet letters.
+    # The i-entry is a dictionary whose keys are the vertices.
+    # NT_edge_structure[i][u] is a list [incoming,outgoing], where incoming is 
+    # the set of initial vertices of i-labeled edges ending at u; and
+    # outgoing is the set of terminal vertices of i-labeled edges starting at u.
+    NT_edge_structure = {i:{u: [set(),set()] for u in digr.vertices()} for i in positive_letters(r)}
+    for e in digr.edges():
+        NT_edge_structure[e[2]][e[1]][0].add(e[0])
+        NT_edge_structure[e[2]][e[0]][1].add(e[1])
+
+    return r,NT_vertices,NT_edge_structure
+
+def NT_is_vertex_unfolded(v,NT_vertices,NT_edge_structure):
+    r"""
+    On the basis of the NT_vertices, NT_edge_structure data structures
+    (associated with a DiGraph digr), one detects
+    whether the root w of vertex v (in the DisjointSet NT_vertices)
+    is unfolded. This is the case exactly if,
+    for some letter i, NT_edge_structure[i][w][0] or
+    NT_edge_structure[i][w][1] has 2 elements or more --- after updating
+    these sets using the NT_vertices.find( ) operator.
+    
+    Returns True if the root of v is unfolded, False otherwise.
+    
+    EXAMPLES ::
+    
+        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, NT_data_structures_initialization, NT_is_vertex_unfolded
+        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
+        sage: G = bouquet(L)
+        sage: r,NT_vertices,NT_edge_structure = NT_data_structures_initialization(G)
+        sage: NT_is_vertex_unfolded(0,NT_vertices,NT_edge_structure)
+        True
+        sage: NT_is_vertex_unfolded(2,NT_vertices,NT_edge_structure)
+        False
+    
+    """
+    answer = False
+    w = NT_vertices.find(v)
+    for i in NT_edge_structure.keys():
+        NT_edge_structure[i][w][0] = set([NT_vertices.find(u) for u in NT_edge_structure[i][w][0]])
+        NT_edge_structure[i][w][1] = set([NT_vertices.find(u) for u in NT_edge_structure[i][w][1]])
+        if (len(NT_edge_structure[i][w][0]) > 1) or (len(NT_edge_structure[i][w][1]) > 1):
+            answer = True
+    return answer
+        
+def NT_initially_unfolded_construction(digr,NT_vertices,NT_edge_structure):
+    r"""
+    Returns the set of unfolded vertices in a DiGraph digr, with associated
+    data structure NT_vertices,NT_edge_structure.
+    Meant to be used once, when the input defining a subgroup is a NFA with
+    one initial-final state. (If the DiGraph is a bouquet of freely reduced words,
+    then NT_initially_unfolded could be set immediately to set([0]).)
+    
+    EXAMPLES ::
+    
+        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, NT_data_structures_initialization, NT_initially_unfolded_construction
+        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
+        sage: G = bouquet(L)
+        sage: r,NT_vertices,NT_edge_structure = NT_data_structures_initialization(G)
+        sage: NT_initially_unfolded_construction(G,NT_vertices,NT_edge_structure)
+        {0}
+        
+    """
+    NT_initially_unfolded = set()
+    for v in digr.vertices():
+        if NT_is_vertex_unfolded(v,NT_vertices,NT_edge_structure):
+            NT_initially_unfolded.add(v)
+    return NT_initially_unfolded
+
+
+def NT_fold_edge(NT_vertices,NT_edge_structure,NT_unfolded,u,v1,v2):
+    r"""
+    NT_vertices,NT_edge_structure are the data structures
+    (NT_data_structures_initialization) associated with a DiGraph;
+    NT_unfolded is the current set of unfolded vertices, u sits in that set,
+    a is a letter (a key in NT_edge_structure), v1 and v2 are distinct vertices
+    that are both in NT_edge_structure[a][u][0] (outgoing edges) or both in
+    NT_edge_structure[a][u][1] (incoming edges).
+    
+    Returns updated versions of NT_vertices,NT_edge_structure,NT_unfolded
+    after the a-labeled edges out of u and into v1 and v2 (resp. into u out of
+    v1 and v2) are merged.
+    
+    EXAMPLES ::
+    
+        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, NT_data_structures_initialization, NT_initially_unfolded_construction, NT_fold_edge
+        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
+        sage: G = bouquet(L)
+        sage: r,NT_vertices,NT_edge_structure = NT_data_structures_initialization(G)
+        sage: NT_unfolded = set([0])
+        sage: NT_fold_edge(NT_vertices,NT_edge_structure,NT_unfolded,0,5,10)
+        
+    """
+    # the vertices to be merged are in fact the roots of v1 and v2
+    # in the NT_vertices DisjointSet
+    r1 = NT_vertices.find(v1)
+    r2 = NT_vertices.find(v2)
+    NT_vertices.union(r1,r2)
+    s = NT_vertices.find(r1)
+    # updating the data structure by merging the incoming and outgoing sets
+    # of vertices adjacent to r1 and r2, for each letter (that the purpose
+    # of NT_edge_structure); removing r2 from the set of unfolded vertices
+    # (in case it was there); adding r1 and u to the set of unfolded
+    # vertices if they are still unfolded (note that u was noted as unfolded
+    # at the start, but was popped out of that set (in function NT_fold) when
+    # launching this function).
+    for i in NT_edge_structure.keys():
+        NT_edge_structure[i][s][0] = set(NT_vertices.find(x) for x in NT_edge_structure[i][r1][0].union(NT_edge_structure[i][r2][0]))
+        NT_edge_structure[i][s][1] = set(NT_vertices.find(x) for x in NT_edge_structure[i][r1][1].union(NT_edge_structure[i][r2][1]))
+    NT_unfolded.discard(r1)
+    NT_unfolded.discard(r2)
+#    print 'removed {} and {} from unfolded'.format(r1,r2)
+    if NT_is_vertex_unfolded(s,NT_vertices,NT_edge_structure):
+        NT_unfolded.add(s)
+#        print 'added {} to unfolded'.format(s)
+    if NT_is_vertex_unfolded(u,NT_vertices,NT_edge_structure):
+        NT_unfolded.add(NT_vertices.find(u))
+#        print 'and re-added {} to unfolded'.format(NT_vertices.find(u))
+
+def NT_fold(digr):
+    r"""
+    Returns a DiGraph, the folded version of the DiGraph digr (with
+    base vertex 0).
+    The base vertex after folding is still called 0. The set of vertices
+    is of the form [0..n]: this is not reflecting the name of vertices
+    in the original DiGraph digr -- except for the base vertex.
+    
+    EXAMPLE ::
+        
+        sage: from FinitelyGeneratedSubgroup.about_words import translate_alphabetic_Word_to_numeric, show_rooted_graph, bouquet, NT_fold
+        sage: L1 = ['bABcac','abcBA','baaCB','abABcaCA']
+        sage: L2 = [translate_alphabetic_Word_to_numeric(w) for w in L1]
+        sage: G = bouquet(L2)
+        sage: GG = NT_fold(G)
+        sage: show_rooted_graph(GG, base_vertex=0)
+        Graphics object consisting of 62 graphics primitives
+    
+    """
+    r,NT_vertices,NT_edge_structure = NT_data_structures_initialization(digr)
+    NT_unfolded = NT_initially_unfolded_construction(digr,NT_vertices,NT_edge_structure)
+    while NT_unfolded:
+#        print 'NT_unfolded is', NT_unfolded
+        u = NT_unfolded.pop()
+#        print 'I popped {} from NT_unfolded'.format(u)
+        if NT_is_vertex_unfolded(u,NT_vertices,NT_edge_structure):            
+            a = 1
+            while len(NT_edge_structure[a][u][0]) < 2 and len(NT_edge_structure[a][u][1]) < 2:
+                a = a + 1
+            if len(NT_edge_structure[a][u][0]) > 1:
+                i = 0
+            else:
+                i = 1
+            v1 = NT_edge_structure[a][u][i].pop()
+            v2 = NT_edge_structure[a][u][i].pop()
+#            print 'it turns out I need to merge {} and {}'.format(v1,v2)
+#            print '{} is a root right now?'.format(v1),v1 == NT_vertices.find(v1)
+#            print '{} is a root right now?'.format(v2),v2 == NT_vertices.find(v2)
+            NT_edge_structure[a][u][i].add(v1)
+            NT_edge_structure[a][u][i].add(v2)
+            NT_fold_edge(NT_vertices,NT_edge_structure,NT_unfolded,u,v1,v2)
+ #       else:
+ #           print 'I found a case where a registered unfolded vertex was in fact folded'
+    folded_vertices = NT_vertices.root_to_elements_dict().keys()
+  #  print 'folded_vertices is', folded_vertices
+    folded_edges_temp = set()
+    for a in NT_edge_structure.keys():
+        for u in folded_vertices:
+            for v in NT_edge_structure[a][u][0]:
+                #[0] is incoming
+                folded_edges_temp.add((NT_vertices.find(v),u,a))
+            for v in NT_edge_structure[a][u][1]:
+                #[1] is outgoing
+                folded_edges_temp.add((u,NT_vertices.find(v),a))
+    folded_edges = [x for x in folded_edges_temp]
+#
+# now make sure that the base vertex is still called 0
+    r = NT_vertices.find(0)
+    if r != 0:
+        for i in range(len(folded_edges)):
+            if folded_edges[i][0] == r:
+                folded_edges[i] = [0,folded_edges[i][1],folded_edges[i][2]]
+            if folded_edges[i][1] == r:
+                folded_edges[i] = [folded_edges[i][0],0,folded_edges[i][2]]
+        folded_vertices.remove(r)
+        folded_vertices.append(0)
+#
+# now rename the vertices so that they form an initial segment [0..n]
+    folded_vertices.sort()
+    D = dict()
+    for i,p in enumerate(folded_vertices):
+        D[p] = i
+    newedgelist = []
+    for [p,q,i] in folded_edges:
+        newedgelist.append([D[p],D[q],i])
+    GG = DiGraph([range(len(folded_vertices)),newedgelist], format='vertices_and_edges', loops=True, multiedges=True)
+#
+    return GG
+
