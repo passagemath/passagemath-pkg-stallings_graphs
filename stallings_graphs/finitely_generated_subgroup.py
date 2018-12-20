@@ -19,11 +19,15 @@ EXAMPLES::
     sage: G = FinitelyGeneratedSubgroup.from_generators(gens, alphabet_type='abc')
     sage: G
     A subgroup of the free group of rank 2, whose Stallings graph has 3 vertices
+    
+    ::
 
     sage: gens = [[1,2,5,-1,-2,2,1],[-1,-2,2,3],[1,2,3]]
     sage: G = FinitelyGeneratedSubgroup.from_generators(gens)
     sage: G
     A subgroup of the free group of rank 5, whose Stallings graph has 3 vertices
+    
+    ::
 
     sage: from stallings_graphs.about_words import random_reduced_word, bouquet
     sage: from stallings_graphs import FinitelyGeneratedSubgroup
@@ -33,29 +37,23 @@ EXAMPLES::
     sage: H    # random
     A subgroup of the free group of rank 2, whose Stallings graph has 965 vertices
     
+    ::
+    
     sage: from stallings_graphs import FinitelyGeneratedSubgroup
-    sage: H = FinitelyGeneratedSubgroup.random_instance(880)
+    sage: H = FinitelyGeneratedSubgroup.random_instance(15)
     sage: H
-    A subgroup of the free group of rank 2, whose Stallings graph has 880 vertices
+    A subgroup of the free group of rank 2, whose Stallings graph has 15 vertices
 
 """
 from sage.structure.sage_object import SageObject
-from sage.rings.integer_ring import ZZ
-# from sage.probability.probability_distribution import GeneralDiscreteDistribution
-# from sage.misc.prandom import shuffle, sample, randint
+# from sage.rings.integer_ring import ZZ
 from sage.graphs.digraph import DiGraph
-# from sage.functions.other import binomial, factorial
 from sage.misc.cachefunc import cached_function
-# from random import randrange
 from sage.misc.latex import LatexExpr
-# import itertools
-
-from partial_injections import *
+#
+from partial_injections import PartialInjection
 from about_words import *
 # remplacer * par le nom des fonctions utilisées
-
-
-
 
 
 class FinitelyGeneratedSubgroup(SageObject):
@@ -73,8 +71,7 @@ class FinitelyGeneratedSubgroup(SageObject):
 
     ``FinitelyGeneratedSubgroup`` can be created from:
     
-    - a list of partial injections on n elements (each partial injection
-    is itself a length n list of elements of [n] union 'None')
+    - a list of PartialInjections on n elements
     
     or
 
@@ -91,30 +88,47 @@ class FinitelyGeneratedSubgroup(SageObject):
 
     def __init__(self, partial_injections):
         r"""
-        Creates a FinitelyGeneratedSubgroup by specifying the list of partial_injections
+        Creates a FinitelyGeneratedSubgroup by specifying the list of PartialInjections
         which determine its Stallings graph.
         
-        These partial injections must be on the same base set of the form [0..n-1], and
-        their graph of transitions must be connected, with every vertex except possibly 0
-        of valency at least 2.
+        These PartialInjections must have the same size (= be on the same base set of
+        the form [0..n-1] (n >= 1), and their graph of transitions must be connected,
+        with every vertex except possibly 0 of valency at least 2.
         
         The first property is verified in __init__, the other properties are not verified.
+        
+        An empty list yields the trivial subgroup in the rank 0 free group.
+        A list of r PartialInjections of the form [None] yields the trivial subgroup
+        in the rank r free group.
     
         EXAMPLES::
             
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
             sage: L = [[0,3,None,4,None,2],[None,2,3,None,1,0]]
+            sage: L = [PartialInjection(x) for x in L]
             sage: H = FinitelyGeneratedSubgroup(L)
             sage: H
             A subgroup of the free group of rank 2, whose Stallings graph has 6 vertices
+            
+            ::
+            
+            sage: H = FinitelyGeneratedSubgroup([])
+            sage: H
+            A subgroup of the free group of rank 0, whose Stallings graph has 1 vertices
+            
+            ::
+            
+            sage: H = FinitelyGeneratedSubgroup([PartialInjection([None]),PartialInjection([None])])
+            sage: H
+            A subgroup of the free group of rank 2, whose Stallings graph has 1 vertices
             
         """
 
         if not isinstance(partial_injections, list):
             raise TypeError('partial_injections(={}) must be of type list'.format(partial_injections))
-        if (partial_injections and 
-            any(len(partial_injections[0]) != len(p) for p in partial_injections)):
+        if (partial_injections and any(partial_injections[0].size() != p.size() for p in partial_injections)):
             raise ValueError('all partial injections must have the same length')
+#            
         self._partial_injections = partial_injections
     
     def __repr__(self):
@@ -124,9 +138,10 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         EXAMPLES::
         
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
             sage: L = [[0,3,None,4,None,2],[None,2,3,None,1,0]]
-            sage: H = FinitelyGeneratedSubgroup(L)
+            sage: M = [PartialInjection(x) for x in L]
+            sage: H = FinitelyGeneratedSubgroup(M)
             sage: H
             A subgroup of the free group of rank 2, whose Stallings graph has 6 vertices
             
@@ -142,45 +157,77 @@ class FinitelyGeneratedSubgroup(SageObject):
         each of size 'size'. It is a rejection algorithm: if the tuple does not provide a valid
         FinitelyGeneratedSubgroup, it is tossed and another tuple is drawn, uniformly at random.
         
+        size must be at least 1 (checked by the method) and ambient_rank must be at least 0.
+        
         EXAMPLES::
         
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup
-            sage: H = FinitelyGeneratedSubgroup.random_instance(880)
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+            sage: H = FinitelyGeneratedSubgroup.random_instance(12)
             sage: H
-            A subgroup of the free group of rank 2, whose Stallings graph has 880 vertices
+            A subgroup of the free group of rank 2, whose Stallings graph has 12 vertices
+            
+            ::
+            
+            sage: H = FinitelyGeneratedSubgroup.random_instance(2, ambient_rank = 0)
+            sage: H
+            A subgroup of the free group of rank 0, whose Stallings graph has 1 vertices
             
         """
+        if size < 1:
+            raise ValueError('the first (size) argument must be at least 1')
         counter = 0
         while True:
-            partial_injections = [random_partial_injection(size) for _ in range(ambient_rank)]
+            partial_injections = [PartialInjection.random_instance(size) for _ in range(ambient_rank)]
             H = FinitelyGeneratedSubgroup(partial_injections)
             counter +=1 
             if H.is_valid():
                 if verbose:
-                    print '{} tuple(s) of partial injections was(were) drawn'.format(counter)
+                    print '{} tuple(s) of PartialInjections was(were) drawn'.format(counter)
                 return H
             
 
     @staticmethod
     def from_digraph(G):
         r"""
-        Assumes that G is a DiGraph with edge labels in [1..r]. 
+        Assumes that G is a DiGraph with edge labels in [1..r], whose vertices are a
+        set of non-negative integers including 0. In particular, the empty graph with
+        no vertices is not admissible (not verified by the method).
+        
         Returns the FinitelyGeneratedSubgroup whose Stallings graph is what
-        results from folding G.
+        results from folding G, using vertex 0 as the root.
         
         EXAMPLES::
         
-            sage: from stallings_graphs.about_words import random_reduced_word, bouquet
             sage: from stallings_graphs import FinitelyGeneratedSubgroup
-            sage: L = [random_reduced_word(100,2) for _ in range(10)]
+            sage: from stallings_graphs.about_words import random_word, bouquet
+            sage: L = [random_word(100,2) for _ in range(10)]
             sage: G = bouquet(L)
             sage: H = FinitelyGeneratedSubgroup.from_digraph(G)
             sage: H    # random
-            A subgroup of the free group of rank 2, whose Stallings graph has 965 vertices
+            A subgroup of the free group of rank 2, whose Stallings graph has 450 vertices
+            
+            ::
+            
+            sage: V = [0]
+            sage: E = []
+            sage: G = DiGraph([V,E], format='vertices_and_edges', loops=True, multiedges=True)
+            sage: H = FinitelyGeneratedSubgroup.from_digraph(G)
+            sage: H
+            A subgroup of the free group of rank 0, whose Stallings graph has 1 vertices
+            
+            ::
+            
+            sage: V = [0]
+            sage: E = [(0,0,1)]
+            sage: G = DiGraph([V,E], format='vertices_and_edges', loops=True, multiedges=True)
+            sage: H = FinitelyGeneratedSubgroup.from_digraph(G)
+            sage: H
+            A subgroup of the free group of rank 1, whose Stallings graph has 1 vertices
         
         """
         GG = NT_fold(G)
-        partial_injections = DiGraph_to_partial_injections(GG)
+        GGG = pruning(GG)
+        partial_injections = DiGraph_to_list_of_PartialInjection(GGG)
         return FinitelyGeneratedSubgroup(partial_injections)
     
 
@@ -195,13 +242,31 @@ class FinitelyGeneratedSubgroup(SageObject):
         
             sage: from stallings_graphs import FinitelyGeneratedSubgroup
             sage: gens = ['ab','ba']
-            sage: G = FinitelyGeneratedSubgroup.from_generators(gens, alphabet_type='abc')
-            sage: G
+            sage: H = FinitelyGeneratedSubgroup.from_generators(gens, alphabet_type='abc')
+            sage: H
             A subgroup of the free group of rank 2, whose Stallings graph has 3 vertices
+            
+            ::
+            
             sage: gens = [[1,2,5,-1,-2,2,1],[-1,-2,2,3],[1,2,3]]
-            sage: G = FinitelyGeneratedSubgroup.from_generators(gens)
-            sage: G
+            sage: H = FinitelyGeneratedSubgroup.from_generators(gens)
+            sage: H
             A subgroup of the free group of rank 5, whose Stallings graph has 3 vertices
+            
+            ::
+            
+            sage: L = []
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+            sage: H
+            A subgroup of the free group of rank 0, whose Stallings graph has 1 vertices
+            
+            ::
+            
+            sage: L = [[2]]
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+            sage: H
+            A subgroup of the free group of rank 2, whose Stallings graph has 1 vertices
+            
         """
         
         if alphabet_type == 'abc':
@@ -221,16 +286,31 @@ class FinitelyGeneratedSubgroup(SageObject):
         The edge labels are of the form [1,...,r]
         EXAMPLES::
         
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup
-            sage: H = FinitelyGeneratedSubgroup([[1,2,None,4,5,3],[0,3,4,None,None,None]])
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
+            sage: H = FinitelyGeneratedSubgroup(L)
             sage: G = H.stallings_graph()
+            sage: G
+            Looped multi-digraph on 6 vertices
+            
+            ::
+            
+            sage: L = []
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+            sage: G = H.stallings_graph()
+            sage: G
+            Looped multi-digraph on 1 vertex
 
         """
         edges = []
-        for i,p in enumerate(self._partial_injections):
-            edges.extend([(j,image_j,i + 1) for (j,image_j) in enumerate(p)
-                                        if not image_j is None])
-        G = DiGraph([range(self.stallings_graph_size()), edges], format='vertices_and_edges', loops=True, multiedges=True)
+        vertices = [0]
+        if self._partial_injections:
+            vertices = range(self.stallings_graph_size())
+            partial_injections_as_lists = [pinj._list_of_images for pinj in self._partial_injections]
+            for i,p in enumerate(partial_injections_as_lists):
+                edges.extend([(j,image_j,i + 1) for (j,image_j) in enumerate(p)
+                                            if not image_j is None])
+        G = DiGraph([vertices, edges], format='vertices_and_edges', loops=True, multiedges=True)
         return G
     
     def ambient_group_rank(self):
@@ -240,10 +320,18 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         EXAMPLES::
         
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup
-            sage: H = FinitelyGeneratedSubgroup([[1,2,None,4,5,3],[0,3,4,None,None,None]])
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
+            sage: H = FinitelyGeneratedSubgroup(L)
             sage: H.ambient_group_rank()
             2
+            
+            ::
+            
+            sage: L = []
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+            sage: H.ambient_group_rank()
+            0
 
         """
         return len(self._partial_injections)
@@ -256,13 +344,24 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         EXAMPLES::
         
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup
-            sage: H = FinitelyGeneratedSubgroup([[1,2,None,4,5,3],[0,3,4,None,None,None]])
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
+            sage: H = FinitelyGeneratedSubgroup(L)
             sage: H.stallings_graph_size()
             6
+            
+            ::
+            
+            sage: L = []
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+            sage: H.stallings_graph_size()
+            1
 
         """
-        return len(self._partial_injections[0])   
+        if self._partial_injections:
+            return self._partial_injections[0].size()
+        else:
+            return 1
     
     def rank(self):
         r"""
@@ -272,15 +371,19 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         EXAMPLES::
         
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup
-            sage: H = FinitelyGeneratedSubgroup([[1,2,None,4,5,3],[0,3,4,None,None,None]])
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
+            sage: H = FinitelyGeneratedSubgroup(L)
             sage: H.rank()
             3
+            
+            sage: L = []
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+            sage: H.rank()
+            0
         
         """
-        number_of_edges = 0
-        for p in self._partial_injections:
-            number_of_edges = number_of_edges + domain_size(p)
+        number_of_edges = sum([p.domain_size() for p in self._partial_injections])
         rank = number_of_edges - self.stallings_graph_size() + 1
         return rank
     
@@ -288,7 +391,7 @@ class FinitelyGeneratedSubgroup(SageObject):
         r"""
         returns True or False depending on whether the input indeed defines a
         subgroup:
-        partial_injections must consist of partial injections, the graph they define
+        partial_injections must consist of PartialInjection s, the graph they define
         must be connected, and all the vertices apart from the base vertex
         (vertex #0) must have degree at least 2.
         
@@ -303,17 +406,23 @@ class FinitelyGeneratedSubgroup(SageObject):
 
         EXAMPLES::
         
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup
-            sage: H = FinitelyGeneratedSubgroup([[1,2,None,4,5,3],[0,3,4,None,None,None]])
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
+            sage: H = FinitelyGeneratedSubgroup(L)
             sage: H.is_valid()
             True
-            sage: H = FinitelyGeneratedSubgroup([[1,2,None,4,5,3],[0,2,1,None,4,3]])
-            sage: H.is_valid()
+            
+            ::
+            
+            sage: M = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,2,1,None,4,3])]
+            sage: K = FinitelyGeneratedSubgroup(M)
+            sage: K.is_valid()
             False
 
         """
         
-        b1 = all(is_valid_partial_injection(p) for p in self._partial_injections)
+        from partial_injections import is_valid_partial_injection
+        b1 = all(is_valid_partial_injection(p._list_of_images) for p in self._partial_injections)
         if verbose:
             if not b1:
                 print 'not all given partial injections are truly partial injections'
@@ -353,9 +462,11 @@ class FinitelyGeneratedSubgroup(SageObject):
 
         EXAMPLES ::
             
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup
-            sage: H1 = FinitelyGeneratedSubgroup([[1,2,None,4,5,3],[0,3,4,None,None,None]])
-            sage: H2 = FinitelyGeneratedSubgroup([[1,2,None,5,3,4],[0,3,5,None,None,None]])
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+            sage: L1 = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
+            sage: H1 = FinitelyGeneratedSubgroup(L1)
+            sage: L2 = [PartialInjection([1,2,None,5,3,4]), PartialInjection([0,3,5,None,None,None])]
+            sage: H2 = FinitelyGeneratedSubgroup(L2)
             sage: gens = ['baaaB','aabAB']
             sage: H3 = FinitelyGeneratedSubgroup.from_generators(gens, alphabet_type='abc')
             sage: othergens = ['b','aabaaBA','abaBAA']
@@ -403,49 +514,60 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         EXAMPLES ::
             
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup
-            sage: H1 = FinitelyGeneratedSubgroup([[1,2,None,4,5,3],[0,3,4,None,None,None]])
-            sage: H2 = FinitelyGeneratedSubgroup([[1,2,None,5,3,4],[0,3,5,None,None,None]])
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+            sage: L1 = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
+            sage: H1 = FinitelyGeneratedSubgroup(L1)
+            sage: L2 = [PartialInjection([1,2,None,5,3,4]), PartialInjection([0,3,5,None,None,None])]
+            sage: H2 = FinitelyGeneratedSubgroup(L2)
             sage: H1.is_the_same_as(H2)
             True
             
         """
 
+        result = True
         # first eliminate basic reasons for not being identical subgroups
         b = isinstance(self, FinitelyGeneratedSubgroup) and isinstance(other, FinitelyGeneratedSubgroup)
-        if verbose and not b:
-            print 'one of the arguments is not a FinitelyGeneratedSubgroup'        
-        if b:            
-            b = (self.ambient_group_rank() == other.ambient_group_rank())
-            if verbose and not b:
+        bb = (self.ambient_group_rank() == other.ambient_group_rank())
+        bbb = (self.stallings_graph_size() == other.stallings_graph_size())
+        if not b:
+            if verbose:
+                print 'one of the arguments is not a FinitelyGeneratedSubgroup'        
+            return False
+        bb = (self.ambient_group_rank() == other.ambient_group_rank())
+        if not bb:
+            if verbose:
                 print 'the ambient free groups of the arguments are different.'
-        ambient_rank = self.ambient_group_rank()
-        if b:            
-            b = (self.stallings_graph_size() == other.stallings_graph_size())
-            if verbose and not b:
+            return False
+        bbb = (self.stallings_graph_size() == other.stallings_graph_size())
+        if not bbb:
+            if verbose:
                 print 'the Stallings graphs of the subgroups have different sizes.'
-        size = self.stallings_graph_size()
-        
+            return False
+        #
         # another common reason for not being identical subgroups: the partial
         # injections cannot be translated to one another because they have different
         # orbit profiles (lists of lengths of sequences and of cycles)       
-        if b:
-            s_list1 = [None for _ in range(ambient_rank)]
-            c_list1 = [None for _ in range(ambient_rank)]
-            s_list2 = [None for _ in range(ambient_rank)]
-            c_list2 = [None for _ in range(ambient_rank)]
-            for i in range(ambient_rank):
-                s_list1[i],c_list1[i] = orbit_decomposition(self._partial_injections[i])
-                s_list2[i],c_list2[i] = orbit_decomposition(other._partial_injections[i])
+#        if b and bb and bbb:
+        ambient_rank = self.ambient_group_rank()
+        size = self.stallings_graph_size()
+        s_list1 = [None for _ in range(ambient_rank)]
+        c_list1 = [None for _ in range(ambient_rank)]
+        s_list2 = [None for _ in range(ambient_rank)]
+        c_list2 = [None for _ in range(ambient_rank)]
+        for i in range(ambient_rank):
+            s_list1[i],c_list1[i] = self._partial_injections[i].orbit_decomposition()
+            s_list2[i],c_list2[i] = other._partial_injections[i].orbit_decomposition()
 
-            c_lengths1 = [sorted([len(s) for s in c_list1[i]]) for i in range(ambient_rank)]
-            s_lengths1 = [sorted([len(s) for s in s_list1[i]]) for i in range(ambient_rank)]
-            c_lengths2 = [sorted([len(s) for s in c_list2[i]]) for i in range(ambient_rank)]
-            s_lengths2 = [sorted([len(s) for s in s_list2[i]]) for i in range(ambient_rank)]
+        c_lengths1 = [sorted([len(s) for s in c_list1[i]]) for i in range(ambient_rank)]
+        s_lengths1 = [sorted([len(s) for s in s_list1[i]]) for i in range(ambient_rank)]
+        c_lengths2 = [sorted([len(s) for s in c_list2[i]]) for i in range(ambient_rank)]
+        s_lengths2 = [sorted([len(s) for s in s_list2[i]]) for i in range(ambient_rank)]
 
-            b = (c_lengths1 == c_lengths2) and (s_lengths1 == s_lengths2)
-            if verbose and not b:
+        b = (c_lengths1 == c_lengths2) and (s_lengths1 == s_lengths2)
+        if not b:
+            if verbose:
                 print 'the orbit profiles of the partial injections are different.'
+            return False
 
         # now try to build a permutation sigma, fixing 0 (the base vertex),
         # which maps (conjugates) each partial injection of self to the
@@ -453,35 +575,35 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         # first locate every point in the orbit decompositions of the
         # partial injections of self and other.
-        if b:
-            type1 = [[None for _ in range(size)] for _ in range(ambient_rank)]
-            type2 = [[None for _ in range(size)] for _ in range(ambient_rank)]
-            orbit1 = [[None for _ in range(size)] for _ in range(ambient_rank)]
-            orbit2 = [[None for _ in range(size)] for _ in range(ambient_rank)]
-            location1 = [[None for _ in range(size)] for _ in range(ambient_rank)]
-            location2 = [[None for _ in range(size)] for _ in range(ambient_rank)]
-            for i in range(ambient_rank):
-                for h in range(len(s_list1[i])):
-                    for k in range(len(s_list1[i][h])):
-                        type1[i][s_list1[i][h][k]] = 'seq'
-                        orbit1[i][s_list1[i][h][k]] = h
-                        location1[i][s_list1[i][h][k]] = k
-                for h in range(len(c_list1[i])):
-                    for k in range(len(c_list1[i][h])):
-                        type1[i][c_list1[i][h][k]] = 'cyc'
-                        orbit1[i][c_list1[i][h][k]] = h
-                        location1[i][c_list1[i][h][k]] = k
-            for i in range(ambient_rank):
-                for h in range(len(s_list2[i])):
-                    for k in range(len(s_list2[i][h])):
-                        type2[i][s_list2[i][h][k]] = 'seq'
-                        orbit2[i][s_list2[i][h][k]] = h
-                        location2[i][s_list2[i][h][k]] = k
-                for h in range(len(c_list2[i])):
-                    for k in range(len(c_list2[i][h])):
-                        type2[i][c_list2[i][h][k]] = 'cyc'
-                        orbit2[i][c_list2[i][h][k]] = h
-                        location2[i][c_list2[i][h][k]] = k
+#        if b:
+        type1 = [[None for _ in range(size)] for _ in range(ambient_rank)]
+        type2 = [[None for _ in range(size)] for _ in range(ambient_rank)]
+        orbit1 = [[None for _ in range(size)] for _ in range(ambient_rank)]
+        orbit2 = [[None for _ in range(size)] for _ in range(ambient_rank)]
+        location1 = [[None for _ in range(size)] for _ in range(ambient_rank)]
+        location2 = [[None for _ in range(size)] for _ in range(ambient_rank)]
+        for i in range(ambient_rank):
+            for h in range(len(s_list1[i])):
+                for k in range(len(s_list1[i][h])):
+                    type1[i][s_list1[i][h][k]] = 'seq'
+                    orbit1[i][s_list1[i][h][k]] = h
+                    location1[i][s_list1[i][h][k]] = k
+            for h in range(len(c_list1[i])):
+                for k in range(len(c_list1[i][h])):
+                    type1[i][c_list1[i][h][k]] = 'cyc'
+                    orbit1[i][c_list1[i][h][k]] = h
+                    location1[i][c_list1[i][h][k]] = k
+        for i in range(ambient_rank):
+            for h in range(len(s_list2[i])):
+                for k in range(len(s_list2[i][h])):
+                    type2[i][s_list2[i][h][k]] = 'seq'
+                    orbit2[i][s_list2[i][h][k]] = h
+                    location2[i][s_list2[i][h][k]] = k
+            for h in range(len(c_list2[i])):
+                for k in range(len(c_list2[i][h])):
+                    type2[i][c_list2[i][h][k]] = 'cyc'
+                    orbit2[i][c_list2[i][h][k]] = h
+                    location2[i][c_list2[i][h][k]] = k
 
         # now attempt to construct the conjugation permutation (unique if
         # it exists): start with sigma[0] = 0, and then explore along the
@@ -492,48 +614,48 @@ class FinitelyGeneratedSubgroup(SageObject):
         # Since the Stallings graphs of self and other are connected, this 
         # results in exploring all vertices and, either finding a contradiction
         # or constructing a permutation
-        if b:
-            sigma = [0]
-            sigma.extend([None for _ in range(1,size)])
-            new_domain = set()
-            new_domain.add(0)
-            while new_domain and b:        
-                x = new_domain.pop()
-                for i in range(ambient_rank):
-                    if type1[i][x] == 'seq':
-                        if type2[i][sigma[x]] == 'cyc':
-                            b = False
-                        elif len(s_list1[i][orbit1[i][x]]) != len(s_list2[i][orbit2[i][sigma[x]]]):
-                            b = False
-                        elif location1[i][x] != location2[i][sigma[x]]:
-                            b = False                    
-                        else:
-                            for y in range(len(s_list1[i][orbit1[i][x]])):
-                                if sigma[s_list1[i][orbit1[i][x]][y]] != None:
-                                    if sigma[s_list1[i][orbit1[i][x]][y]] != s_list2[i][orbit2[i][sigma[x]]][y]:
-                                        b = False
-                                else:
-                                    sigma[s_list1[i][orbit1[i][x]][y]] = s_list2[i][orbit2[i][sigma[x]]][y]
-                                    new_domain.add(s_list1[i][orbit1[i][x]][y])
-                                        
-                    if type1[i][x] == 'cyc':
-                        if type2[i][sigma[x]] == 'seq':
-                            b = False
-                        elif len(c_list1[i][orbit1[i][x]]) != len(c_list2[i][orbit2[i][sigma[x]]]):
-                            b = False
-                        else:
-                            if location1[i][x] > location2[i][sigma[x]]:
-                                cycle3 = [c_list2[i][orbit2[i][sigma[x]]][z] for z in range(location2[i][sigma[x]] - location1[i][x], len(c_list1[i][orbit1[i][x]]) + location2[i][sigma[x]] - location1[i][x])]
+#        if b:
+        sigma = [0]
+        sigma.extend([None for _ in range(1,size)])
+        new_domain = set()
+        new_domain.add(0)
+        while new_domain and b:        
+            x = new_domain.pop()
+            for i in range(ambient_rank):
+                if type1[i][x] == 'seq':
+                    if type2[i][sigma[x]] == 'cyc':
+                        b = False
+                    elif len(s_list1[i][orbit1[i][x]]) != len(s_list2[i][orbit2[i][sigma[x]]]):
+                        b = False
+                    elif location1[i][x] != location2[i][sigma[x]]:
+                        b = False                    
+                    else:
+                        for y in range(len(s_list1[i][orbit1[i][x]])):
+                            if sigma[s_list1[i][orbit1[i][x]][y]] != None:
+                                if sigma[s_list1[i][orbit1[i][x]][y]] != s_list2[i][orbit2[i][sigma[x]]][y]:
+                                    b = False
                             else:
-                                cycle3 = [c_list2[i][orbit2[i][sigma[x]]][z] for z in range(location2[i][sigma[x]] - location1[i][x] - len(c_list1[i][orbit1[i][x]]), location2[i][sigma[x]] - location1[i][x])]
-                            for y in range(len(c_list1[i][orbit1[i][x]])):
-                                if sigma[c_list1[i][orbit1[i][x]][y]] != None:
-                                    if sigma[c_list1[i][orbit1[i][x]][y]] != cycle3[y]:
-                                        b = False
-                                else:
-                                    sigma[c_list1[i][orbit1[i][x]][y]] = cycle3[y]
-                                    new_domain.add(c_list1[i][orbit1[i][x]][y])
-                    
+                                sigma[s_list1[i][orbit1[i][x]][y]] = s_list2[i][orbit2[i][sigma[x]]][y]
+                                new_domain.add(s_list1[i][orbit1[i][x]][y])
+                                    
+                if type1[i][x] == 'cyc':
+                    if type2[i][sigma[x]] == 'seq':
+                        b = False
+                    elif len(c_list1[i][orbit1[i][x]]) != len(c_list2[i][orbit2[i][sigma[x]]]):
+                        b = False
+                    else:
+                        if location1[i][x] > location2[i][sigma[x]]:
+                            cycle3 = [c_list2[i][orbit2[i][sigma[x]]][z] for z in range(location2[i][sigma[x]] - location1[i][x], len(c_list1[i][orbit1[i][x]]) + location2[i][sigma[x]] - location1[i][x])]
+                        else:
+                            cycle3 = [c_list2[i][orbit2[i][sigma[x]]][z] for z in range(location2[i][sigma[x]] - location1[i][x] - len(c_list1[i][orbit1[i][x]]), location2[i][sigma[x]] - location1[i][x])]
+                        for y in range(len(c_list1[i][orbit1[i][x]])):
+                            if sigma[c_list1[i][orbit1[i][x]][y]] != None:
+                                if sigma[c_list1[i][orbit1[i][x]][y]] != cycle3[y]:
+                                    b = False
+                            else:
+                                sigma[c_list1[i][orbit1[i][x]][y]] = cycle3[y]
+                                new_domain.add(c_list1[i][orbit1[i][x]][y])
+                
         if verbose:
             if b:
                 print 'The permutation {} conjugates H1 to H2.'.format(sigma)
@@ -555,8 +677,9 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         EXAMPLE ::
         
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup
-            sage: H = FinitelyGeneratedSubgroup([[1,2,None,4,5,3],[0,3,4,None,None,None]])
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
+            sage: H = FinitelyGeneratedSubgroup(L)
             sage: H.show_Stallings_graph(alphabet_type='abc',visu_tool='plot')
             Graphics object consisting of 28 graphics primitives
         
@@ -591,9 +714,11 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         EXAMPLE ::
         
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup
-            sage: H1 = FinitelyGeneratedSubgroup([[1,2,None,4,5,3],[0,3,4,None,None,None]])
-            sage: H2 = FinitelyGeneratedSubgroup([[1,2,None,5,3,4],[0,3,5,None,None,None]])
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+            sage: L1 = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
+            sage: H1 = FinitelyGeneratedSubgroup(L1)
+            sage: L2 = [PartialInjection([1,2,None,5,3,4]), PartialInjection([0,3,5,None,None,None])]
+            sage: H2 = FinitelyGeneratedSubgroup(L2)
             sage: H1.is_the_same_as2(H2)
             True
             
@@ -611,35 +736,144 @@ class FinitelyGeneratedSubgroup(SageObject):
         return reponse            
         
 
-    def relabeling(self, R):
+    def basis(self, alphabet_type = '123'):
         r"""
-        Produces a new subgroup, obtained by relabeling the vertices of the 
-        Stallings graph of self using the permutation R. (No verification is
-        made that R is indeed a permutation.)
-        
-        It is the same subgroup if R fixes 0.
+        H is assumed to be a FinitelyGeneratedSubgroup. The output is
+        a list of Words which form a basis of H.
         
         EXAMPLES::
         
             sage: from stallings_graphs import FinitelyGeneratedSubgroup
-            sage: H1 = FinitelyGeneratedSubgroup([[1,2,None,4,5,3],[0,3,4,None,None,None]])
-            sage: R = [0,2,4,1,5,3]
-            sage: H2 = H1.relabeling(R)
-            sage: H2
-            A subgroup of the free group of rank 2, whose Stallings graph has 6 vertices
-            sage: H1 == H2
-            True
+            sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+            sage: H.basis()
+            [word: -3,1,2,-1,-3, word: -1,3,3,-2,-1, word: -2,-1,2,1,-2,-1]
+            
+            ::
+            
+            sage: H = FinitelyGeneratedSubgroup.random_instance(6)
+            sage: H.basis() # random
             
         """
-
-        size = self.stallings_graph_size()
-        ambient_rank = self.ambient_group_rank()        
-        pinj = [[None for _ in range(size)] for _ in range(ambient_rank)]
-        for i in range(ambient_rank):
-            for j in range(size):
-                if self._partial_injections[i][j] != None:
-                    pinj[i][R[j]] = R[self._partial_injections[i][j]]
+        G = self.stallings_graph()
+        T,L,D = spanning_tree_and_paths(G)
+        basis = []
+        edge_set = set(G.edges()).difference(set(T.edges()))
+        for e in edge_set:
+            w = D[e[0]] + Word([e[2]]) + group_inverse(D[e[1]])
+            if alphabet_type == 'abc':
+                w = translate_numeric_Word_to_alphabetic(w)
+            basis.append(w)
+        return basis
+    
+    def intersection(self, K):
+        r"""
+        H (self), K are assumed to be FinitelyGeneratedSubgroup, representing subgroups of,
+        respectively the rank rH free group and the rank rK free group.
+        We understand both to be subgroups of the rank r free group, where r = max(rH,rK).
+        
+        Outputs the FinitelyGeneratedSubgroup representing the intersection of H and K, in the
+        rank r free group.
+        
+        EXAMPLES ::
+        
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup
+            sage: L = [[2,1,-2,2,1,-2], [2,3,1,-3,3,1,-2]]
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+            sage: M = ['ab','ba', 'bdaB']
+            sage: K = FinitelyGeneratedSubgroup.from_generators(M, alphabet_type = 'abc')
+            sage: H.intersection(K)
+            A subgroup of the free group of rank 4, whose Stallings graph has 1 vertices
+            
+            ::
+            
+            sage: L = ['ab', 'aaBa', 'bbAb']
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = 'abc')
+            sage: M = ['ab', 'bbbb', 'baba', 'aa']
+            sage: K = FinitelyGeneratedSubgroup.from_generators(M, alphabet_type = 'abc')
+            sage: S = H.intersection(K)
+            sage: S.basis()
+            [word: 12, word: 2121, word: -1,2,-1,-1, word: 2,1,-2,1,-2,-2]
+    
+        """
+        r = max(self.ambient_group_rank(),K.ambient_group_rank())
+        GH = self.stallings_graph()
+        GK = K.stallings_graph()
+        GHK = fibered_product(GH,GK)
+        V = GHK.connected_component_containing_vertex((0,0))
+        G = GHK.subgraph(V)
+        G = normalize_vertex_names(G)
+        G = pruning(G)
+        n = len(G.vertices())
+        pinj = [PartialInjection([None for _ in range(n)]) for _ in range(r)]
+        if G.edges():
+            PI = DiGraph_to_list_of_PartialInjection(G)
+            for a in range(len(PI)):
+                pinj[a] = PI[a]
         return FinitelyGeneratedSubgroup(pinj)
+    
+    def is_malnormal(self):
+        r"""
+        H is assumed to be a FinitelyGeneratedSubgroup, representing a subgroup of
+        the rank rH free group F.
+    
+        Outputs a Boolean stating whether H is malnormal in F.
+    
+        FUTURE WORK
+        
+        Think of adding a certificate (or witness) option: if the subgroup is not malnormal,
+        give a Word u which labels a loop at two vertices, or such that the intersection of H
+        and H^u is non-trivial.
+        
+        EXAMPLES ::
+    
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup
+            sage: L = [[2,1,-2,2,1,-2], [2,3,1,-3,3,1,-2]]
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+            sage: H.is_malnormal()
+            False
+            
+            ::
+            
+            sage: L = ['ab', 'aaBa', 'bbAb']
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = 'abc')
+            sage: H.is_malnormal()
+            False
+            
+            ::
+            
+            sage: M = ['ab', 'bbbb', 'baba', 'aa']
+            sage: K = FinitelyGeneratedSubgroup.from_generators(M, alphabet_type = 'abc')
+            sage: K.is_malnormal()
+            False
+            
+            ::
+            
+            sage: H = FinitelyGeneratedSubgroup.from_generators(['a'], alphabet_type = 'abc')
+            sage: H.is_malnormal()
+            True
+            
+            ::
+            
+            sage: H = FinitelyGeneratedSubgroup([])
+            sage: H.is_malnormal()
+            True
+    
+        """
+        G = self.stallings_graph()
+        GG = fibered_product(G,G)
+        SCC = GG.connected_components()
+        baseSCC = GG.connected_component_containing_vertex((0,0))
+        SCC.remove(baseSCC)    
+        result = True
+        for V in SCC:
+            GV = GG.subgraph(V)
+            if len(GV.edges()) - len(V) + 1 > 0:
+                result = False
+        return result
+    
+
+
     
 
                     

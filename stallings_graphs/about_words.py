@@ -40,9 +40,9 @@ and Computation, 2006)
 
 EXAMPLES::
 
-    sage: from FinitelyGeneratedSubgroup.about_words import random_reduced_word
+    sage: from stallings_graphs.about_words import random_reduced_word
     sage: L = [random_reduced_word(10,2) for _ in range(6)]
-    sage: from FinitelyGeneratedSubgroup.about_words import NT_fold, bouquet
+    sage: from stallings_graphs.about_words import NT_fold, bouquet
     sage: G = bouquet(L)
     sage: GG = NT_fold(G)
     sage: GG   # random
@@ -61,6 +61,8 @@ from sage.combinat.words.word import Word
 from sage.graphs.digraph import DiGraph
 from sage.sets.disjoint_set import DisjointSet
 from sage.misc.latex import LatexExpr
+#
+from partial_injections import PartialInjection
 
 
 ### Letters ###
@@ -72,7 +74,7 @@ def positive_letters(r):
 
     EXAMPLES::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import positive_letters
+        sage: from stallings_graphs.about_words import positive_letters
         sage: positive_letters(6)
         [1, 2, 3, 4, 5, 6]
 
@@ -86,7 +88,7 @@ def negative_letters(r):
 
     EXAMPLES::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import negative_letters
+        sage: from stallings_graphs.about_words import negative_letters
         sage: negative_letters(6)
         [-1, -2, -3, -4, -5, -6]
 
@@ -100,7 +102,7 @@ def symmetric_alphabet(r):
     
     EXAMPLES::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import symmetric_alphabet
+        sage: from stallings_graphs.about_words import symmetric_alphabet
         sage: symmetric_alphabet(6)
         [1, 2, 3, 4, 5, 6, -1, -2, -3, -4, -5, -6]
 
@@ -116,7 +118,7 @@ def inverse_letter(i, check=False):
     
     EXAMPLES::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import inverse_letter
+        sage: from stallings_graphs.about_words import inverse_letter
         sage: inverse_letter(3)
         -3
         sage: inverse_letter(-4)
@@ -131,7 +133,7 @@ def positive_value(i):
     
     EXAMPLES::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import positive_value
+        sage: from stallings_graphs.about_words import positive_value
         sage: positive_value(3)
         3
         sage: positive_value(-4)
@@ -150,7 +152,7 @@ def translate_character_to_numeric(x):
     
     EXAMPLES::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import translate_character_to_numeric
+        sage: from stallings_graphs.about_words import translate_character_to_numeric
         sage: translate_character_to_numeric('b')
         2
         sage: translate_character_to_numeric('D')
@@ -172,7 +174,7 @@ def translate_numeric_to_character(x):
     
     EXAMPLES::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import translate_numeric_to_character
+        sage: from stallings_graphs.about_words import translate_numeric_to_character
         sage: translate_numeric_to_character(16)
         'p'
         sage: translate_numeric_to_character(-10)
@@ -193,7 +195,7 @@ def alphabetic_inverse(x):
     
     EXAMPLES::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import alphabetic_inverse
+        sage: from stallings_graphs.about_words import alphabetic_inverse
         sage: alphabetic_inverse('b')
         'B'
         sage: alphabetic_inverse('D')
@@ -211,7 +213,7 @@ def translate_alphabetic_Word_to_numeric(w):
     
     EXAMPLES::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import translate_alphabetic_Word_to_numeric
+        sage: from stallings_graphs.about_words import translate_alphabetic_Word_to_numeric
         sage: translate_alphabetic_Word_to_numeric(Word('aBBaAc'))
         word: 1,-2,-2,1,-1,3
         
@@ -226,7 +228,7 @@ def translate_numeric_Word_to_alphabetic(w):
     
     EXAMPLES::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import translate_numeric_Word_to_alphabetic
+        sage: from stallings_graphs.about_words import translate_numeric_Word_to_alphabetic
         sage: translate_numeric_Word_to_alphabetic(Word([2,-1,-2,3,1,3]))
         word: bABcac
         
@@ -244,7 +246,7 @@ def is_valid_Word(w, alphabet_type='123'):
     
     EXAMPLES::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import is_valid_Word
+        sage: from stallings_graphs.about_words import is_valid_Word
         sage: w = Word([2,-1,-2,3,1,3])
         sage: is_valid_Word(w)
         True
@@ -281,7 +283,7 @@ def is_valid_list_of_Words(L,alphabet_type='123'):
     
     EXAMPLES::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import is_valid_list_of_Words
+        sage: from stallings_graphs.about_words import is_valid_list_of_Words
         sage: L = [Word([2,-1,-2,3,1,3]), Word([1,2,-3,1,-1])]
         sage: is_valid_list_of_Words(L)
         True
@@ -302,7 +304,7 @@ def group_inverse(w,alphabet_type='123',check=False):
     
     EXAMPLES ::
     
-        sage: from FinitelyGeneratedSubgroup.about_words import group_inverse
+        sage: from stallings_graphs.about_words import group_inverse
         sage: w = Word([3,1,-9,-2,5])
         sage: group_inverse(w)
         word: -5,2,9,-1,-3
@@ -331,7 +333,7 @@ def rank(w,check=False):
     Returns the minimum such r.
     
     EXAMPLES ::
-        sage: from FinitelyGeneratedSubgroup.about_words import rank
+        sage: from stallings_graphs.about_words import rank
         sage: w = Word([3,1,-2,-2,5,-3])
         sage: rank(w)
         5
@@ -340,7 +342,10 @@ def rank(w,check=False):
     if check == True:
         if not(is_valid_Word(w,alphabet_type='123')):
             raise ValueError('the argument is not a valid (numerical) Word: probably contains 0, which is not a letter, or is of type "abc".')
-    return max([positive_value(x) for x in w])
+    if len(w) == 0:
+        return 0
+    else:
+        return max([positive_value(x) for x in w])
 
 
 def is_reduced(w,check=False):
@@ -350,7 +355,7 @@ def is_reduced(w,check=False):
     Returns a boolean: whether the word is group reduced or not.
     
     EXAMPLES ::
-        sage: from FinitelyGeneratedSubgroup.about_words import is_reduced
+        sage: from stallings_graphs.about_words import is_reduced
         sage: w = Word([3,1,-2,-2,5,-3])
         sage: is_reduced(w)
         True
@@ -374,7 +379,7 @@ def is_cyclically_reduced(w,check=False):
     Returns a boolean: whether the word is group reduced or not.
     
     EXAMPLES ::
-        sage: from FinitelyGeneratedSubgroup.about_words import is_cyclically_reduced
+        sage: from stallings_graphs.about_words import is_cyclically_reduced
         sage: w = Word([3,1,-2,-2,5,-3])
         sage: is_cyclically_reduced(w)
         False
@@ -385,7 +390,7 @@ def is_cyclically_reduced(w,check=False):
     """
     if check == True:
         if not(is_valid_Word(w,alphabet_type='123')):
-            raise ValueError('the argument is not a valid (numerical) Word: probably contains 0, which is not a letter')
+            raise ValueError('the argument is not a valid (numerical) Word. Common mistake: it contains 0, which is not a letter')
     if len(w) < 2:
         return True
     else:
@@ -400,7 +405,7 @@ def free_group_reduction(w,check=False):
     
     EXAMPLES ::
     
-        sage: from FinitelyGeneratedSubgroup.about_words import free_group_reduction
+        sage: from stallings_graphs.about_words import free_group_reduction
         sage: w = Word([3,1,-2,-2,2,1,-1,2,5,-3])
         sage: free_group_reduction(w)
             word: 3,1,5,-3
@@ -429,7 +434,7 @@ def random_letter(r):
     
     EXAMPLES ::
     
-        sage: from FinitelyGeneratedSubgroup.about_words import random_letter
+        sage: from stallings_graphs.about_words import random_letter
         sage: random_letter(4)   # random
         2
         
@@ -444,7 +449,7 @@ def random_word(n,r):
     
     EXAMPLES ::
     
-        sage: from FinitelyGeneratedSubgroup.about_words import random_word
+        sage: from stallings_graphs.about_words import random_word
         sage: random_word(4,5)   # random
         Word([2,-1,3,-4,-1])
         
@@ -460,7 +465,7 @@ def random_reduced_word(n,r):
     
     EXAMPLES ::
     
-        sage: from FinitelyGeneratedSubgroup.about_words import random_reduced_word
+        sage: from stallings_graphs.about_words import random_reduced_word
         sage: random_reduced_word(4,5)   # random
         Word([2,-1,3,-4,-1])
     
@@ -488,7 +493,7 @@ def bouquet(list_of_Words, alphabet_type='123', check=False):
     
     EXAMPLES::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, transitions
+        sage: from stallings_graphs.about_words import bouquet, transitions
         sage: L = [[4,1,1,-4], [-4, -2, -1, 2, -1],[4]]
         sage: G = bouquet(L)
         sage: G
@@ -542,7 +547,7 @@ def transitions(digr):
     
     EXAMPLES::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, transitions
+        sage: from stallings_graphs.about_words import bouquet, transitions
         sage: L = [[4,1,1,-4], [-4, -2, -1, 2, -1]]
         sage: digr = bouquet(L)
         sage: transitions(digr)
@@ -573,7 +578,7 @@ def is_deterministic(digr):
     
         EXAMPLES ::
         
-        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, is_deterministic
+        sage: from stallings_graphs.about_words import bouquet, is_deterministic
         sage: L = [[3,1,1,-3], [-3, -2, -1, 2, -1]]
         sage: digr = bouquet(L)
         sage: is_deterministic(digr)
@@ -598,7 +603,7 @@ def transition_function(digr):
     
     EXAMPLES ::
 
-        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, transition_function
+        sage: from stallings_graphs.about_words import bouquet, transition_function
         sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[-1,2,-3,-3,1]]
         sage: digr = bouquet(L)
         sage: transition_function(digr)
@@ -619,7 +624,7 @@ def transition_function(digr):
             E[a] = M
     return E
 
-def DiGraph_to_partial_injections(G):
+def DiGraph_to_list_of_PartialInjection(G):
     r"""
     Assumes that G is a folded DiGraph with edge labels in [1..r] and 
     vertex set [0..n-1] (r and n not given).
@@ -628,23 +633,29 @@ def DiGraph_to_partial_injections(G):
     
     EXAMPLES ::
     
-        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, NT_fold, DiGraph_to_partial_injections
+        sage: from stallings_graphs import PartialInjection
+        sage: from stallings_graphs.about_words import bouquet, NT_fold, DiGraph_to_list_of_PartialInjection
+        sage: from stallings_graphs import PartialInjection
         sage: L = [[3,1,-2,-1,-3],[-1,2,-1,-2,1,2],[3,2,-3,-3,1]]
         sage: G = bouquet(L)
         sage: GG = NT_fold(G)
-        sage: DiGraph_to_partial_injections(GG)
-        [[None, 2, None, 0, None, 4, 7, None, None, None],
-         [None, 8, 2, 4, None, None, 5, 0, None, None],
-         [1, None, None, 9, None, None, None, None, None, 8]]
+        sage: DiGraph_to_list_of_PartialInjection(GG)
+        [A partial injection of size 10, whose domain has size 4,
+         A partial injection of size 10, whose domain has size 5,
+         A partial injection of size 10, whose domain has size 3]
     
     """
-    r = max(G.edge_labels())
+    if G.edges():
+        r = max(G.edge_labels())
+    else:
+        r = 0
     n = len(G.vertices())
     pinj = [[] for _ in range(r)]
-    for i in range(r):
-        pinj[i] = [None for _ in range(n)]
-    for [p,q,i] in G.edges():
+    for a in range(r):
+        pinj[a] = [None for _ in range(n)]
+    for (p,q,i) in G.edges():
         pinj[i - 1][p] = q
+    pinj = [PartialInjection(x) for x in pinj]
     return pinj
 
 ### Showing an automaton
@@ -660,7 +671,7 @@ def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz'):
         
     EXAMPLES::
     
-        sage: from FinitelyGeneratedSubgroup.about_words import prepare4visualization_graph, bouquet, NT_fold, show_rooted_graph
+        sage: from stallings_graphs.about_words import prepare4visualization_graph, bouquet, NT_fold, show_rooted_graph
         sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
         sage: G = bouquet(L)
         sage: GG = NT_fold(G)
@@ -679,7 +690,7 @@ def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz'):
     
     TESTS:
 
-    Dear User, we make sure that production of images works::
+    Dear User, we made sure that production of images works::
     
         sage: _ = t.tex()
         sage: _ = t.pdf(view=False)
@@ -702,16 +713,17 @@ def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz'):
             raise ValueError('the 3rd argument must be "plot" or "tikz"')
     else:
         raise ValueError('the 2rd argument must be "123" or "abc"')
-    return DiGraph(edges, format='list_of_edges', loops=True, multiedges=True)
+    return DiGraph([G.vertices(),edges], format='vertices_and_edges', loops=True, multiedges=True)
 
 def show_rooted_graph(G,base_vertex=0):
     r"""
-    uses the graph.plot function to show the DiGraph G.
+    Assumes that G is a DiGraph with at least one vertex (called the base_vertex).
+    Uses the graph.plot function to show the DiGraph G.
     The declared base_vertex is colored green, the others are colored white.
         
     EXAMPLES ::
     
-        sage: from FinitelyGeneratedSubgroup.about_words import show_rooted_graph, bouquet, NT_fold
+        sage: from stallings_graphs.about_words import show_rooted_graph, bouquet, NT_fold
         sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
         sage: G = bouquet(L)
         sage: GG = NT_fold(G)
@@ -736,7 +748,7 @@ def show_rooted_graph(G,base_vertex=0):
     
 def NT_data_structures_initialization(digr):
     r"""
-    The idea is that digr is a labeled DiGraph, with vertex set of the form [0..n-1]
+    Assumes that digr is a labeled DiGraph, with vertex set of the form [0..n-1]
     and edges labeled by integers in [1..r].
     Returns a dictionary of dictionaries representing the edges of digr
     and a DisjointSet, initially set to be the vertices of digr.
@@ -746,12 +758,11 @@ def NT_data_structures_initialization(digr):
     
     EXAMPLES ::
     
-        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, NT_data_structures_initialization
+        sage: from stallings_graphs.about_words import bouquet, NT_data_structures_initialization
         sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
         sage: G = bouquet(L)
         sage: NT_data_structures_initialization(G)
-        (3,
-         {{0}, {10}, {11}, {12}, {13}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}},
+        ({{0}, {10}, {11}, {12}, {13}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}},
          {1: {0: [{13}, {5, 10}],
            1: [set(), {2}],
            2: [{1}, set()],
@@ -797,7 +808,10 @@ def NT_data_structures_initialization(digr):
     
     """
     # r is the maximum (numeric) value of the edge labels of digr.
-    r = max(digr.edge_labels())
+    if digr.edges():
+        r = max(digr.edge_labels())
+    else:
+        r = 0
     # NT_vertices initially holds the partition of the vertex set of digr,
     # each in its own singleton
     NT_vertices = DisjointSet(digr.vertices())
@@ -814,7 +828,7 @@ def NT_data_structures_initialization(digr):
         NT_edge_structure[e[2]][e[1]][0].add(e[0])
         NT_edge_structure[e[2]][e[0]][1].add(e[1])
 
-    return r,NT_vertices,NT_edge_structure
+    return NT_vertices,NT_edge_structure
 
 def NT_is_vertex_unfolded(v,NT_vertices,NT_edge_structure):
     r"""
@@ -830,10 +844,10 @@ def NT_is_vertex_unfolded(v,NT_vertices,NT_edge_structure):
     
     EXAMPLES ::
     
-        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, NT_data_structures_initialization, NT_is_vertex_unfolded
+        sage: from stallings_graphs.about_words import bouquet, NT_data_structures_initialization, NT_is_vertex_unfolded
         sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
         sage: G = bouquet(L)
-        sage: r,NT_vertices,NT_edge_structure = NT_data_structures_initialization(G)
+        sage: NT_vertices,NT_edge_structure = NT_data_structures_initialization(G)
         sage: NT_is_vertex_unfolded(0,NT_vertices,NT_edge_structure)
         True
         sage: NT_is_vertex_unfolded(2,NT_vertices,NT_edge_structure)
@@ -859,10 +873,10 @@ def NT_initially_unfolded_construction(digr,NT_vertices,NT_edge_structure):
     
     EXAMPLES ::
     
-        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, NT_data_structures_initialization, NT_initially_unfolded_construction
+        sage: from stallings_graphs.about_words import bouquet, NT_data_structures_initialization, NT_initially_unfolded_construction
         sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
         sage: G = bouquet(L)
-        sage: r,NT_vertices,NT_edge_structure = NT_data_structures_initialization(G)
+        sage: NT_vertices,NT_edge_structure = NT_data_structures_initialization(G)
         sage: NT_initially_unfolded_construction(G,NT_vertices,NT_edge_structure)
         {0}
         
@@ -889,10 +903,10 @@ def NT_fold_edge(NT_vertices,NT_edge_structure,NT_unfolded,u,v1,v2):
     
     EXAMPLES ::
     
-        sage: from FinitelyGeneratedSubgroup.about_words import bouquet, NT_data_structures_initialization, NT_initially_unfolded_construction, NT_fold_edge
+        sage: from stallings_graphs.about_words import bouquet, NT_data_structures_initialization, NT_initially_unfolded_construction, NT_fold_edge
         sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
         sage: G = bouquet(L)
-        sage: r,NT_vertices,NT_edge_structure = NT_data_structures_initialization(G)
+        sage: NT_vertices,NT_edge_structure = NT_data_structures_initialization(G)
         sage: NT_unfolded = set([0])
         sage: NT_fold_edge(NT_vertices,NT_edge_structure,NT_unfolded,0,5,10)
         
@@ -933,7 +947,7 @@ def NT_fold(digr):
     
     EXAMPLE ::
         
-        sage: from FinitelyGeneratedSubgroup.about_words import translate_alphabetic_Word_to_numeric, show_rooted_graph, bouquet, NT_fold
+        sage: from stallings_graphs.about_words import translate_alphabetic_Word_to_numeric, show_rooted_graph, bouquet, NT_fold
         sage: L1 = ['bABcac','abcBA','baaCB','abABcaCA']
         sage: L2 = [translate_alphabetic_Word_to_numeric(w) for w in L1]
         sage: G = bouquet(L2)
@@ -942,7 +956,7 @@ def NT_fold(digr):
         Graphics object consisting of 62 graphics primitives
     
     """
-    r,NT_vertices,NT_edge_structure = NT_data_structures_initialization(digr)
+    NT_vertices,NT_edge_structure = NT_data_structures_initialization(digr)
     NT_unfolded = NT_initially_unfolded_construction(digr,NT_vertices,NT_edge_structure)
     while NT_unfolded:
 #        print 'NT_unfolded is', NT_unfolded
@@ -984,21 +998,206 @@ def NT_fold(digr):
     if r != 0:
         for i in range(len(folded_edges)):
             if folded_edges[i][0] == r:
-                folded_edges[i] = [0,folded_edges[i][1],folded_edges[i][2]]
+                folded_edges[i] = (0,folded_edges[i][1],folded_edges[i][2])
             if folded_edges[i][1] == r:
-                folded_edges[i] = [folded_edges[i][0],0,folded_edges[i][2]]
+                folded_edges[i] = (folded_edges[i][0],0,folded_edges[i][2])
         folded_vertices.remove(r)
         folded_vertices.append(0)
 #
 # now rename the vertices so that they form an initial segment [0..n]
-    folded_vertices.sort()
-    D = dict()
-    for i,p in enumerate(folded_vertices):
-        D[p] = i
-    newedgelist = []
-    for [p,q,i] in folded_edges:
-        newedgelist.append([D[p],D[q],i])
-    GG = DiGraph([range(len(folded_vertices)),newedgelist], format='vertices_and_edges', loops=True, multiedges=True)
+    GG = DiGraph([folded_vertices,folded_edges], format='vertices_and_edges', loops=True, multiedges=True)
+    GGG = normalize_vertex_names(GG)
 #
+    return GGG
+
+### Finding a spanning tree, rooted at vertex 0
+### along with the words labeling the paths in the
+### tree to each vertex
+
+def spanning_tree_and_paths(G,root=0):
+    r"""
+    G is assumed to be a DiGraph with numerical edge labels. The output is
+    a spanning tree T (also a DiGraph) -- obtained by breadth first search
+    starting at vertex root --, along with a list of the non-root leaves of T,
+    and a dictionary associating with each vertex v the word labeling the
+    geodesic path in T from root to v.
+    
+    EXAMPLES::
+    
+        sage: from stallings_graphs import FinitelyGeneratedSubgroup
+        sage: from stallings_graphs.about_words import spanning_tree_and_paths
+        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
+        sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+        sage: G = H.stallings_graph()
+        sage: T,list_of_leaves,path_in_tree = spanning_tree_and_paths(G)
+        
+    """
+    to_be_handled = []
+    to_be_handled.append(root)
+    visited_vertices = set()
+    visited_edges = []
+    list_of_leaves = []
+    path_in_tree = {}
+    path_in_tree[root] = Word()
+    while to_be_handled:
+        v = to_be_handled[0]
+        to_be_handled[:1] = []
+        visited_vertices.add(v)
+        is_leaf = True
+        if v == root:
+            is_leaf = False
+        for w in G.neighbors_out(v):
+            if w != v and w not in visited_vertices:
+                visited_vertices.add(w)
+                to_be_handled.append(w)
+                x = G.edge_label(v,w)[0]
+                visited_edges.append((v,w,x))
+                path_in_tree[w] = path_in_tree[v] + Word([x])
+                is_leaf = False
+        for w in G.neighbors_in(v):
+            if w != v and w not in visited_vertices:
+                visited_vertices.add(w)
+                to_be_handled.append(w)
+                x = G.edge_label(w,v)[0]
+                visited_edges.append((w,v,x))
+                path_in_tree[w] = path_in_tree[v] + Word([inverse_letter(x)])
+                is_leaf = False
+        if is_leaf:
+            list_of_leaves.append(v)
+    return DiGraph(visited_edges,multiedges = True), list_of_leaves, path_in_tree
+
+
+### Misc: relabeling, normalize vertex names
+
+def relabeling(G, R):
+    r"""
+    G is assumed to be an edge-labeled DiGraph with vertices labeled 0..n-1.
+    Produces an isomorphic DiGraph, obtained by relabeling the vertices of G using the
+    permutation R. (No verification is made that R is indeed a permutation of 0..n-1.)
+            
+    EXAMPLES::
+    
+        sage: from stallings_graphs.about_words import relabeling
+        sage: G = DiGraph([[0,1,2,3,4],[(0,0,1), (0,1,2), (0,4,3), (1,0,2), (1,2,1), (1,2,3), (2,3,2), (2,3,3), (4,3,1)]], format='vertices_and_edges', loops=True, multiedges=True)
+        sage: R = [4,1,0,3,2]
+        sage: GG = relabeling(G,R)
+        sage: GG
+        Looped multi-digraph on 5 vertices
+                
+    """
+    
+    new_edges = [(R[u],R[v],x) for (u,v,x) in G.edges()]
+    return DiGraph([G.vertices(), new_edges], format='vertices_and_edges', loops=True, multiedges=True)
+   
+
+def normalize_vertex_names(G):
+    r"""
+    G is assumed to be an edge-labeled DiGraph with n vertices identified by
+    pairwise distinct integers, or at least with sortable elements.
+    Produces an isomorphic DiGraph, obtained by relabeling the vertices as 0..n-1,
+    respecting the existing order on the vertex identifiers.
+            
+    EXAMPLES::
+    
+        sage: from stallings_graphs.about_words import normalize_vertex_names
+        sage: G = DiGraph([[1,3,7,10,11],[(1,1,1), (1,3,2), (1,11,3), (3,1,2), (3,7,1), (3,7,3), (7,10,2), (7,10,3), (11,10,1)]], format='vertices_and_edges', loops=True, multiedges=True)
+        sage: GG = normalize_vertex_names(G)
+        sage: GG.vertices()
+        [0, 1, 2, 3, 4]
+        
+    """
+    V = G.vertices()
+    V.sort()
+    D = dict()
+    for i,p in enumerate(V):
+        D[p] = i
+    newedgelist = [(D[p],D[q],i) for (p,q,i) in G.edges()]
+    return DiGraph([range(len(V)),newedgelist], format='vertices_and_edges', loops=True, multiedges=True)
+
+
+def pruning(G):
+    r"""
+    G is assumed to be DiGraph G with numerical edge labels, with vertex set of
+    the form 0..n. The output is another DiGraph, GG, obtained from G by iteratively
+    removing the degree 1 vertices other than vertex 0 -- and relabeling the vertices other than 0
+    so that the vertex set is of the form 0..m.
+    
+    EXAMPLES ::
+    
+        sage: from stallings_graphs.about_words import bouquet, NT_fold, pruning
+        sage: L = [[2,1,-2,2,1,-2], [2,3,1,-3,3,1,-2]]
+        sage: G = bouquet(L)
+        sage: GG = NT_fold(G)
+        sage: GG
+        Looped multi-digraph on 5 vertices
+        
+        ::
+        
+        sage: GGG = pruning(GG)
+        sage: GGG
+        Looped multi-digraph on 3 vertices
+    
+    """
+    T,list_of_leaves,D = spanning_tree_and_paths(G, root = 0)
+    if len(G.vertices()) > 1:
+        while list_of_leaves:
+            v = list_of_leaves.pop()
+            if len(G.neighbors_in(v)) + len(G.neighbors_out(v)) == 1:
+                w = T.neighbors(v)[0]
+                G.delete_vertex(v)
+                T.delete_vertex(v)
+                if w != 0 and len(G.neighbors_in(w)) + len(G.neighbors_out(w)) == 1:
+                    list_of_leaves.append(w)
+    GG = normalize_vertex_names(G)
     return GG
+        
+def fibered_product(G1,G2):
+    r"""
+    G1, G2 are assumed to be DiGraphs, with edges labeled by positive integers.
+    
+    Outputs the DiGraph whose vertex set is the Cartesian product
+    G1.vertices() x G2.vertices() and whose edges are as followed:
+    there is an i-labeled edge from (u1,u2) to (v1,v2) if and only if G1 has an
+    i-labeled edge from u1 to v1 and G2 has an i-labeled edge from u2 to v2.
+    
+    EXAMPLES ::
+        sage: from stallings_graphs.about_words import fibered_product
+        sage: V1 = range(3)
+        sage: E1 = [(i,j,abs(i-j)) for i in V1 for j in V1]
+        sage: G1 = DiGraph([V1,E1], format='vertices_and_edges', loops=True, multiedges=True)
+        sage: V2 = range(3)
+        sage: E2 = [(i,j,abs(i-j+1)) for i in V2 for j in V2]
+        sage: G2 = DiGraph([V2,E2], format='vertices_and_edges', loops=True, multiedges=True)
+        sage: G12 = fibered_product(G1,G2)
+        sage: G12.vertices()
+        [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2)]
+        
+        ::
+        
+        sage: len(G12.edges())
+        26
+    
+    """
+    if G1.edges():
+        r1 = max(G1.edge_labels())
+    else:
+        r1 = 0
+    if G2.edges():
+        r2 = max(G2.edge_labels())
+    else:
+        r2 = 0
+    vertices = [(u1,u2) for u1 in G1.vertices() for u2 in G2.vertices()]
+    edges = []
+    for (u1,v1,i) in G1.edges():
+        for  (u2,v2,j) in G2.edges():
+            if i == j:
+                edges.append(((u1,u2),(v1,v2),i))
+    return DiGraph([vertices,edges], format='vertices_and_edges', loops=True, multiedges=True)
+
+
+            
+
+
+
+
 
