@@ -6,12 +6,20 @@ Intended to be partial injections maps on a finite set of the form [0..n-1]
 
 A PartialInjection is specified by its list_of_images, a list of length n, whose entries are either elements of range(n) without any repetition, or None.
 
-The size of such a PartialInjection is n.
-Its domain size is the number of entries different from None.
 
 Methods implemented:
-size
-domain size
+size -- the length of list_of_images
+domain size -- the number of entries different from None
+inverse_partial_injection
+is_permutation
+orbit_decomposition
+
+random_instance
+
+Two ancillary functions are also defined in this file:
+is_valid_partial_injection -- decides whether a list will specify a proper PartialInjection (used in __init__)
+number_of_partial_injections_list -- used for random generation
+
 
 AUTHOR:
 
@@ -122,6 +130,44 @@ class PartialInjection(SageObject):
         """
 
         return 'A partial injection of size {}, whose domain has size {}'.format(self.size(), self.domain_size())
+    
+    
+    def __eq__(self, other):
+        r"""
+        decides whether two PartialInjections are equal, that is,
+        when their list_of_images are equal.
+
+        EXAMPLES ::
+            
+            sage: from stallings_graphs import PartialInjection
+            sage: p1 = PartialInjection([1,2,None,4,5,3])
+            sage: p2 = PartialInjection([0,3,4,None,None,None])
+            sage: p1 == p2
+            False
+            
+            ::
+            
+            sage: p1 = PartialInjection([])
+            sage: p2 = PartialInjection([None])
+            sage: p1 == p2
+            False
+
+            ::
+            
+            sage: p1 = PartialInjection([None])
+            sage: p2 = PartialInjection([None,None])
+            sage: p1 == p2
+            False
+
+
+        """
+        b = isinstance(other, PartialInjection)
+        if not b:
+            print 'the second argument is not a PartialInjection'
+            return False
+        else:
+            b = (self._list_of_images == other._list_of_images)
+            return b
 
 
     def size(self):

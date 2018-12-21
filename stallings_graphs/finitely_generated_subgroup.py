@@ -2,9 +2,29 @@
 r"""
 Finitely generated subgroups
 
-Intended to be subgroups of finite rank free groups
+Intended to be subgroups of finite rank free groups.
 
-To be further developed.
+    Methods implemented in this file:
+definition of a FinitelyGeneratedSubgroup from a list of generators (Words)
+definition of a FinitelyGeneratedSubgroup from a DiGraph (by folding and pruning)
+random instance
+ambient_group_rank
+stallings_graph_size
+rank
+stallings_graph
+show_stallings_graph
+eq
+is_the_same_as -- used in eq
+is_the_same_as2 -- alternative method, less efficient
+is_valid -- checks the necessary properties of connectedness and trimness
+basis
+intersection
+is_malnormal
+image_of_word -- reading an input word in the Stallings graph of the subgroup
+contains_element -- whether the subgroup contains a given Word w
+contains_subgroup -- whether the subgroup contains a given subgroup
+
+
 
 AUTHOR:
 
@@ -280,39 +300,6 @@ class FinitelyGeneratedSubgroup(SageObject):
         return FinitelyGeneratedSubgroup.from_digraph(G)
 
 
-    def stallings_graph(self):
-        r"""
-        returns the Stallings (di)graph of the subgroup (the base vertex is 0 by convention).
-        The edge labels are of the form [1,...,r]
-        EXAMPLES::
-        
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
-            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
-            sage: H = FinitelyGeneratedSubgroup(L)
-            sage: G = H.stallings_graph()
-            sage: G
-            Looped multi-digraph on 6 vertices
-            
-            ::
-            
-            sage: L = []
-            sage: H = FinitelyGeneratedSubgroup.from_generators(L)
-            sage: G = H.stallings_graph()
-            sage: G
-            Looped multi-digraph on 1 vertex
-
-        """
-        edges = []
-        vertices = [0]
-        if self._partial_injections:
-            vertices = range(self.stallings_graph_size())
-            partial_injections_as_lists = [pinj._list_of_images for pinj in self._partial_injections]
-            for i,p in enumerate(partial_injections_as_lists):
-                edges.extend([(j,image_j,i + 1) for (j,image_j) in enumerate(p)
-                                            if not image_j is None])
-        G = DiGraph([vertices, edges], format='vertices_and_edges', loops=True, multiedges=True)
-        return G
-    
     def ambient_group_rank(self):
         r"""
         returns the rank of the ambient free group, that is, the number of partial
@@ -387,6 +374,68 @@ class FinitelyGeneratedSubgroup(SageObject):
         rank = number_of_edges - self.stallings_graph_size() + 1
         return rank
     
+    def stallings_graph(self):
+        r"""
+        returns the Stallings (di)graph of the subgroup (the base vertex is 0 by convention).
+        The edge labels are of the form [1,...,r]
+        EXAMPLES::
+        
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
+            sage: H = FinitelyGeneratedSubgroup(L)
+            sage: G = H.stallings_graph()
+            sage: G
+            Looped multi-digraph on 6 vertices
+            
+            ::
+            
+            sage: L = []
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+            sage: G = H.stallings_graph()
+            sage: G
+            Looped multi-digraph on 1 vertex
+
+        """
+        edges = []
+        vertices = [0]
+        if self._partial_injections:
+            vertices = range(self.stallings_graph_size())
+            partial_injections_as_lists = [pinj._list_of_images for pinj in self._partial_injections]
+            for i,p in enumerate(partial_injections_as_lists):
+                edges.extend([(j,image_j,i + 1) for (j,image_j) in enumerate(p)
+                                            if not image_j is None])
+        G = DiGraph([vertices, edges], format='vertices_and_edges', loops=True, multiedges=True)
+        return G
+    
+
+    def show_Stallings_graph(self,alphabet_type='abc',visu_tool='tikz'):
+        r"""
+        Shows the Stallings graph of G, with base vertex 0.
+        The variable alphabet_type decides whether the edge labels appear
+        as a_1,...,a_r (alphabet_type='123') or as a,b,c,...,z (alphabet_type='abc').
+        The variable visu_tools takes value 'plot' or 'tikz'. It determines
+        the visualization tool: either graph.plot (with a color coding
+        for the base vertex) or Sébastien Labbé's TikzPicture method. 
+
+        
+        EXAMPLE ::
+        
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
+            sage: H = FinitelyGeneratedSubgroup(L)
+            sage: H.show_Stallings_graph(alphabet_type='abc',visu_tool='plot')
+            Graphics object consisting of 28 graphics primitives
+        
+        """
+        G = self.stallings_graph()
+        GG = prepare4visualization_graph(G,alphabet_type=alphabet_type,visu_tool=visu_tool)
+        if visu_tool == 'plot':
+            return show_rooted_graph(GG,0)
+        elif visu_tool == 'tikz':
+            from slabbe import TikzPicture
+            return TikzPicture.from_graph(GG, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
+
+
     def is_valid(self, verbose=False):
         r"""
         returns True or False depending on whether the input indeed defines a
@@ -665,34 +714,6 @@ class FinitelyGeneratedSubgroup(SageObject):
         else:
             return b
 
-    def show_Stallings_graph(self,alphabet_type='abc',visu_tool='tikz'):
-        r"""
-        Shows the Stallings graph of G, with base vertex 0.
-        The variable alphabet_type decides whether the edge labels appear
-        as a_1,...,a_r (alphabet_type='123') or as a,b,c,...,z (alphabet_type='abc').
-        The variable visu_tools takes value 'plot' or 'tikz'. It determines
-        the visualization tool: either graph.plot (with a color coding
-        for the base vertex) or Sébastien Labbé's TikzPicture method. 
-
-        
-        EXAMPLE ::
-        
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
-            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
-            sage: H = FinitelyGeneratedSubgroup(L)
-            sage: H.show_Stallings_graph(alphabet_type='abc',visu_tool='plot')
-            Graphics object consisting of 28 graphics primitives
-        
-        """
-        G = self.stallings_graph()
-        GG = prepare4visualization_graph(G,alphabet_type=alphabet_type,visu_tool=visu_tool)
-        if visu_tool == 'plot':
-            return show_rooted_graph(GG,0)
-        elif visu_tool == 'tikz':
-            from slabbe import TikzPicture
-            return TikzPicture.from_graph(GG, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
-
-
     def is_the_same_as2(self, other):
         r"""
         A subgroup actually corresponds to a FinitelyGeneratedSubgroup up to the
@@ -833,27 +854,27 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H.is_malnormal()
             False
             
-            ::
+        ::
             
             sage: L = ['ab', 'aaBa', 'bbAb']
             sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = 'abc')
             sage: H.is_malnormal()
             False
             
-            ::
+        ::
             
             sage: M = ['ab', 'bbbb', 'baba', 'aa']
             sage: K = FinitelyGeneratedSubgroup.from_generators(M, alphabet_type = 'abc')
             sage: K.is_malnormal()
             False
             
-            ::
+        ::
             
             sage: H = FinitelyGeneratedSubgroup.from_generators(['a'], alphabet_type = 'abc')
             sage: H.is_malnormal()
             True
             
-            ::
+        ::
             
             sage: H = FinitelyGeneratedSubgroup([])
             sage: H.is_malnormal()
@@ -872,6 +893,184 @@ class FinitelyGeneratedSubgroup(SageObject):
                 result = False
         return result
     
+    def image_of_word(self,w,qinitial=0,trace=False):
+        r"""
+        Assumes that self (H) is a FinitelyGeneratedSubgroup, w is a Word on a numerical alphabet and
+        qinitial is a vertex of the Stallings graph GH of H.
+
+        Computes the vertex reached by reading w from qinitial in GH.
+
+        Returns the name of that vertex, or None if w cannot be read from qinitial.
+
+        If trace=True, returns also the length of the longest prefix of w that can be read in GH
+        starting at qinitial (that is len(w) if w can be read) and the last vertex visited.
+        
+        EXAMPLES ::
+        
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup
+            sage: L = ['ab','ba', 'aBaa']
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = 'abc')
+            sage: w = Word([1,-2,1,-1,1])
+            sage: H.image_of_word(w, qinitial = 0,trace = True)
+            (2, 5, 2)
+            
+        ::
+
+            sage: H.image_of_word(w)
+            2
+
+        ::
+
+            sage: w = Word([2,2,-1])
+            sage: H.image_of_word(w, qinitial = 0,trace = True)
+            (None, 1, 2)
+
+        ::
+
+            sage: H.image_of_word(w) is None
+            True
+
+        ::
+
+            sage: w = Word()
+            sage: H.image_of_word(w, qinitial = 0,trace = True)
+            (0, 0, 0)
+
+        ::
+
+            sage: H = FinitelyGeneratedSubgroup([])
+            sage: w = Word([2,2,-1])
+            sage: H.image_of_word(w, qinitial = 0,trace = True)
+            (None, 0, 0)
+
+        ::
+
+            sage: w = Word()
+            sage: H.image_of_word(w, qinitial = 0,trace = True)
+            (0, 0, 0)
+
+
+
+        """
+        PI = self._partial_injections
+        if not PI:
+            if len(w) == 0:
+                return (qinitial, 0, qinitial) if trace else qinitial
+            else:
+                return (None, 0, qinitial) if trace else None
+        # now if PI is not the empty list
+        PIinv = [p.inverse_partial_injection() for p in PI]
+        PI = [p._list_of_images for p in PI]
+        PIinv = [p._list_of_images for p in PIinv]
+        q = qinitial
+        length_read = 0
+        last_vertex_visited = qinitial
+        r = self.ambient_group_rank()
+        for a in w:
+            if q is None:
+                break
+            if abs(a) > r:
+                q = None
+            else:
+                if a > 0:
+                    nextq = PI[a - 1][q]
+                elif a < 0:
+                    nextq = PIinv[-a - 1][q]
+                else:
+                    raise ValueError('the word w contains 0, an illegal character')
+                if not nextq is None:
+                    last_vertex_visited = nextq
+                    length_read += 1
+                q = nextq
+        return (q, length_read, last_vertex_visited) if trace else q
+    
+
+    def contains_element(self, w, alphabet_type = '123'):
+        r"""
+        Assumes that self (H) is a FinitelyGeneratedSubgroup, w is a Word on a numerical alphabet
+        (alphabet_type = '123') or on a letter alphabet (alphabet_type = 'abc').
+
+        Outputs a boolean according to whether H contains w.
+
+        EXAMPLES ::
+
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup
+            sage: L = ['ab','ba', 'aBaa']
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = 'abc')
+            sage: w = Word([1,-2,-2])
+            sage: H.contains_element(w)
+            False
+
+        ::
+
+            sage: w = Word('abba')
+            sage: H.contains_element(w, alphabet_type = 'abc')
+            True
+
+        ::
+
+            sage: w = Word()
+            sage: H.contains_element(w)
+            True
+
+        ::
+
+            sage: H = FinitelyGeneratedSubgroup([])
+            sage: w = Word()
+            sage: H.contains_element(w)
+            True
+
+        ::
+
+            sage: w = Word([1,2,1])
+            sage: H.contains_element(w)
+            False
+
+        """
+        if alphabet_type == 'abc' and len(w) > 0:
+            w = translate_alphabetic_Word_to_numeric(w)
+        return (self.image_of_word(w) == 0)
+
+
+    def contains_subgroup(self, other):
+        r"""
+        Assumes that self (H) and other (K) are FinitelyGeneratedSubgroup.
+
+        Outputs a boolean according to whether H contains K.
+
+        EXAMPLES ::
+
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup
+            sage: L = ['ab','ba', 'aBaa']
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = 'abc')
+            sage: M = ['ab','ba']
+            sage: K = FinitelyGeneratedSubgroup.from_generators(M, alphabet_type = 'abc')
+            sage: H.contains_subgroup(K)
+            True
+
+        ::
+
+            sage: w = Word('abba')
+            sage: K = FinitelyGeneratedSubgroup.from_generators(['abb'], alphabet_type = 'abc')
+            sage: H.contains_subgroup(K)
+            False
+
+        ::
+
+            sage: H = FinitelyGeneratedSubgroup([])
+            sage: H.contains_subgroup(K)
+            False
+
+        ::
+
+            sage: K.contains_subgroup(H)
+            True
+
+        """
+        B = other.basis()
+        return all(self.contains_element(b) for b in B)
+
+
 
 
     

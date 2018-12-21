@@ -218,6 +218,8 @@ def translate_alphabetic_Word_to_numeric(w):
         word: 1,-2,-2,1,-1,3
         
     """
+    if len(w) == 0:
+        return Word([])
     u = [translate_character_to_numeric(x) for x in w]
     return Word(u)
 
@@ -233,6 +235,8 @@ def translate_numeric_Word_to_alphabetic(w):
         word: bABcac
         
     """
+    if len(w) == 0:
+        return Word([])
     u = [translate_numeric_to_character(x) for x in w]
     return Word(u)
 
@@ -259,20 +263,12 @@ def is_valid_Word(w, alphabet_type='123'):
     from sage.rings.integer_ring import ZZ
     if (alphabet_type != '123') and (alphabet_type != 'abc'):
         raise ValueError('the second argument is neither "123" nor "abc".')
-    valid = False
     if len(w) == 0:
-        valid = True
-   #     print 'true because length 0'
-    if len(w) > 0 and (alphabet_type == '123'):
-        if all((x in ZZ and x != 0) for x in w):
-            valid = True
-    if len(w) > 0 and (alphabet_type == 'abc'):
-        if all(isinstance(x,str) for x in w):
-            L = range(65,91)
-            L.extend(range(97,123))
-            if all(ord(x) in L for x in w):
-                valid = True
-    return valid
+        return True
+    if alphabet_type == '123':
+        return all((x in ZZ and x != 0) for x in w)
+    L = range(65,91) + range(97,123)
+    return all(isinstance(x,str) for x in w) and all(ord(x) in L for x in w)
 
 def is_valid_list_of_Words(L,alphabet_type='123'):
     r"""
