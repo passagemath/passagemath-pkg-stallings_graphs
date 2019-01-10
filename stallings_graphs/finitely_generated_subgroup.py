@@ -862,6 +862,12 @@ class FinitelyGeneratedSubgroup(SageObject):
             False
             
         ::
+            sage: L = ['baB', 'ababa', 'aababbb']
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = 'abc')
+            sage: H.is_malnormal()
+            True
+            
+        ::
             
             sage: M = ['ab', 'bbbb', 'baba', 'aa']
             sage: K = FinitelyGeneratedSubgroup.from_generators(M, alphabet_type = 'abc')
@@ -883,15 +889,45 @@ class FinitelyGeneratedSubgroup(SageObject):
         """
         G = self.stallings_graph()
         GG = fibered_product(G,G)
-        SCC = GG.connected_components()
-        baseSCC = GG.connected_component_containing_vertex((0,0))
-        SCC.remove(baseSCC)    
+        CC = GG.connected_components()
+#        baseCC = GG.connected_component_containing_vertex((0,0))
+#        CC.remove(baseCC)
+        # Let baseCC be the connected component containing vertex (0,0) (isomorphic to G).
+        # The E number of edges of GG outside baseCC is len(GG.edges()) - len(G.edges())
+        # and the corresponding number of vertices V is len(GG.vertices()) - len(G.vertices()).
+        # The connected components of GG other than baseCC are all trees if and only if
+        # V - E = number of (non-base) connected components.
+        # All together, the formula to verify is
+        # len(GG.vertices()) + len(G.edges()) - len(G.vertices()) - len(GG.edges()) =
+        # len(CC) - 1
+        if len(GG.vertices()) + len(G.edges()) - len(G.vertices()) - len(GG.edges()) == len(CC) - 1:
+            return True
+        else:
+            return False
+#        result = True
+#        for V in SCC:
+#            GV = GG.subgraph(V)
+#            if len(GV.edges()) - len(V) + 1 > 0:
+#                result = False
+#        return result
+
+    def is_malnormal2(self):
+        r"""
+        
+        """
+        G = self.stallings_graph()
+        GG = fibered_product(G,G)
+        CC = GG.connected_components()
+        baseCC = GG.connected_component_containing_vertex((0,0))
+        CC.remove(baseCC)
         result = True
-        for V in SCC:
+        for V in CC:
             GV = GG.subgraph(V)
             if len(GV.edges()) - len(V) + 1 > 0:
                 result = False
         return result
+
+
     
     def image_of_word(self,w,qinitial=0,trace=False):
         r"""
@@ -948,8 +984,6 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: w = Word()
             sage: H.image_of_word(w, qinitial = 0,trace = True)
             (0, 0, 0)
-
-
 
         """
         PI = self._partial_injections
@@ -1069,6 +1103,63 @@ class FinitelyGeneratedSubgroup(SageObject):
         """
         B = other.basis()
         return all(self.contains_element(b) for b in B)
+
+    def conjugated_by(self, w, alphabet_type = '123'):
+        r"""
+        Assumes that self (H) is a FinitelyGeneratedSubgroup, w is a Word (on a numerical or
+        ordinary alphabet).
+
+        Outputs the FinitelyGeneratedSubgroup representing w^{-1}Hw.
+        
+        EXAMPLES ::
+
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup
+            sage: L = ['ab','ba', 'aBaa']
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = 'abc')
+            sage: H
+            A subgroup of the free group of rank 2, whose Stallings graph has 4 vertices
+            
+        ::
+        
+            sage: w1 = Word('bA')
+            sage: K1 = H.conjugated_by(w1, alphabet_type = 'abc')
+            sage: K1
+            A subgroup of the free group of rank 2, whose Stallings graph has 4 vertices
+            
+        ::
+        
+            sage: w2 = Word('bAA')
+            sage: K2 = H.conjugated_by(w2, alphabet_type = 'abc')
+            sage: K2
+            A subgroup of the free group of rank 2, whose Stallings graph has 5 vertices
+
+
+        """
+        n = self.stallings_graph_size()
+        lenw = len(w)
+        if alphabet_type == 'abc':
+            w = translate_alphabetic_Word_to_numeric(w)
+        G = self.stallings_graph()
+        (q,m,qq) = self.image_of_word(w, qinitial = 0, trace = True)
+        if q is None:
+            G.add_vertices(range(n, n + lenw - m))
+            if w[m] > 0:
+                G.add_edge((qq, n, w[m]))
+            else:
+                G.add_edge((n, qq, -w[m]))
+            for i in range(m + 1, lenw):
+                if w[i] > 0:
+                    G.add_edge((n + i - m - 1, n + i - m, w[i]))
+                else:
+                    G.add_edge((n + i - m, n + i - m - 1, - w[i]))
+            R = [n + lenw - m - 1] + range(1, n + lenw - m - 1) + [0]
+            G = relabeling(G,R)
+        elif qq > 0:
+            R = [qq] + range(1,qq) + [0] + range (qq + 1,n)
+            G = relabeling(G,R)
+        else:
+            pass
+        return FinitelyGeneratedSubgroup.from_digraph(G)
 
 
 
