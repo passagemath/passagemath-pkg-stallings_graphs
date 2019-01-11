@@ -890,8 +890,6 @@ class FinitelyGeneratedSubgroup(SageObject):
         G = self.stallings_graph()
         GG = fibered_product(G,G)
         CC = GG.connected_components()
-#        baseCC = GG.connected_component_containing_vertex((0,0))
-#        CC.remove(baseCC)
         # Let baseCC be the connected component containing vertex (0,0) (isomorphic to G).
         # The E number of edges of GG outside baseCC is len(GG.edges()) - len(G.edges())
         # and the corresponding number of vertices V is len(GG.vertices()) - len(G.vertices()).
@@ -904,29 +902,6 @@ class FinitelyGeneratedSubgroup(SageObject):
             return True
         else:
             return False
-#        result = True
-#        for V in SCC:
-#            GV = GG.subgraph(V)
-#            if len(GV.edges()) - len(V) + 1 > 0:
-#                result = False
-#        return result
-
-    def is_malnormal2(self):
-        r"""
-        
-        """
-        G = self.stallings_graph()
-        GG = fibered_product(G,G)
-        CC = GG.connected_components()
-        baseCC = GG.connected_component_containing_vertex((0,0))
-        CC.remove(baseCC)
-        result = True
-        for V in CC:
-            GV = GG.subgraph(V)
-            if len(GV.edges()) - len(V) + 1 > 0:
-                result = False
-        return result
-
 
     
     def image_of_word(self,w,qinitial=0,trace=False):
@@ -954,6 +929,12 @@ class FinitelyGeneratedSubgroup(SageObject):
 
             sage: H.image_of_word(w)
             2
+            
+        ::
+        
+            sage: ww = Word([1,2,-1,-2])
+            sage: H.image_of_word(ww)
+            0
 
         ::
 
@@ -1121,15 +1102,20 @@ class FinitelyGeneratedSubgroup(SageObject):
             
         ::
         
+            sage: w = Word('abBA')
+            sage: K = H.conjugated_by(w, alphabet_type='abc')
+            sage: H == K
+            True
+        
             sage: w1 = Word('bA')
-            sage: K1 = H.conjugated_by(w1, alphabet_type = 'abc')
+            sage: K1 = H.conjugated_by(w1, alphabet_type='abc')
             sage: K1
             A subgroup of the free group of rank 2, whose Stallings graph has 4 vertices
             
         ::
         
             sage: w2 = Word('bAA')
-            sage: K2 = H.conjugated_by(w2, alphabet_type = 'abc')
+            sage: K2 = H.conjugated_by(w2, alphabet_type='abc')
             sage: K2
             A subgroup of the free group of rank 2, whose Stallings graph has 5 vertices
 
@@ -1152,13 +1138,11 @@ class FinitelyGeneratedSubgroup(SageObject):
                     G.add_edge((n + i - m - 1, n + i - m, w[i]))
                 else:
                     G.add_edge((n + i - m, n + i - m - 1, - w[i]))
-            R = [n + lenw - m - 1] + range(1, n + lenw - m - 1) + [0]
-            G = relabeling(G,R)
-        elif qq > 0:
-            R = [qq] + range(1,qq) + [0] + range (qq + 1,n)
-            G = relabeling(G,R)
+            future_base_vertex = n + lenw - m - 1
         else:
-            pass
+            future_base_vertex = q
+#
+        G = exchange_labels(G,0,future_base_vertex)
         return FinitelyGeneratedSubgroup.from_digraph(G)
 
 

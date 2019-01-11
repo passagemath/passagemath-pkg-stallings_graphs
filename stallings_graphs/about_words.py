@@ -37,6 +37,10 @@ deterministic and in that case, computes the transition function
 type '123' or 'abc'
 - folds a DiGraph, using Nicholas Touikan's algorithm (Intern. J. of Algebra
 and Computation, 2006)
+ - compute a spanning tree
+ - prune a graph, relabel its vertices, normalize its vertex set (so it is [0..n])
+ - permutes the labels of two vertices (for conjugacy)
+ - computes the fiber product of two DiGraphs
 
 EXAMPLES::
 
@@ -1063,7 +1067,7 @@ def spanning_tree_and_paths(G,root=0):
     return DiGraph(visited_edges,multiedges = True), list_of_leaves, path_in_tree
 
 
-### Misc: relabeling, normalize vertex names
+### Misc: relabeling, normalize vertex names, pruning
 
 def relabeling(G, R):
     r"""
@@ -1084,7 +1088,29 @@ def relabeling(G, R):
     
     new_edges = [(R[u],R[v],x) for (u,v,x) in G.edges()]
     return DiGraph([G.vertices(), new_edges], format='vertices_and_edges', loops=True, multiedges=True)
-   
+
+def exchange_labels(G,i,j):
+    r"""
+    G is assumed to be an edge-labeled DiGraph with vertices labeled 0..n-1, and i, j
+    are assumed to be vertex labels.
+    Produces an isomorphic DiGraph, where the labels i and j have been exchanged.
+    
+    EXAMPLES::
+    
+        sage: from stallings_graphs.about_words import exchange_labels
+        sage: G = DiGraph([[0,1,2,3,4],[(0,0,1), (0,1,2), (0,4,3), (1,0,2), (1,2,1), (1,2,3), (2,3,2), (2,3,3), (4,3,1)]], format='vertices_and_edges', loops=True, multiedges=True)
+        sage: G = exchange_labels(G,0,3)
+        sage: G
+        Looped multi-digraph on 5 vertices
+        
+    """
+    if i == j:
+        return G
+    u = min(i,j)
+    v = max(i,j)
+    R = range(u) + [v] + range(u + 1,v) + [u] + range(v + 1,len(G.vertices()))
+    return relabeling(G,R)
+    
 
 def normalize_vertex_names(G):
     r"""
