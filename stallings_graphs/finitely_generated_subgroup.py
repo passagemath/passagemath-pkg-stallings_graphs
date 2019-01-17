@@ -23,6 +23,8 @@ is_malnormal
 image_of_word -- reading an input word in the Stallings graph of the subgroup
 contains_element -- whether the subgroup contains a given Word w
 contains_subgroup -- whether the subgroup contains a given subgroup
+conjugated_by -- computes the conjugate of a subgroup by a given word
+is_conjugated_to -- whether the subgroup is conjugated to a given subgroup
 
 
 
@@ -1075,8 +1077,8 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H = FinitelyGeneratedSubgroup([])
             sage: H.contains_subgroup(K)
             False
-
-        ::
+            
+            ::
 
             sage: K.contains_subgroup(H)
             True
@@ -1145,6 +1147,43 @@ class FinitelyGeneratedSubgroup(SageObject):
         G = exchange_labels(G,0,future_base_vertex)
         return FinitelyGeneratedSubgroup.from_digraph(G)
 
+
+    def is_conjugated_to(self, K):
+        r"""
+        Assumes that self (H) and K are FinitelyGeneratedSubgroup.
+
+        Outputs a Boolean, depending on whether H and K are conjugated.
+        
+        TO DO: add the computation of a conjugator.
+        
+        EXAMPLES::
+        
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup
+            sage: generators = ['abCA', 'abbaBA', 'aCacA', 'abbbcA']
+            sage: H = FinitelyGeneratedSubgroup.from_generators(generators, alphabet_type='abc')
+            sage: other_gens = ['ba', 'bbcb', 'bbcc', 'bbaBB']
+            sage: K = FinitelyGeneratedSubgroup.from_generators(other_gens, alphabet_type='abc')
+            sage: H.is_conjugated_to(K)
+            True
+            
+        """
+        GH = self.stallings_graph()
+        CRGH = cyclic_reduction(GH)
+        vCRGH = len(CRGH.vertices())
+    #
+        GK = K.stallings_graph()
+        CRGK = cyclic_reduction(GK)
+        vCRGK = len(CRGK.vertices())
+
+        if vCRGH != vCRGK:
+            return False
+        HH = FinitelyGeneratedSubgroup.from_digraph(CRGH)
+        for v in CRGK.vertices():
+            modifiedCRGK = exchange_labels(CRGK,0,v)
+            KK = FinitelyGeneratedSubgroup.from_digraph(modifiedCRGK)
+            if HH == KK:
+                return True
+        return False
 
 
 

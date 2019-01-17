@@ -41,6 +41,7 @@ and Computation, 2006)
  - prune a graph, relabel its vertices, normalize its vertex set (so it is [0..n])
  - permutes the labels of two vertices (for conjugacy)
  - computes the fiber product of two DiGraphs
+ - computes the cyclic reduction of a DiGraph (for conjugacy)
 
 EXAMPLES::
 
@@ -1216,6 +1217,41 @@ def fibered_product(G1,G2):
                 edges.append(((u1,u2),(v1,v2),i))
     return DiGraph([vertices,edges], format='vertices_and_edges', loops=True, multiedges=True)
 
+
+def cyclic_reduction(G):
+    r"""
+    G is assumed to be DiGraph G with numerical edge labels, with vertex set of
+    the form 0..n. The output is another DiGraph, GG, obtained from G by iteratively
+    removing the degree 1 vertices -- and relabeling the vertices so that the vertex
+    set is of the form 0..m. Note: the vertex labeled 0 may have been pruned away. If
+    it hasn't, it is still labeled 0.
+    
+    EXAMPLES::
+    
+        sage: from stallings_graphs import FinitelyGeneratedSubgroup
+        sage: from stallings_graphs.about_words import cyclic_reduction, pruning, normalize_vertex_names
+        sage: L = ['ababA', 'aBabbabA', 'aababABAA']
+        sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type='abc')
+        sage: G = H.stallings_graph()
+        sage: G
+        Looped multi-digraph on 6 vertices
+        
+        ::
+        
+        sage: G2 = cyclic_reduction(G)
+        sage: G2
+        Looped multi-digraph on 5 vertices
+        
+    """
+    if len(G.vertices()) > 1:
+        GG = pruning(G)
+        extremity = 0
+        while len(GG.neighbors_in(extremity)) + len(GG.neighbors_out(extremity)) == 1:
+            w = GG.neighbors(extremity)[0]
+            GG.delete_vertex(extremity)
+            extremity = w
+    GGG = normalize_vertex_names(GG)
+    return GGG
 
             
 
