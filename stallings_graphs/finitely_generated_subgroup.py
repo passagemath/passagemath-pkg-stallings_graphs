@@ -1148,16 +1148,25 @@ class FinitelyGeneratedSubgroup(SageObject):
         return FinitelyGeneratedSubgroup.from_digraph(G)
 
 
-    def is_conjugated_to(self, K):
+    def is_conjugated_to(self, other, conjugator=False):
         r"""
-        Assumes that self (H) and K are FinitelyGeneratedSubgroup.
+        Return whether self and other are conjugated.
 
-        Outputs a Boolean, depending on whether H and K are conjugated.
-        
-        TO DO: add the computation of a conjugator.
-        
+        If `H` and `K` are subgroups, a word `w` is a conjugator if `w^{-1} H w = K`. 
+
+        INPUT:
+
+        - ``other``-- finitely generated subgroup of a free group.
+        - ``conjugator``-- boolean (default: ``False``); if ``True``, then output is `(b, w)`,
+          where `b` is a boolean and `w` is either a word or ``None``.
+
+        OUTPUT: 
+
+        - either a boolean or, if ``conjugator`` is ``True``, a tuple consisting
+          of a boolean and a word or ``None``.
+
         EXAMPLES::
-        
+
             sage: from stallings_graphs import FinitelyGeneratedSubgroup
             sage: generators = ['abCA', 'abbaBA', 'aCacA', 'abbbcA']
             sage: H = FinitelyGeneratedSubgroup.from_generators(generators, alphabet_type='abc')
@@ -1166,25 +1175,43 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H.is_conjugated_to(K)
             True
             
+            ::
+            
+            sage: b,w = H.is_conjugated_to(K,conjugator=True)
+            sage: w
+            word: 13
+
         """
         GH = self.stallings_graph()
-        CRGH = cyclic_reduction(GH)
+        if conjugator:
+            CRGH,w1 = cyclic_reduction(GH,trace=True)
+        else:
+            CRGH = cyclic_reduction(GH)
         vCRGH = len(CRGH.vertices())
-    #
-        GK = K.stallings_graph()
-        CRGK = cyclic_reduction(GK)
+        #
+        GK = other.stallings_graph()
+        if conjugator:
+            CRGK,w3 = cyclic_reduction(GK,trace=True)
+        else:
+            CRGK = cyclic_reduction(GK)
         vCRGK = len(CRGK.vertices())
-
+        #
         if vCRGH != vCRGK:
-            return False
-        HH = FinitelyGeneratedSubgroup.from_digraph(CRGH)
-        for v in CRGK.vertices():
-            modifiedCRGK = exchange_labels(CRGK,0,v)
-            KK = FinitelyGeneratedSubgroup.from_digraph(modifiedCRGK)
+            return (False, None) if conjugator else False
+        #
+        KK = FinitelyGeneratedSubgroup.from_digraph(CRGK)
+        for v in CRGH.vertices():
+            modifiedCRGH = exchange_labels(CRGH,0,v)
+            HH = FinitelyGeneratedSubgroup.from_digraph(modifiedCRGH)
             if HH == KK:
-                return True
-        return False
-
+                if conjugator:
+                    T,list_of_leaves,path_in_tree = spanning_tree_and_paths(CRGH)
+                    w2 = path_in_tree[v]
+                    w = w1 + w2 + group_inverse(w3)
+                    return (True,w)
+                else:
+                    return True
+        return (False, None) if conjugator else False
 
 
     

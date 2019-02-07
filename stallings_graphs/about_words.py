@@ -1218,13 +1218,24 @@ def fibered_product(G1,G2):
     return DiGraph([vertices,edges], format='vertices_and_edges', loops=True, multiedges=True)
 
 
-def cyclic_reduction(G):
+def cyclic_reduction(G,trace=False):
     r"""
-    G is assumed to be DiGraph G with numerical edge labels, with vertex set of
-    the form 0..n. The output is another DiGraph, GG, obtained from G by iteratively
-    removing the degree 1 vertices -- and relabeling the vertices so that the vertex
-    set is of the form 0..m. Note: the vertex labeled 0 may have been pruned away. If
-    it hasn't, it is still labeled 0.
+    Returns the cyclic reduction of the DiGraph G
+    
+    INPUT:
+    
+    - ``G``-- digraph; the vertex set is assumed to be 0..n and the edge labels are
+      numerical.
+    - ``trace``-- boolean (default: ``False``); if ``True``, then output is `(GG, w)`,
+      where `GG` is a digraph and `w` is a word.
+      
+    OUTPUT:
+    
+    - either a digraph or, if ``trace`` is ``True``, a tuple consisting
+      of a digraph and a word; the digraph has vertex set of the form 0..m; if vertex 0
+      of the input graph was not deleted in the algorithm, it is still called 0; the word
+      is the label of the shortest path in the input graph starting at vertex 0 and ending
+      at a vertex that is preserved in the algorithm.
     
     EXAMPLES::
     
@@ -1242,18 +1253,31 @@ def cyclic_reduction(G):
         sage: G2
         Looped multi-digraph on 5 vertices
         
+        ::
+        
+        sage: G2,w = cyclic_reduction(G,trace=True)
+        sage: w
+        word: 1
+        
     """
     if len(G.vertices()) > 1:
         GG = pruning(G)
         extremity = 0
+        w = Word()
         while len(GG.neighbors_in(extremity)) + len(GG.neighbors_out(extremity)) == 1:
-            w = GG.neighbors(extremity)[0]
+            vv = GG.neighbors(extremity)[0]
+            if vv in GG.neighbors_in(extremity):
+                a = GG.edge_label(vv,extremity)
+                ww = group_inverse(Word(a))
+            else:
+                a = GG.edge_label(extremity,vv)
+                ww = Word(a)
             GG.delete_vertex(extremity)
-            extremity = w
+            extremity = vv
+            w = w + ww
     GGG = normalize_vertex_names(GG)
-    return GGG
+    return (GGG,w) if trace else GGG
 
-            
 
 
 
