@@ -5,7 +5,7 @@ PACKAGE = stallings_graphs
 
 # change to your sage command if needed
 # SAGE = sage
-SAGE = /Applications/SageMath-8.4.app/sage
+SAGE = /Applications/SageMath-8.6.app/sage
 
 all: install test
 

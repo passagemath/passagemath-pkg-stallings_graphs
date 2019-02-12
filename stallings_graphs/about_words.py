@@ -25,6 +25,7 @@ Contains functions to
 - test whether a word of alphabet_type '123' is (freely) reduced or
 cyclically reduced
 - freely reduce a word of alphabet_type '123'
+- computes the cyclic reduction of a word of alphabet_type '123'
 - produce a random word of alphabet_type '123' of given length on a
 given alphabet (given positive integer r)
 - computes the bouquet of a list of Words (of alphabet_type '123' or 'abc')
@@ -117,7 +118,7 @@ def symmetric_alphabet(r):
     L.extend(negative_letters(r))
     return L
 
-def inverse_letter(i, check=False):
+def inverse_letter(i):
     r"""
     returns the inverse of letter i, whether i is positive or negative
     
@@ -301,7 +302,7 @@ def is_valid_list_of_Words(L,alphabet_type='123'):
 def group_inverse(w,alphabet_type='123',check=False):
     r"""
     Assumes that w is a Word (the option check verifies that it is valid).
-    Returns the inverse of w (in the free group over A)
+    Returns the inverse of w (in the free group over A), also a Word
     
     EXAMPLES ::
     
@@ -309,6 +310,25 @@ def group_inverse(w,alphabet_type='123',check=False):
         sage: w = Word([3,1,-9,-2,5])
         sage: group_inverse(w)
         word: -5,2,9,-1,-3
+        
+        ::
+        
+        sage: w = Word([-1,1,2,-2])
+        sage: group_inverse(w)
+        word: 2,-2,-1,1
+        
+        ::
+        
+        sage: w = Word([1])
+        sage: group_inverse(w)
+        word: -1
+        
+        ::
+        
+        sage: w = Word()
+        sage: group_inverse(w)
+        word: 
+        
 
     """
     if check == True:
@@ -320,11 +340,10 @@ def group_inverse(w,alphabet_type='123',check=False):
         w1 = w
     v = [inverse_letter(x) for x in w1]
     v.reverse()
+    v1 = Word(v)
     if alphabet_type == 'abc':
-        v1 = translate_numeric_Word_to_alphabetic(v)
-    else:
-        v1 = v
-    return Word(v1)
+        v1 = translate_numeric_Word_to_alphabetic(v1)
+    return v1
 
 
 def rank(w,check=False):
@@ -373,29 +392,6 @@ def is_reduced(w,check=False):
     else:
         return all(inverse_letter(w[i]) != w[i+1] for i in range(len(w) - 1))
 
-def is_cyclically_reduced(w,check=False):
-    r"""
-    Assumes that w is a Word on some numerical symmetric_alphabet(r)
-    -- the option check verifies that it is the case.
-    Returns a boolean: whether the word is group reduced or not.
-    
-    EXAMPLES ::
-        sage: from stallings_graphs.about_words import is_cyclically_reduced
-        sage: w = Word([3,1,-2,-2,5,-3])
-        sage: is_cyclically_reduced(w)
-        False
-        sage: u = Word([3,1,-2,-2,5,3])
-        sage: is_cyclically_reduced(u)
-        True
-        
-    """
-    if check == True:
-        if not(is_valid_Word(w,alphabet_type='123')):
-            raise ValueError('the argument is not a valid (numerical) Word. Common mistake: it contains 0, which is not a letter')
-    if len(w) < 2:
-        return True
-    else:
-        return is_reduced(w) and inverse_letter(w[0]) != w[-1]
 
 def free_group_reduction(w,check=False):
     r"""
@@ -429,6 +425,80 @@ def free_group_reduction(w,check=False):
         return Word(stack)
 
                 
+def is_cyclically_reduced(w,check=False):
+    r"""
+    Assumes that w is a Word on some numerical symmetric_alphabet(r)
+    -- the option check verifies that it is the case.
+    Returns a boolean: whether the word is group reduced or not.
+    
+    EXAMPLES ::
+        sage: from stallings_graphs.about_words import is_cyclically_reduced
+        sage: w = Word([3,1,-2,-2,5,-3])
+        sage: is_cyclically_reduced(w)
+        False
+        sage: u = Word([3,1,-2,-2,5,3])
+        sage: is_cyclically_reduced(u)
+        True
+        
+    """
+    if check == True:
+        if not(is_valid_Word(w,alphabet_type='123')):
+            raise ValueError('the argument is not a valid (numerical) Word. Common mistake: it contains 0, which is not a letter')
+    if len(w) < 2:
+        return True
+    else:
+        return is_reduced(w) and inverse_letter(w[0]) != w[-1]
+
+
+def cyclic_reduction_of_a_word(u):
+    r"""
+    Assumes that u is a Word on a numerical alphabet.
+
+    Computes the pair (v,w) of Words such that v is cyclically reduced and
+    u = w^{-1}vw.
+
+    EXAMPLES ::
+
+        sage: from stallings_graphs.about_words import cyclic_reduction_of_a_word
+        sage: u = Word([1,-2,-2,-1,1])
+        sage: cyclic_reduction_of_a_word(u)
+        (word: 1,-2,-2, word: )
+
+    ::
+
+        sage: u = Word([1,-2,1,-2,1,2,-1])
+        sage: cyclic_reduction_of_a_word(u)
+        (word: 1,-2,1, word: 2,-1)
+
+    ::
+
+        sage: u = Word([1,-2,1,-1,1])
+        sage: cyclic_reduction_of_a_word(u)
+        (word: 1,-2,1, word: )
+
+    ::
+
+        sage: u = Word([1,2,-2,-1,2,2,1,-1,-2])
+        sage: cyclic_reduction_of_a_word(u)
+        (word: 2, word: )
+
+    ::
+
+        sage: u = Word()
+        sage: cyclic_reduction_of_a_word(u)
+        (word: , word: )
+
+    """
+    v = free_group_reduction(u)
+    if len(v) <= 1:
+        return (v,Word())
+    w = Word()
+    while v[0] == inverse_letter(v[-1]):
+        w = Word([v[-1]]) + w
+        v = v[1:-1]
+    return (v,w)
+
+
 def random_letter(r):
     r"""
     produces a random letter in symmetric_alphabet(r).
@@ -658,6 +728,110 @@ def DiGraph_to_list_of_PartialInjection(G):
         pinj[i - 1][p] = q
     pinj = [PartialInjection(x) for x in pinj]
     return pinj
+
+def image_of_word(G,w,qinitial=0,trace=False):
+    r"""
+    Assumes that G is a DiGraph whose edges are labeled deterministically and
+    codeterministically by a numerical alphabet (typically, G is a Stallings
+    graph) [not verified],
+    w is a Word on a numerical alphabet and qinitial is a vertex of G.
+
+    Computes the vertex reached by reading w from qinitial in G.
+
+    Returns the name of that vertex, or None if w cannot be read from qinitial.
+
+    If trace=True, returns also the length of the longest prefix of w that can be read in GH
+    starting at qinitial (that is len(w) if w can be read) and the last vertex visited.
+
+    EXAMPLES ::
+
+        sage: from stallings_graphs import FinitelyGeneratedSubgroup
+        sage: from stallings_graphs.about_words import image_of_word
+        sage: L = ['ab','ba', 'aBaa']
+        sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = 'abc')
+        sage: G = H.stallings_graph()
+        sage: w = Word([1,-2,1,-1,1])
+        sage: image_of_word(G,w, qinitial = 0,trace = True)
+        (2, 5, 2)
+
+    ::
+
+        sage: image_of_word(G,w)
+        2
+
+    ::
+
+        sage: ww = Word([1,2,-1,-2])
+        sage: image_of_word(G,ww)
+        0
+
+    ::
+
+        sage: w = Word([2,2,-1])
+        sage: image_of_word(G,w, qinitial = 0,trace = True)
+        (None, 1, 2)
+
+    ::
+
+        sage: image_of_word(G,w) is None
+        True
+
+    ::
+
+        sage: w = Word()
+        sage: image_of_word(G,w, qinitial = 0,trace = True)
+        (0, 0, 0)
+
+    ::
+
+        sage: H = FinitelyGeneratedSubgroup([])
+        sage: G = H.stallings_graph()
+        sage: w = Word([2,2,-1])
+        sage: image_of_word(G,w, qinitial = 0,trace = True)
+        (None, 0, 0)
+
+    ::
+
+        sage: w = Word()
+        sage: image_of_word(G,w, qinitial = 0,trace = True)
+        (0, 0, 0)
+
+    """
+    PI = transition_function(G)
+    if not PI:
+        if len(w) == 0:
+            return (qinitial, 0, qinitial) if trace else qinitial
+        else:
+            return (None, 0, qinitial) if trace else None
+    # now if prePI is not the empty list
+    for a in range(1,rank(w)+1):
+        if a not in PI.keys():
+            PI[a] = [None for _ in G.vertices()]
+    PIinv = {}
+    for a in PI.keys():
+        pinj1 = PartialInjection(PI[a])
+        pinj2 = pinj1.inverse_partial_injection()        
+        PIinv[a] = pinj2._list_of_images
+    q = qinitial
+    length_read = 0
+    last_vertex_visited = qinitial
+    for a in w:
+        if a > 0:
+            nextq = PI[a][q]
+        elif a < 0:
+            nextq = PIinv[-a][q]
+        else:
+            raise ValueError('the word w contains 0, an illegal character')
+        if nextq == None:
+            return (None, length_read, last_vertex_visited) if trace else None
+        else:
+            q = nextq
+            last_vertex_visited = q
+            length_read += 1
+    return (q, len(w), q) if trace else q
+
+
+
 
 ### Showing an automaton
 
@@ -1017,7 +1191,7 @@ def NT_fold(digr):
 
 def spanning_tree_and_paths(G,root=0):
     r"""
-    G is assumed to be a DiGraph with numerical edge labels. The output is
+    G is assumed to be a DiGraph with numerical edge labels (not really?). The output is
     a spanning tree T (also a DiGraph) -- obtained by breadth first search
     starting at vertex root --, along with a list of the non-root leaves of T,
     and a dictionary associating with each vertex v the word labeling the

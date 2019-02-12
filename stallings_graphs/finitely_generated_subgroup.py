@@ -20,7 +20,6 @@ is_valid -- checks the necessary properties of connectedness and trimness
 basis
 intersection
 is_malnormal
-image_of_word -- reading an input word in the Stallings graph of the subgroup
 contains_element -- whether the subgroup contains a given Word w
 contains_subgroup -- whether the subgroup contains a given subgroup
 conjugated_by -- computes the conjugate of a subgroup by a given word
@@ -834,62 +833,67 @@ class FinitelyGeneratedSubgroup(SageObject):
             for a in range(len(PI)):
                 pinj[a] = PI[a]
         return FinitelyGeneratedSubgroup(pinj)
-    
-    def is_malnormal(self):
+
+    def is_malnormal(H, alphabet_type='123', witness=False):
         r"""
         H is assumed to be a FinitelyGeneratedSubgroup, representing a subgroup of
         the rank rH free group F.
-    
+
+        Specifying the alphabet type is important only if witness is True.
+
         Outputs a Boolean stating whether H is malnormal in F.
-    
-        FUTURE WORK
-        
-        Think of adding a certificate (or witness) option: if the subgroup is not malnormal,
-        give a Word u which labels a loop at two vertices, or such that the intersection of H
-        and H^u is non-trivial.
-        
+
+        If witness is True, it outputs (True,None) if self is malnormal, and (False,(s,t))
+        if self is not malnormal, where s is a reduced word in H \cap H^t
+
         EXAMPLES ::
-    
+
             sage: from stallings_graphs import FinitelyGeneratedSubgroup
             sage: L = [[2,1,-2,2,1,-2], [2,3,1,-3,3,1,-2]]
             sage: H = FinitelyGeneratedSubgroup.from_generators(L)
             sage: H.is_malnormal()
             False
-            
+
         ::
-            
+
             sage: L = ['ab', 'aaBa', 'bbAb']
             sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = 'abc')
             sage: H.is_malnormal()
             False
-            
+
         ::
             sage: L = ['baB', 'ababa', 'aababbb']
             sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = 'abc')
             sage: H.is_malnormal()
             True
-            
+
         ::
-            
+
             sage: M = ['ab', 'bbbb', 'baba', 'aa']
             sage: K = FinitelyGeneratedSubgroup.from_generators(M, alphabet_type = 'abc')
             sage: K.is_malnormal()
             False
-            
+
         ::
-            
+
             sage: H = FinitelyGeneratedSubgroup.from_generators(['a'], alphabet_type = 'abc')
             sage: H.is_malnormal()
             True
-            
+
         ::
-            
+
             sage: H = FinitelyGeneratedSubgroup([])
             sage: H.is_malnormal()
             True
-    
+
+        ::
+            sage: L = ['aba', 'abb', 'aBababA']
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type='abc')
+            sage: H.is_malnormal(alphabet_type='abc', witness=True)
+            (False, (word: aba, word: aB))
+
         """
-        G = self.stallings_graph()
+        G = H.stallings_graph()
         GG = fibered_product(G,G)
         CC = GG.connected_components()
         # Let baseCC be the connected component containing vertex (0,0) (isomorphic to G).
@@ -901,107 +905,36 @@ class FinitelyGeneratedSubgroup(SageObject):
         # len(GG.vertices()) + len(G.edges()) - len(G.vertices()) - len(GG.edges()) =
         # len(CC) - 1
         if len(GG.vertices()) + len(G.edges()) - len(G.vertices()) - len(GG.edges()) == len(CC) - 1:
-            return True
-        else:
+            return True if witness == False else (True,None)
+        # now the subgroup is not malnormal
+        if witness == False:
             return False
+        # now the subgroup is not malnormal and we need a witness
+        baseCC = GG.connected_component_containing_vertex((0,0))
+        CC.remove(baseCC)
+        look_for_non_trivial_CC = True
+        i = 0
+        while look_for_non_trivial_CC:
+            X = CC[i]
+            GGX = GG.subgraph(vertices=X)
+            if len(GGX.edges()) > len(X) - 1:
+                look_for_non_trivial_CC = False
+            else:
+                i += 1
+        # now X is an interesting connected component
+        T,L,P = spanning_tree_and_paths(GGX,root=X[0])
+        E = GGX.edges()
+        F = T.edges()
+        for e in F:
+            E.remove(e)
+        (p,q,a) = E[0]
+        u = P[p] + Word([a]) + group_inverse(P[q])
+        TG,LG,PG = spanning_tree_and_paths(G)
+        s = free_group_reduction(PG[X[0][0]] + u + group_inverse(PG[X[0][0]]))
+        t = free_group_reduction(PG[X[0][1]] + group_inverse(PG[X[0][0]]))
+        return (False,(s,t)) if alphabet_type=='123' else (False,(translate_numeric_Word_to_alphabetic(s),translate_numeric_Word_to_alphabetic(t)))
 
     
-    def image_of_word(self,w,qinitial=0,trace=False):
-        r"""
-        Assumes that self (H) is a FinitelyGeneratedSubgroup, w is a Word on a numerical alphabet and
-        qinitial is a vertex of the Stallings graph GH of H.
-
-        Computes the vertex reached by reading w from qinitial in GH.
-
-        Returns the name of that vertex, or None if w cannot be read from qinitial.
-
-        If trace=True, returns also the length of the longest prefix of w that can be read in GH
-        starting at qinitial (that is len(w) if w can be read) and the last vertex visited.
-        
-        EXAMPLES ::
-        
-            sage: from stallings_graphs import FinitelyGeneratedSubgroup
-            sage: L = ['ab','ba', 'aBaa']
-            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = 'abc')
-            sage: w = Word([1,-2,1,-1,1])
-            sage: H.image_of_word(w, qinitial = 0,trace = True)
-            (2, 5, 2)
-            
-        ::
-
-            sage: H.image_of_word(w)
-            2
-            
-        ::
-        
-            sage: ww = Word([1,2,-1,-2])
-            sage: H.image_of_word(ww)
-            0
-
-        ::
-
-            sage: w = Word([2,2,-1])
-            sage: H.image_of_word(w, qinitial = 0,trace = True)
-            (None, 1, 2)
-
-        ::
-
-            sage: H.image_of_word(w) is None
-            True
-
-        ::
-
-            sage: w = Word()
-            sage: H.image_of_word(w, qinitial = 0,trace = True)
-            (0, 0, 0)
-
-        ::
-
-            sage: H = FinitelyGeneratedSubgroup([])
-            sage: w = Word([2,2,-1])
-            sage: H.image_of_word(w, qinitial = 0,trace = True)
-            (None, 0, 0)
-
-        ::
-
-            sage: w = Word()
-            sage: H.image_of_word(w, qinitial = 0,trace = True)
-            (0, 0, 0)
-
-        """
-        PI = self._partial_injections
-        if not PI:
-            if len(w) == 0:
-                return (qinitial, 0, qinitial) if trace else qinitial
-            else:
-                return (None, 0, qinitial) if trace else None
-        # now if PI is not the empty list
-        PIinv = [p.inverse_partial_injection() for p in PI]
-        PI = [p._list_of_images for p in PI]
-        PIinv = [p._list_of_images for p in PIinv]
-        q = qinitial
-        length_read = 0
-        last_vertex_visited = qinitial
-        r = self.ambient_group_rank()
-        for a in w:
-            if q is None:
-                break
-            if abs(a) > r:
-                q = None
-            else:
-                if a > 0:
-                    nextq = PI[a - 1][q]
-                elif a < 0:
-                    nextq = PIinv[-a - 1][q]
-                else:
-                    raise ValueError('the word w contains 0, an illegal character')
-                if not nextq is None:
-                    last_vertex_visited = nextq
-                    length_read += 1
-                q = nextq
-        return (q, length_read, last_vertex_visited) if trace else q
-    
-
     def contains_element(self, w, alphabet_type = '123'):
         r"""
         Assumes that self (H) is a FinitelyGeneratedSubgroup, w is a Word on a numerical alphabet
@@ -1046,7 +979,8 @@ class FinitelyGeneratedSubgroup(SageObject):
         """
         if alphabet_type == 'abc' and len(w) > 0:
             w = translate_alphabetic_Word_to_numeric(w)
-        return (self.image_of_word(w) == 0)
+        G = self.stallings_graph()
+        return (image_of_word(G,w) == 0)
 
 
     def contains_subgroup(self, other):
@@ -1128,7 +1062,7 @@ class FinitelyGeneratedSubgroup(SageObject):
         if alphabet_type == 'abc':
             w = translate_alphabetic_Word_to_numeric(w)
         G = self.stallings_graph()
-        (q,m,qq) = self.image_of_word(w, qinitial = 0, trace = True)
+        (q,m,qq) = image_of_word(G, w, qinitial = 0, trace = True)
         if q is None:
             G.add_vertices(range(n, n + lenw - m))
             if w[m] > 0:
