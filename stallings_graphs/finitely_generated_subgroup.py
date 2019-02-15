@@ -15,10 +15,9 @@ stallings_graph_size
 rank
 stallings_graph
 show_stallings_graph
+is_valid -- checks the necessary properties of connectedness and trimness
 eq
 is_the_same_as -- used in eq
-is_the_same_as2 -- alternative method, less efficient
-is_valid -- checks the necessary properties of connectedness and trimness
 basis
 intersection
 is_malnormal -- whether the subgroup is malnormal and, optionally, computes a witness
@@ -832,8 +831,9 @@ class FinitelyGeneratedSubgroup(SageObject):
         not being the same: different profiles of partial injections (ordered lists of lengths
         of sequences, resp. cycles, in the two subgroups. Then the algorithm attempts to build
         a conjugating permutation (unique if it exists).        
-        This results in a long code,  experimentally much faster to run (on randomly generated subgroups
-        constructed to be conjugated) than the simpler algorithm relying on labeled graph isomorphism. 
+        This results in a long code,  experimentally much faster to run (on randomly generated
+        subgroups constructed to be conjugated) than the simpler algorithm relying on
+        labeled graph isomorphism. 
 
         """
         b = isinstance(self, FinitelyGeneratedSubgroup) and isinstance(other, FinitelyGeneratedSubgroup)
@@ -977,9 +977,20 @@ class FinitelyGeneratedSubgroup(SageObject):
 
     def basis(self, alphabet_type = '123'):
         r"""
-        H is assumed to be a FinitelyGeneratedSubgroup. The output is
-        a list of Words which form a basis of H.
+        Return a basis of this subgroup.
         
+        The input semigroup is expected to be an object of the class FinitelyGeneratedSubgroup.
+        The variable ``alphabet_type`` determines whether the words in the output
+        are numerical or alphabetic.
+        
+        INPUT:
+
+        - ``self`` -- a FinitelyGeneratedSubgroup
+        - ``alphabet_type`` -- a string, which is either 'abc' or '123'
+        
+        OUTPUT: A list of objects of the class Word
+        
+    
         EXAMPLES::
         
             sage: from stallings_graphs import FinitelyGeneratedSubgroup
@@ -992,11 +1003,13 @@ class FinitelyGeneratedSubgroup(SageObject):
             
             sage: H = FinitelyGeneratedSubgroup([])
             sage: H.basis()
+            []
             
             ::
             
             sage: H = FinitelyGeneratedSubgroup.from_generators(['a'],alphabet_type = 'abc')
             sage: H.basis()
+            [word: 1]
             
         """
         G = self.stallings_graph()
@@ -1012,12 +1025,21 @@ class FinitelyGeneratedSubgroup(SageObject):
     
     def intersection(self, K):
         r"""
-        H (self), K are assumed to be FinitelyGeneratedSubgroup, representing subgroups of,
-        respectively the rank rH free group and the rank rK free group.
-        We understand both to be subgroups of the rank r free group, where r = max(rH,rK).
+        Return the intersection of two subgroups.
         
-        Outputs the FinitelyGeneratedSubgroup representing the intersection of H and K, in the
-        rank r free group.
+        Both inputs are expected to be objects of class FinitelyGeneratedSubgroup. We
+        understand both to be subgroups of the rank `r` free group, where `r` is the maximum
+        of the ambient group ranks of the input subgroups. The intersection is also
+        understood to be a subgroup of the same rank `r` free group.
+        
+        INPUT:
+
+        - ``self`` -- a FinitelyGeneratedSubgroup
+        - ``other`` -- a FinitelyGeneratedSubgroup
+        
+        OUTPUT: 
+        
+        - A list of objects of the class Word
         
         EXAMPLES ::
         
@@ -1056,17 +1078,30 @@ class FinitelyGeneratedSubgroup(SageObject):
                 pinj[a] = PI[a]
         return FinitelyGeneratedSubgroup(pinj)
 
-    def is_malnormal(H, alphabet_type='123', witness=False):
+    def is_malnormal(self, alphabet_type='123', witness=False):
         r"""
-        H is assumed to be a FinitelyGeneratedSubgroup, representing a subgroup of
-        the rank rH free group F.
+        Return whether this subgroup is malnormal
+        
+        The first argument is assumed to be an object of class FinitelyGeneratedSubgroup.
+        The second argument determines whether words are to be represented numerically or
+        alphabetically. This makes a difference only if ``witness`` is set to True. In that
+        case, the output includes witness words `(s,t)` such that `s` belongs to the intersection
+        of `H` and `t^{-1} H t`.
 
-        Specifying the alphabet type is important only if witness is True.
+        INPUT:
 
-        Outputs a Boolean stating whether H is malnormal in F.
-
-        If witness is True, it outputs (True,None) if self is malnormal, and (False,(s,t))
-        if self is not malnormal, where s is a reduced word in H \cap H^t
+        - ``self`` -- a FinitelyGeneratedSubgroup
+        - ``alphabet_type`` -- a string which is either 'abc' or '123'
+        - ``witness``-- a boolean
+        
+        OUTPUT: if ``witness``is set to False
+        
+        - a boolean
+        
+        if ``witness`` is set to True
+        
+        - a tuple of the form (True,None) if this subgroup is not malnormal, and
+        of the form (False,(s,t)) if it is, where s and t are of the class Word.
 
         EXAMPLES ::
 
@@ -1159,10 +1194,20 @@ class FinitelyGeneratedSubgroup(SageObject):
     
     def contains_element(self, w, alphabet_type = '123'):
         r"""
-        Assumes that self (H) is a FinitelyGeneratedSubgroup, w is a Word on a numerical alphabet
-        (alphabet_type = '123') or on a letter alphabet (alphabet_type = 'abc').
+        Return whether the subgroup contains the word w.
+        
+        `w` is expected to be a Word on a numerical alphabet (alphabet_type = '123') or
+        on a letter alphabet (alphabet_type = 'abc').
+        
+        INPUT:
 
-        Outputs a boolean according to whether H contains w.
+        - ``self`` -- a FinitelyGeneratedSubgroup
+        - ``w`` -- a Word
+        - ``alphabet_type`` -- a string which is either 'abc' or '123'
+        
+        OUTPUT:
+        
+        - a boolean
 
         EXAMPLES ::
 
@@ -1207,9 +1252,18 @@ class FinitelyGeneratedSubgroup(SageObject):
 
     def contains_subgroup(self, other):
         r"""
-        Assumes that self (H) and other (K) are FinitelyGeneratedSubgroup.
+        Return whether the subgroup contains another subgroup.
+        
+        ``other`` is expected to be an object of class FinitelyGeneratedSubgroup.
+        
+        INPUT:
 
-        Outputs a boolean according to whether H contains K.
+        - ``self`` -- a FinitelyGeneratedSubgroup
+        - ``other`` -- a FinitelyGeneratedSubgroup
+        
+        OUTPUT:
+        
+        - a boolean
 
         EXAMPLES ::
 
@@ -1245,11 +1299,22 @@ class FinitelyGeneratedSubgroup(SageObject):
 
     def conjugated_by(self, w, alphabet_type = '123'):
         r"""
-        Assumes that self (H) is a FinitelyGeneratedSubgroup, w is a Word (on a numerical or
-        ordinary alphabet).
-
-        Outputs the FinitelyGeneratedSubgroup representing w^{-1}Hw.
+        Return the conjugate of this subgroup by the given word.
         
+        ``w`` is expected to be a Word, on a numerical or letter alphabet, depending
+        on the value of ``alphabet_type``. The conjugate of a subgroup `H` by a word `w`
+        is the subgroup `w^{-1} H w`.
+        
+        INPUT:
+
+        - ``self`` -- a FinitelyGeneratedSubgroup
+        - ``w`` -- a Word
+        - ``alphabet_type`` -- a string which can be either 'abc' or '123'
+        
+        OUTPUT:
+        
+        - a FinitelyGeneratedSubgroup
+
         EXAMPLES ::
 
             sage: from stallings_graphs import FinitelyGeneratedSubgroup
@@ -1308,7 +1373,9 @@ class FinitelyGeneratedSubgroup(SageObject):
         r"""
         Return whether self and other are conjugated.
 
-        If `H` and `K` are subgroups, a word `w` is a conjugator if `w^{-1} H w = K`. 
+        If ``conjugator`` is set to True, the output will also include a conjugator (None if
+        the two subgroups are not conjugated). A word `w` is a conjugator of `H` into `K` if
+        `w^{-1} H w = K`. 
 
         INPUT:
 
