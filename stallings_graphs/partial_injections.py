@@ -44,11 +44,10 @@ EXAMPLES::
 """
 
 from sage.structure.sage_object import SageObject
-from sage.rings.integer_ring import ZZ
 from sage.misc.prandom import shuffle, randint
-from sage.misc.cachefunc import cached_function
 from random import randrange
 import itertools
+from partial_injections_misc import *
 
 class PartialInjection(SageObject):
     r"""
@@ -355,68 +354,6 @@ class PartialInjection(SageObject):
         else:
             return PartialInjection(rand_inj)
     
-def is_valid_partial_injection(L):
-    r"""
-    decides whether a list L represents a PartialInjection on range(len(L)):
-    its entries are either 'None' or in range(len(L)) and none of the integer
-    entries is repeated.
-    
-    This test is done also when a PartialInjection is defined: this function is
-    intended to be used when one does not want to attempt to define a PartialInjection
-    if the list is not valid.
-    
-    EXAMPLES::
-
-        sage: from stallings_graphs.partial_injections import is_valid_partial_injection
-        sage: L = [3,1,4,None,2]
-        sage: is_valid_partial_injection(L)
-        True
-        
-        ::
-        
-        sage: L = [3,1,5,None,None,1]
-        sage: is_valid_partial_injection(L)
-        False     
-        
-        ::
-        
-        sage: from stallings_graphs import PartialInjection
-        sage: pinj = PartialInjection.random_instance(20)
-        sage: is_valid_partial_injection(pinj._list_of_images)
-        True
-
-    """
-    q = L[:]
-    n = len(q)
-#    q = [p[i] for i in range(len(p))]
-    q.sort()
-    return all((i < n) and (0 <= i) for i in q if not(i == None)) and all((q[i] == None) or not (q[i] == q[i+1]) for i in range(n-1))
-        
-@cached_function
-def number_of_partial_injections_list(n):
-    r"""
-    outputs the list of the numbers of partial injections on 0, 1, 2,..., n-1
-    elements, according to the algorithm in BNW IJAC 2007.
-    
-    EXAMPLES::
-    
-        sage: from stallings_graphs.partial_injections import number_of_partial_injections_list
-        sage: number_of_partial_injections_list(7)
-        [1, 2, 7, 34, 209, 1546, 13327]
-    """
-    
-    if n == 0:
-        raise ValueError("the argument must be greater than 0")
-    elif n == 1:
-        P = [ZZ(1)]
-    elif n == 2:
-        P = [ZZ(1),ZZ(2)]
-    else:
-        P = [ZZ(1),ZZ(2)]
-        for t in range(2, n):
-            P.append(2 * t * P[-1] - (t - 1)**2 * P[-2])
-    return P
-
     
 
 

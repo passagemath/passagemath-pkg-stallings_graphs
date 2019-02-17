@@ -70,7 +70,7 @@ CNRS, Univ. Bordeaux, LaBRI <pascal.weil@cnrs.fr>
 """
 
 from sage.structure.sage_object import SageObject
-# from sage.rings.integer_ring import ZZ
+from sage.rings.integer_ring import ZZ
 from sage.graphs.digraph import DiGraph
 from sage.misc.cachefunc import cached_function
 from sage.misc.latex import LatexExpr
@@ -1080,7 +1080,7 @@ class FinitelyGeneratedSubgroup(SageObject):
 
     def is_malnormal(self, alphabet_type='123', witness=False):
         r"""
-        Return whether this subgroup is malnormal
+        Return whether this subgroup is malnormal.
         
         The first argument is assumed to be an object of class FinitelyGeneratedSubgroup.
         The second argument determines whether words are to be represented numerically or
@@ -1150,7 +1150,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             (False, (word: aba, word: aB))
 
         """
-        G = H.stallings_graph()
+        G = self.stallings_graph()
         GG = fibered_product(G,G)
         CC = GG.connected_components()
         # Let baseCC be the connected component containing vertex (0,0) (isomorphic to G).

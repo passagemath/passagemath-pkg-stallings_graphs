@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 r"""
-About words, in the context of group theory
+Methods used by the class FinitelyGeneratedSubgroup.
+
+These methods deal with words and automata in the context of group theory.
 
 A word is a string of characters from either a numerical or an alphabetical set
 of letters: alphabet_type='123' or 'abc'
 
-alphabet_type='123': positive letters form an interval [1,r]. Their inverses (aka
+alphabet_type='123': The positive letters form an interval [1,r]. Their inverses (aka
 negative letters) are the corresponding negative integers. The symmetrized
 alphabet is the union of positive and negative letters (zero is NOT a letter).
 The rank of a word is the maximal absolute value of a letter occurring in the word.
@@ -47,12 +49,12 @@ and Computation, 2006)
 EXAMPLES::
 
     sage: from stallings_graphs.about_words import random_reduced_word
-    sage: L = [random_reduced_word(10,2) for _ in range(6)]
+    sage: L = ['aBABBaaaab', 'BBAbbABABA', 'bbAbAbaabb']
     sage: from stallings_graphs.about_words import NT_fold, bouquet
-    sage: G = bouquet(L)
+    sage: G = bouquet(L, alphabet_type='abc')
     sage: GG = NT_fold(G)
-    sage: GG   # random
-    Looped multi-digraph on 43 vertices
+    sage: GG
+    Looped multi-digraph on 23 vertices
 
 
 AUTHOR:
@@ -71,13 +73,25 @@ from sage.misc.latex import LatexExpr
 from partial_injections import PartialInjection
 
 
-### Letters ###
+##############################
+### Letters and alphabets ###
+##############################
+
 
 def positive_letters(r):
     r"""
-    Assumes that r is a strictly positive integer.
-    Returns [1, ..., r]
+    Return the set of positive (numerical) letters up to `r`.
+    
+    `r` is expected to be positive.
+    
+    INPUT:
 
+        - ``r`` -- integer
+
+    OUTPUT:
+
+        - the list `range(r)`
+        
     EXAMPLES::
 
         sage: from stallings_graphs.about_words import positive_letters
@@ -89,9 +103,18 @@ def positive_letters(r):
 
 def negative_letters(r):
     r"""
-    Assumes that r is a strictly positive integer.
-    Returns [-1, ..., -r]
+    Return the set of negative (numerical) letters up to `-r`.
+    
+    `r` is expected to be positive.
+    
+    INPUT:
 
+        - ``r`` -- integer
+
+    OUTPUT:
+
+        - the list of integers from `-1`to `-r`
+        
     EXAMPLES::
 
         sage: from stallings_graphs.about_words import negative_letters
@@ -103,15 +126,23 @@ def negative_letters(r):
 
 def symmetric_alphabet(r):
     r"""
-    Assumes that r is a strictly positive integer.
-    The full (symmetric) alphabet is [1, ..., r, -1, ..., -r]
+    Return the full symmetric (numerical) alphabet.
     
+    `r` is expected to be positive.
+    
+    INPUT:
+
+        - ``r`` -- integer
+
+    OUTPUT:
+
+        - the list of integers from `1` to `r` and from `-1`to `-r`
+        
     EXAMPLES::
 
         sage: from stallings_graphs.about_words import symmetric_alphabet
         sage: symmetric_alphabet(6)
         [1, 2, 3, 4, 5, 6, -1, -2, -3, -4, -5, -6]
-
     
     """
     L = positive_letters(r)
@@ -120,8 +151,18 @@ def symmetric_alphabet(r):
 
 def inverse_letter(i):
     r"""
-    returns the inverse of letter i, whether i is positive or negative
+    Return the inverse of this (numerical) letter.
     
+    `i` is expected to be a non-zero integer.
+    
+    INPUT:
+
+        - ``i`` -- integer
+
+    OUTPUT:
+
+        - integer
+        
     EXAMPLES::
 
         sage: from stallings_graphs.about_words import inverse_letter
@@ -135,8 +176,18 @@ def inverse_letter(i):
 
 def positive_value(i):
     r"""
-    Returns i if is a positive letter and inverse_letter(i) otherwise
+    Return the positive value of a (numerical) letter.
     
+    `i` is expected to be a non-zero integer.
+    
+    INPUT:
+
+        - ``i`` -- integer
+
+    OUTPUT:
+
+        - integer
+        
     EXAMPLES::
 
         sage: from stallings_graphs.about_words import positive_value
@@ -153,9 +204,19 @@ def positive_value(i):
 
 def translate_character_to_numeric(x):
     r"""
-    Assumes that x is a character in a:z or A:Z. Returns a numerical
-    value, 1-26 for a-z and the opposite for A:Z
+    Return the numeric equivalent of a character in a:z or A:Z.
     
+    `x` is expected to be a character in a:z or A:Z. The numeric equivalent is
+    1-26 for a-z and the opposite for A:Z.
+    
+    INPUT:
+
+        - ``x`` -- character
+
+    OUTPUT:
+
+        - integer
+            
     EXAMPLES::
 
         sage: from stallings_graphs.about_words import translate_character_to_numeric
@@ -174,10 +235,20 @@ def translate_character_to_numeric(x):
 
 def translate_numeric_to_character(x):
     r"""
-    Assumes that x is a non-zero integer between -26 and 26. Returns the
-    corresponding letter (positive numbers to lowercase, negative numbers to
-    uppercase.
+    Return the character equivalent of a numerical letter.
     
+    `x` is expected to be a non-zero integer in the interval `[-26;26]`. A
+    ValueError is raised otherwise. The numeric equivalent is a lower case character
+    if `x > 0` and an upper case character otherwise.
+    
+    INPUT:
+
+        - ``x`` -- integer
+
+    OUTPUT:
+
+        - character
+            
     EXAMPLES::
 
         sage: from stallings_graphs.about_words import translate_numeric_to_character
@@ -196,9 +267,19 @@ def translate_numeric_to_character(x):
 
 def alphabetic_inverse(x):
     r"""
-    Assumes that x is a letter in a:z or A:Z, and returns the same letter in
-    uppercase if x is lowercase, in lowercase if x is uppercase.
+    Return the inverse of an alphabetic letter.
     
+    `x` is expected to be a character in a:z or A:Z. Taking the inverse toggles between
+    upper and lower case letters.
+    
+    INPUT:
+
+        - ``x`` -- character
+
+    OUTPUT:
+
+        - character
+                
     EXAMPLES::
 
         sage: from stallings_graphs.about_words import alphabetic_inverse
@@ -214,9 +295,19 @@ def alphabetic_inverse(x):
 
 def translate_alphabetic_Word_to_numeric(w):
     r"""
-    Assumes that w is a Word on alphabet a:z+A:Z. Returns the
-    corresponding Word on alphabet {+/-1, ..., +/-26}.
+    Return the numerical equivalent of a word of `alphabet_type = 'abc'`.
     
+    `w` is expected to be a Word on alphabet a:z+A:Z. The output is a Word
+    on alphabet {+/-1, ..., +/-26}.
+    
+    INPUT:
+
+        - ``w`` -- Word
+
+    OUTPUT:
+
+        - Word
+                    
     EXAMPLES::
 
         sage: from stallings_graphs.about_words import translate_alphabetic_Word_to_numeric
@@ -231,8 +322,18 @@ def translate_alphabetic_Word_to_numeric(w):
 
 def translate_numeric_Word_to_alphabetic(w):
     r"""
-    Assumes that w is a Word on alphabet {+/-1, ..., +/-26}. Returns the
-    corresponding Word on alphabet a:z+A:Z.
+    Return the alphabetic equivalent of a numeric word.
+    
+    `w` is expected to be a Word on a numerical alphabet {+/-1, ..., +/-26}. The output
+    is a Word on alphabet a:z+A:Z.
+    
+    INPUT:
+
+        - ``w`` -- Word
+
+    OUTPUT:
+
+        - Word
     
     EXAMPLES::
 
@@ -246,13 +347,22 @@ def translate_numeric_Word_to_alphabetic(w):
     u = [translate_numeric_to_character(x) for x in w]
     return Word(u)
 
+
 def is_valid_Word(w, alphabet_type='123'):
     r"""
-    Assumes that w is a Word and alphabet_type is either '123' or 'abc'.
-    Returns a boolean, which is True exactly if
-    w is empty,
-    or all the letters in w are non-zero integers and alphabet_type='123',
-    or all the letters in w are a:z+A:Z and alphabet_type='abc'.
+    Return whether a Word is valid, in the sense of having a consistent alphabet.
+    
+    `w` is expected to be a Word. It is valid if all its letters are non-zero integers
+    if ``alphabet_type='123'``; or are in a:z+A:Z if ``alphabet_type='abc'``.
+    
+    INPUT:
+
+        - ``w`` -- Word
+        - ``alphabet_type`` -- string, which must be either 'abc' or '123'
+
+    OUTPUT:
+
+        - boolean
     
     EXAMPLES::
 
@@ -260,8 +370,14 @@ def is_valid_Word(w, alphabet_type='123'):
         sage: w = Word([2,-1,-2,3,1,3])
         sage: is_valid_Word(w)
         True
+        
+        ::
+        
         sage: is_valid_Word(Word('bABcac'), alphabet_type='abc')
         True
+        
+        ::
+        
         sage: is_valid_Word(Word([2,-1,-2,0,1,3]))
         False
         
@@ -278,11 +394,20 @@ def is_valid_Word(w, alphabet_type='123'):
 
 def is_valid_list_of_Words(L,alphabet_type='123'):
     r"""
-    Assumes that L is a list of Words and alphabet_type is either '123' or 'abc'.
-    Returns a boolean, which is True exactly if
-    L is empty,
-    or every word in L is valid with respect to alphabet_type.
+    Return whether a list of Words is valid, in the sense of the is_valid_Word method.
     
+    `L` is expected to be a list of Words. It is valid if all its components satisfy
+    is_valid_Word.
+    
+    INPUT:
+
+        - ``L`` -- List
+        - ``alphabet_type`` -- string, which must be either 'abc' or '123'
+
+    OUTPUT:
+
+        - boolean
+        
     EXAMPLES::
 
         sage: from stallings_graphs.about_words import is_valid_list_of_Words
@@ -301,9 +426,21 @@ def is_valid_list_of_Words(L,alphabet_type='123'):
 
 def group_inverse(w,alphabet_type='123',check=False):
     r"""
-    Assumes that w is a Word (the option check verifies that it is valid).
-    Returns the inverse of w (in the free group over A), also a Word
+    Return the (free group) inverse of a word.
     
+    `w` is expected to be a Word on a numerical or letter alphabet, depending on the value
+    of ``alphabet_type``. Its inverse is obtained in reading `w` in reverse order and replacing
+    each letter by its inverse. If ``check`` is set to ``True``, is_valid_Word is run on `w`.
+    
+    INPUT:
+
+        - ``w`` -- Word
+        - ``alphabet_type`` -- string, which must be either 'abc' or '123'
+
+    OUTPUT:
+
+        - Word
+            
     EXAMPLES ::
     
         sage: from stallings_graphs.about_words import group_inverse
@@ -329,7 +466,6 @@ def group_inverse(w,alphabet_type='123',check=False):
         sage: group_inverse(w)
         word: 
         
-
     """
     if check == True:
         if not(is_valid_Word(w,alphabet_type)):
@@ -348,10 +484,21 @@ def group_inverse(w,alphabet_type='123',check=False):
 
 def rank(w,check=False):
     r"""
-    Assumes that w is a Word on some numerical symmetric_alphabet(r)
-    -- the option check verifies that it is the case.
-    Returns the minimum such r.
+    Return the least rank of a free group containing this Word.
     
+    `w` is expected to be a Word on a numerical alphabet. The least rank of a free group
+    containing `w`is the max of the positive values of its letters. If ``check`` is ``True``,
+    ``is_valid_Word(w,alphabet_type='123')`` is run.
+    
+    INPUT:
+
+        - ``w`` -- Word
+        - ``alphabet_type`` -- string, which must be either 'abc' or '123'
+
+    OUTPUT:
+
+        - integer
+                
     EXAMPLES ::
         sage: from stallings_graphs.about_words import rank
         sage: w = Word([3,1,-2,-2,5,-3])
@@ -370,15 +517,29 @@ def rank(w,check=False):
 
 def is_reduced(w,check=False):
     r"""
-    Assumes that w is a Word on some numerical symmetric_alphabet(r)
-    -- the option check verifies that it is the case.
-    Returns a boolean: whether the word is group reduced or not.
+    Return whether this word is a reduced.
     
+    `w` is expected to be a Word on a numerical alphabet. A word `w` is reduced (in the
+    group-theoretic sense) if it does not contain consecutive letters which are
+    mutually inverse. The option ``check`` verifies whether `w` is a valid Word.
+    
+    INPUT:
+
+        - ``w`` -- Word
+        - ``check`` -- boolean
+
+    OUTPUT:
+
+        - boolean
+                
     EXAMPLES ::
         sage: from stallings_graphs.about_words import is_reduced
         sage: w = Word([3,1,-2,-2,5,-3])
         sage: is_reduced(w)
         True
+        
+        ::
+        
         sage: u = Word([3,1,-2,2,5,-3])
         sage: is_reduced(u)
         False
@@ -395,17 +556,33 @@ def is_reduced(w,check=False):
 
 def free_group_reduction(w,check=False):
     r"""
-    Assumes that w is a Word on some numerical symmetric_alphabet(r)
-    -- the option check verifies that it is the case.
-    Returns a Word, the free group reduction of w.
-    Implements a pushdown automaton
+    Return the reduced word that is equivalent to this word.
     
+    `w` is expected to be a Word on a numerical alphabet. The option ``check = True``
+    verifies that it is the case. The reduced word equivalent to a word `w` is obtained
+    from `w` by repeatedly deleting pairs of consecutive letters which are mutually
+    inverse.
+    
+    INPUT:
+
+        - ``w`` -- Word
+        - ``check`` -- boolean
+
+    OUTPUT:
+
+        - Word
+                
     EXAMPLES ::
     
         sage: from stallings_graphs.about_words import free_group_reduction
         sage: w = Word([3,1,-2,-2,2,1,-1,2,5,-3])
         sage: free_group_reduction(w)
-            word: 3,1,5,-3
+        word: 3,1,5,-3
+    
+    ALGORITHM:
+    
+    This method implements the classical algorithm, based on the usage of a pushdown
+    automaton.
             
     """
     if check == True:
@@ -427,15 +604,29 @@ def free_group_reduction(w,check=False):
                 
 def is_cyclically_reduced(w,check=False):
     r"""
-    Assumes that w is a Word on some numerical symmetric_alphabet(r)
-    -- the option check verifies that it is the case.
-    Returns a boolean: whether the word is group reduced or not.
+    Return whether this word is cyclically reduced.
     
+    `w` is expected to be a Word on a numerical alphabet. The option ``check`` verifies
+    that it is the case. A word is cyclically reduced if it is reduced and its first and
+    last letters are not mutually inverse.
+    
+    INPUT:
+
+        - ``w`` -- Word
+        - ``check`` -- boolean
+
+    OUTPUT:
+
+        - boolean
+                
     EXAMPLES ::
         sage: from stallings_graphs.about_words import is_cyclically_reduced
         sage: w = Word([3,1,-2,-2,5,-3])
         sage: is_cyclically_reduced(w)
         False
+        
+        ::
+        
         sage: u = Word([3,1,-2,-2,5,3])
         sage: is_cyclically_reduced(u)
         True
@@ -452,11 +643,21 @@ def is_cyclically_reduced(w,check=False):
 
 def cyclic_reduction_of_a_word(u):
     r"""
-    Assumes that u is a Word on a numerical alphabet.
+    Return the elements of the cyclically reduced decomposition of this word.
+    
+    `u` is expected to be a Word on a numerical alphabet. The cyclically reduced
+    decomposition of `u` is the pair of Words `(v,w)` such that `v` is cyclically reduced
+    and `u = w^{-1}vw`.
 
-    Computes the pair (v,w) of Words such that v is cyclically reduced and
-    u = w^{-1}vw.
+    INPUT:
 
+        - ``w`` -- Word
+        - ``check`` -- boolean
+
+    OUTPUT:
+
+        - Word
+                
     EXAMPLES ::
 
         sage: from stallings_graphs.about_words import cyclic_reduction_of_a_word
@@ -501,8 +702,20 @@ def cyclic_reduction_of_a_word(u):
 
 def random_letter(r):
     r"""
-    produces a random letter in symmetric_alphabet(r).
+    Return a random letter in the symmetric alphabet of this size.
     
+    `r` is expected to be a positive integer. The symmetric alphabet of size `r`
+    is the set of non-zero integer between `-r` and `r`. The probability distribution is
+    uniform.
+    
+    INPUT:
+
+        - ``r`` -- Integer
+
+    OUTPUT:
+
+        - Integer
+                
     EXAMPLES ::
     
         sage: from stallings_graphs.about_words import random_letter
@@ -515,9 +728,21 @@ def random_letter(r):
 
 def random_word(n,r):
     r"""
-    produces a random Word (not necessarily reduced) of length n
-    over symmetric_alphabet(r).
+    Return a random word of length `n` in the symmetric alphabet of size `r`.
     
+    `n` is expected to be a non-negative integer and `r` is expected to be a positive
+    integer. The word produced on the symmetric alphabet of size `r` is not necessarily
+    reduced. The probability distribution is uniform.
+    
+    INPUT:
+
+        - ``n`` -- Integer
+        - ``r`` -- Integer
+
+    OUTPUT:
+
+        - Word
+                
     EXAMPLES ::
     
         sage: from stallings_graphs.about_words import random_word
@@ -532,8 +757,21 @@ def random_word(n,r):
 
 def random_reduced_word(n,r):
     r"""
-    produces a random reduced Word of length n over symmetric_alphabet(r).
+    Return a random reduced word of length `n` in the symmetric alphabet of size `r`.
     
+    `n` is expected to be a non-negative integer and `r` is expected to be a positive
+    integer. A word is reduced if it does not contain consecutive letters which are mutually
+    inverse. The probability distribution is uniform.
+    
+    INPUT:
+
+        - ``n`` -- Integer
+        - ``r`` -- Integer
+
+    OUTPUT:
+
+        - Word
+                
     EXAMPLES ::
     
         sage: from stallings_graphs.about_words import random_reduced_word
@@ -555,13 +793,32 @@ def random_reduced_word(n,r):
                 v.append(symmetric_alphabet(r)[x + 1])
     return Word(v)
 
+##############################
 ### Automata ###
+##############################
 
 def bouquet(list_of_Words, alphabet_type='123', check=False):
     r"""
-    Assumes that the Words in list_of_words are not empty.
-    Produces a DiGraph with numerical edge labels.
+    Return the bouquet of loops labeled by this list of words.
     
+    `list_of_Words` is expected to be a List of Words on a symmetric alphabet which is
+    numerical (``alphabet_type = '123'``) or consists of letters (``alphabet_type = 'abc'``).
+    The option ``check = True`` verifies that this argument is a valid list of Words over the
+    given ``alphabet_type``.
+    The bouquet in question is a DiGraph with vertex set of the form [0..n], where every
+    word in `list_of_Words` labels a loop at vertex 0. The edges are labeled by letters from
+    the symmetric alphabet.
+    
+    INPUT:
+
+        - ``list_of_Words`` -- List of Words
+        - ``alphabet_type`` -- string, which is either `123` or `abc`
+        - ``check`` -- boolean
+
+    OUTPUT:
+
+        - DiGraph
+                
     EXAMPLES::
 
         sage: from stallings_graphs.about_words import bouquet, transitions
@@ -620,8 +877,8 @@ def transitions(digr):
 
         sage: from stallings_graphs.about_words import bouquet, transitions
         sage: L = [[4,1,1,-4], [-4, -2, -1, 2, -1]]
-        sage: digr = bouquet(L)
-        sage: transitions(digr)
+        sage: G = bouquet(L)
+        sage: transitions(G)
         {1: [{7}, {2}, {3}, None, None, None, {5}, None],
          2: [None, None, None, None, None, {4}, {7}, None],
          4: [{1, 3}, None, None, None, {0}, None, None, None]}
