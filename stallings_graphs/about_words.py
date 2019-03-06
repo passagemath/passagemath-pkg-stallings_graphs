@@ -866,13 +866,22 @@ def bouquet(list_of_Words, alphabet_type='123', check=False):
 
 def transitions(digr):
     r"""
-    Assumes that digr is a DiGraph, with labeled edges
-    and with vertex set of the form range(n).
-    Produces a dictionary {edge labels} --> list of sets:
-    the image of edge label x is a list indexed by the vertex set, where
-    the v-entry is the set of end vertices of x-labeled edges out of v, or
+    Return a dictionary of the transitions (edges) of this DiGraph, organized by edge labels.
+    
+    ``digr`` is expected to be a DiGraph, with labeled edges and with vertex set of
+    the form range(n). The dictionary returned maps each edge label to a List of sets:
+    the image of edge label `x` is a list indexed by the vertex set, where
+    the `v`-entry is the set of end vertices of `x`-labeled edges out of `v`, or
     is None if that set is empty.
     
+    INPUT:
+
+        - ``digr`` -- DiGraph
+
+    OUTPUT:
+
+        - dictionary
+                
     EXAMPLES::
 
         sage: from stallings_graphs.about_words import bouquet, transitions
@@ -900,11 +909,22 @@ def transitions(digr):
 
 def is_deterministic(digr):
     r"""
-    Assumes that digr is a DiGraph, with labeled edges
-    and with vertex set of the form range(n)
+    Return whether this DiGraph is deterministic.
+    
+    ``digr`` is expected to be a DiGraph with labeled edges and with vertex set of
+    the form range(n). It is said to be deterministic if for each vertex `v` and each
+    label `a`, there is at most one `a`-labeled edge out of `v`.
     Produces a boolean
     
-        EXAMPLES ::
+    INPUT:
+
+        - ``digr`` -- DiGraph
+
+    OUTPUT:
+
+        - boolean
+                
+    EXAMPLES ::
         
         sage: from stallings_graphs.about_words import bouquet, is_deterministic
         sage: L = [[3,1,1,-3], [-3, -2, -1, 2, -1]]
@@ -921,14 +941,23 @@ def is_deterministic(digr):
     
 def transition_function(digr):
     r"""
-    Assumes that digr is a deterministic DiGraph, with edge labels all >=0.
-    Produces a dictionary {edge labels} --> {list of 'vertices or None'}:
-    the image of edge label a is a list indexed by the vertex set, where
-    the v-entry is None if one cannot read a from v, and the result of the
-    a-transition from v otherwise.
-    In other words, we check whether digr is deterministic (guard) and then
-    transforms the dictionary produced by transitions(digr).
+    Return a dictionary of the transitions (edges) of this graph.
     
+    ``digr`` is expected to be a deterministic DiGraph, with edge labels
+    positive integers. Returns a dictionary {edge labels} --> {list of 'vertices or None'}:
+    the image of edge label `a` is a list indexed by the vertex set, where
+    the `v`-entry is None if one cannot read `a` from `v`, and the result of the
+    `a`-transition from `v` otherwise. Whether ``digr`` is verified by this
+    method, a ValueError is raised otherwise.
+    
+    INPUT:
+
+        - ``digr`` -- DiGraph
+
+    OUTPUT:
+
+        - dictionary
+                
     EXAMPLES ::
 
         sage: from stallings_graphs.about_words import bouquet, transition_function
@@ -954,11 +983,23 @@ def transition_function(digr):
 
 def DiGraph_to_list_of_PartialInjection(G):
     r"""
-    Assumes that G is a folded DiGraph with edge labels in [1..r] and 
-    vertex set [0..n-1] (r and n not given).
-    Returns the r-tuple of partial injections induced by edge 
-    labels 1, 2, ..., r, respectively.
+    Return the list of partial injections on the set of vertices of this graph.
     
+    ``G`` is expected to be a folded DiGraph with edge labels in `[1..r]` and 
+    vertex set `[0..n-1]` (`r` and `n` not given). Folded means that the graph
+    is deterministic and co-deterministic or, equivalently, that every edge label
+    defines a partial injection on the vertex set. The list returned has size `r`, and
+    represents the partial injections (from the class PartialInjection) induced
+    by edge labels `1, 2, ..., r`, respectively.
+    
+    INPUT:
+
+        - ``G`` -- DiGraph
+
+    OUTPUT:
+
+        - List of lists
+                
     EXAMPLES ::
     
         sage: from stallings_graphs import PartialInjection
@@ -988,17 +1029,34 @@ def DiGraph_to_list_of_PartialInjection(G):
 
 def image_of_word(G,w,qinitial=0,trace=False):
     r"""
-    Assumes that G is a DiGraph whose edges are labeled deterministically and
-    codeterministically by a numerical alphabet (typically, G is a Stallings
-    graph) [not verified],
-    w is a Word on a numerical alphabet and qinitial is a vertex of G.
+    Return the vertex reached after reading this word in this graph (None if it cannot be read).
+    
+    ``G`` is expected to be a DiGraph whose edges are labeled deterministically and
+    codeterministically (folded DiGraph) by a numerical alphabet (typically, G is a Stallings
+    graph) [not verified], ``w`` is a Word on a numerical alphabet and ``qinitial``
+    is a vertex of `G`. If one can read `w` from `qinitial` in `G`, the output is the vertex
+    reached. If one cannot, the output is `None`. The option ``trace=True`` documents
+    the situation if `w` cannot be read in `G`: the output is the triple
+    `(None, length_read, last_vertex_visited)` where `length_read` is the length of the longest
+    prefix `u` of `w` which can be read in `G` starting at `qinitial` and `last_vertex_visited`
+    is the vertex reached after reading `u`.
+    
+    INPUT:
 
-    Computes the vertex reached by reading w from qinitial in G.
+        - ``G`` -- DiGraph
+        - ``w`` -- Word
+        - ``qinitial`` -- integer (state of ``G``)
+        - ``trace`` -- boolean
 
-    Returns the name of that vertex, or None if w cannot be read from qinitial.
+    OUTPUT: if `trace=False`
 
-    If trace=True, returns also the length of the longest prefix of w that can be read in GH
-    starting at qinitial (that is len(w) if w can be read) and the last vertex visited.
+        - integer or `None`
+
+    if `trace=True`, a triple consisting of
+        
+        - an integer or None
+        - an integer
+        - an integer
 
     EXAMPLES ::
 
@@ -1090,17 +1148,31 @@ def image_of_word(G,w,qinitial=0,trace=False):
 
 
 
+##############################
 ### Showing an automaton
+##############################
 
 def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz'):
     r"""
-    G is assumed to be a DiGraph with numerical edge labels.
-    The variable alphabet_type decides whether these labels will appear
-    as a_1,...,a_r (alphabet_type='123') or as a,b,c,...,z (alphabet_type='abc').
-    The variable visu_tools chooses the appropriate format to deal with
-    the plot method for graphs (visu_tool='plot') or for Sébastien Labbé's
-    TikzPicture method (visu_tool='tikz'). 
+    Return a DiGraph ready for visualization, with good looking edge labels.
+    
+    ``G`` is expected to be a DiGraph with numerical edge labels. The value of
+    ``alphabet_type`` decides whether these labels will appear as `a_1,...,a_r`
+    (``alphabet_type='123'``) or as `a,b,c,...,z` (``alphabet_type='abc'``)`.
+    ``visu_tool`` determines the appropriate format to deal with
+    the ``plot`` method for graphs (``visu_tool='plot'``) or for Sébastien Labbé's
+    ``TikzPicture`` method (``visu_tool='tikz'``). 
         
+    INPUT:
+
+        - ``G`` -- DiGraph
+        - ``alphabet_type`` -- string, which can be either `abc` or `123`
+        - ``visu_tool`` -- string, which can be either `plot` or `tikz`
+
+    OUTPUT: 
+
+        - DiGraph
+
     EXAMPLES::
     
         sage: from stallings_graphs.about_words import prepare4visualization_graph, bouquet, NT_fold, show_rooted_graph
@@ -1149,10 +1221,21 @@ def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz'):
 
 def show_rooted_graph(G,base_vertex=0):
     r"""
-    Assumes that G is a DiGraph with at least one vertex (called the base_vertex).
-    Uses the graph.plot function to show the DiGraph G.
+    Show this rooted graph, emphasizing its base vertex, using the ``plot`` method.
+    
+    ``G`` is expected to be a DiGraph with at least one vertex, with a distinguished
+    ``base_vertex``. The ``graph.plot`` function is used to show ``G``.
     The declared base_vertex is colored green, the others are colored white.
         
+    INPUT:
+
+        - ``G`` -- DiGraph
+        - ``base_vertex`` -- an object which is a vertex of ``G``
+
+    OUTPUT: 
+
+        - A graphics object
+
     EXAMPLES ::
     
         sage: from stallings_graphs.about_words import show_rooted_graph, bouquet, NT_fold
@@ -1164,30 +1247,39 @@ def show_rooted_graph(G,base_vertex=0):
 
     """
     V = G.vertices()
-#    print V
     V.remove(base_vertex)
-#    print V
     return G.plot(vertex_colors = {"green" : [base_vertex], "white" : V}, edge_labels=True, spring = True)
 
 
 
+##############################
 ### Folding ###
 # Leads to the function NT_fold(G), which implements the folding algorithm
 # (on a DiGraph with ***numerical*** edge labels) given in [Nicholas Touikan.
 # Intern. J. Algebra and Computation, vol 16, 2006, pages 1031--1045].
 # This algorithm is supposed to have time complexity O(n log^*n).
+##############################
 
     
 def NT_data_structures_initialization(digr):
     r"""
-    Assumes that digr is a labeled DiGraph, with vertex set of the form [0..n-1]
-    and edges labeled by integers in [1..r].
-    Returns a dictionary of dictionaries representing the edges of digr
-    and a DisjointSet, initially set to be the vertices of digr.
-    The DisjointSet allows an implementation of the union-find algorithm.
-    The dictionary of dictionaries is a variant of the data structures
-    used by Nicholas Touikan in his folding algorithm.
+    Return the necessary data to fold a labeled DiGraph.
     
+    ``digr`` is expected to be a labeled DiGraph, with vertex set of the form [0..n-1]
+    and edges labeled by integers in [1..r]. In this preliminary step of the folding
+    algorithm, the edges of ``digr`` are organized in a dictionary of dictionaries
+    and the vertices of ``digr`` are organized in a DisjointSet structure (to later use
+    the union-find algorithm. The dictionary of dictionaries is a variant of the data
+    structure used by Nicholas Touikan in his folding algorithm.
+    
+    INPUT:
+
+        - ``digr`` -- DiGraph
+
+    OUTPUT: 
+
+        - A tuple consisting of a dictionary of dictionaries and a DisjointSet object
+
     EXAMPLES ::
     
         sage: from stallings_graphs.about_words import bouquet, NT_data_structures_initialization
@@ -1264,16 +1356,23 @@ def NT_data_structures_initialization(digr):
 
 def NT_is_vertex_unfolded(v,NT_vertices,NT_edge_structure):
     r"""
-    On the basis of the NT_vertices, NT_edge_structure data structures
-    (associated with a DiGraph digr), one detects
-    whether the root w of vertex v (in the DisjointSet NT_vertices)
-    is unfolded. This is the case exactly if,
-    for some letter i, NT_edge_structure[i][w][0] or
-    NT_edge_structure[i][w][1] has 2 elements or more --- after updating
-    these sets using the NT_vertices.find( ) operator.
+    Return whether this vertex is unfolded in the given DisjointSet structure.
     
-    Returns True if the root of v is unfolded, False otherwise.
+    ``v`` is expected to be an element of the vertex set `V` of a graph, ``NT_vertices``
+    is a DisjointSet object based on `V` and ``NT_edge_structure`` is a dictionary of dictionary.
+    The method detects whether the root of `v` in `NT_vertices` is unfolded, that is,
+    whether for some letter `i`, `NT_edge_structure[i][w][0]` or
+    `NT_edge_structure[i][w][1]` has at least 2 elements --- after updating
+    these sets using the `NT_vertices.find` operator.
     
+    INPUT:
+
+        - ``digr`` -- DiGraph
+
+    OUTPUT: 
+
+        - boolean
+
     EXAMPLES ::
     
         sage: from stallings_graphs.about_words import bouquet, NT_data_structures_initialization, NT_is_vertex_unfolded
@@ -1282,6 +1381,9 @@ def NT_is_vertex_unfolded(v,NT_vertices,NT_edge_structure):
         sage: NT_vertices,NT_edge_structure = NT_data_structures_initialization(G)
         sage: NT_is_vertex_unfolded(0,NT_vertices,NT_edge_structure)
         True
+        
+        ::
+        
         sage: NT_is_vertex_unfolded(2,NT_vertices,NT_edge_structure)
         False
     
@@ -1297,12 +1399,22 @@ def NT_is_vertex_unfolded(v,NT_vertices,NT_edge_structure):
         
 def NT_initially_unfolded_construction(digr,NT_vertices,NT_edge_structure):
     r"""
-    Returns the set of unfolded vertices in a DiGraph digr, with associated
-    data structure NT_vertices,NT_edge_structure.
-    Meant to be used once, when the input defining a subgroup is a NFA with
+    Returns the set of unfolded vertices in this DiGraph at the beginning of the folding algorithm.
+    
+    ``digr`` is expected to be a DiGraph, ``NT_vertices`` is a DisjointSet structure based
+    on the vertices of `digr` and ``NT_edge_structure`` is a dictionary based on the edges of `digr`.
+    This method is meant to be used once, when the input defining a subgroup is a NFA with
     one initial-final state. (If the DiGraph is a bouquet of freely reduced words,
     then NT_initially_unfolded could be set immediately to set([0]).)
     
+    INPUT:
+
+        - ``digr`` -- DiGraph
+
+    OUTPUT: 
+
+        - set
+
     EXAMPLES ::
     
         sage: from stallings_graphs.about_words import bouquet, NT_data_structures_initialization, NT_initially_unfolded_construction
@@ -1322,17 +1434,32 @@ def NT_initially_unfolded_construction(digr,NT_vertices,NT_edge_structure):
 
 def NT_fold_edge(NT_vertices,NT_edge_structure,NT_unfolded,u,v1,v2):
     r"""
-    NT_vertices,NT_edge_structure are the data structures
-    (NT_data_structures_initialization) associated with a DiGraph;
-    NT_unfolded is the current set of unfolded vertices, u sits in that set,
-    a is a letter (a key in NT_edge_structure), v1 and v2 are distinct vertices
-    that are both in NT_edge_structure[a][u][0] (outgoing edges) or both in
-    NT_edge_structure[a][u][1] (incoming edges).
+    Performs the crucial step of folding two edges.
     
-    Returns updated versions of NT_vertices,NT_edge_structure,NT_unfolded
-    after the a-labeled edges out of u and into v1 and v2 (resp. into u out of
-    v1 and v2) are merged.
+    ``NT_vertices``, ``NT_edge_structure`` are expected to be the data structures
+    (see ``NT_data_structures_initialization``) associated with a DiGraph.
+    ``NT_unfolded`` is the current set of unfolded vertices, ``u`` sits in that set,
+    ``v1`` and ``v2`` are distinct vertices such that, for some letter `a` (a key in
+    `NT_edge_structure`), `v1` and `v2`  are both in `NT_edge_structure[a][u][0]`
+    (outgoing edges) or both in `NT_edge_structure[a][u][1]` (incoming edges).
+    The method returns updated versions of `NT_vertices`, `NT_edge_structure`,
+    `NT_unfolded` after the `a`-labeled edges out of `u` and into `v1` and `v2` (resp.
+    into `u` out of `v1` and `v2`) are merged.
     
+    INPUT:
+
+        - ``NT_vertices`` -- DisjointSet
+        - ``NT_edge_structure`` -- dictionary
+        - ``NT_unfolded`` -- set
+        - ``u`` -- element
+        - ``v1`` -- element
+        - ``v2`` -- element
+
+    OUTPUT: 
+
+        - the input objects ``NT_vertices``, ``NT_edge_structure`` and ``NT_unfolded``
+        are modified in place
+
     EXAMPLES ::
     
         sage: from stallings_graphs.about_words import bouquet, NT_data_structures_initialization, NT_initially_unfolded_construction, NT_fold_edge
@@ -1361,13 +1488,10 @@ def NT_fold_edge(NT_vertices,NT_edge_structure,NT_unfolded,u,v1,v2):
         NT_edge_structure[i][s][1] = set(NT_vertices.find(x) for x in NT_edge_structure[i][r1][1].union(NT_edge_structure[i][r2][1]))
     NT_unfolded.discard(r1)
     NT_unfolded.discard(r2)
-#    print 'removed {} and {} from unfolded'.format(r1,r2)
     if NT_is_vertex_unfolded(s,NT_vertices,NT_edge_structure):
         NT_unfolded.add(s)
-#        print 'added {} to unfolded'.format(s)
     if NT_is_vertex_unfolded(u,NT_vertices,NT_edge_structure):
         NT_unfolded.add(NT_vertices.find(u))
-#        print 'and re-added {} to unfolded'.format(NT_vertices.find(u))
 
 def NT_fold(digr):
     r"""
@@ -1442,9 +1566,11 @@ def NT_fold(digr):
 #
     return GGG
 
+##############################
 ### Finding a spanning tree, rooted at vertex 0
 ### along with the words labeling the paths in the
 ### tree to each vertex
+##############################
 
 def spanning_tree_and_paths(G,root=0):
     r"""
@@ -1499,7 +1625,10 @@ def spanning_tree_and_paths(G,root=0):
     return DiGraph(visited_edges,multiedges = True), list_of_leaves, path_in_tree
 
 
-### Misc: relabeling, normalize vertex names, pruning
+##############################
+### Misc graphs and automata: relabeling, normalize vertex names, pruning,
+### product, cyclic reduction
+##############################
 
 def relabeling(G, R):
     r"""

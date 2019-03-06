@@ -111,6 +111,10 @@ class FinitelyGeneratedSubgroup(SageObject):
     (a:z if alphabet_type='abc' or [1..r] if alphabet_type='123'). The DiGraph is 
     considered to be rooted at vertex 0.
     
+    or
+    
+    - a random instance.
+    
     """
 
     def __init__(self, partial_injections):
@@ -186,7 +190,6 @@ class FinitelyGeneratedSubgroup(SageObject):
         OUTPUT:
 
         - a sentence describing the corresponding subgroup of a free group.
-
 
         EXAMPLES::
         
