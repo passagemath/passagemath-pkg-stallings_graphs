@@ -1263,7 +1263,7 @@ def show_rooted_graph(G,base_vertex=0):
     
 def NT_data_structures_initialization(digr):
     r"""
-    Return the necessary data to fold a labeled DiGraph.
+    Return the necessary data to initiate the folding of a labeled DiGraph.
     
     ``digr`` is expected to be a labeled DiGraph, with vertex set of the form [0..n-1]
     and edges labeled by integers in [1..r]. In this preliminary step of the folding
@@ -1359,7 +1359,7 @@ def NT_is_vertex_unfolded(v,NT_vertices,NT_edge_structure):
     Return whether this vertex is unfolded in the given DisjointSet structure.
     
     ``v`` is expected to be an element of the vertex set `V` of a graph, ``NT_vertices``
-    is a DisjointSet object based on `V` and ``NT_edge_structure`` is a dictionary of dictionary.
+    is a DisjointSet object based on `V` and ``NT_edge_structure`` is a dictionary of dictionaries.
     The method detects whether the root of `v` in `NT_vertices` is unfolded, that is,
     whether for some letter `i`, `NT_edge_structure[i][w][0]` or
     `NT_edge_structure[i][w][1]` has at least 2 elements --- after updating
@@ -1368,6 +1368,8 @@ def NT_is_vertex_unfolded(v,NT_vertices,NT_edge_structure):
     INPUT:
 
         - ``digr`` -- DiGraph
+        - ``NT_vertices`` -- DisjointSet object
+        - ``NT_edge_structure`` -- dictionary of dictionaries
 
     OUTPUT: 
 
@@ -1410,6 +1412,8 @@ def NT_initially_unfolded_construction(digr,NT_vertices,NT_edge_structure):
     INPUT:
 
         - ``digr`` -- DiGraph
+        - ``NT_vertices`` -- DisjointSet object
+        - ``NT_edge_structure`` -- dictionary of dictionaries
 
     OUTPUT: 
 
@@ -1449,7 +1453,7 @@ def NT_fold_edge(NT_vertices,NT_edge_structure,NT_unfolded,u,v1,v2):
     INPUT:
 
         - ``NT_vertices`` -- DisjointSet
-        - ``NT_edge_structure`` -- dictionary
+        - ``NT_edge_structure`` -- dictionary of dictionaries
         - ``NT_unfolded`` -- set
         - ``u`` -- element
         - ``v1`` -- element
@@ -1495,12 +1499,21 @@ def NT_fold_edge(NT_vertices,NT_edge_structure,NT_unfolded,u,v1,v2):
 
 def NT_fold(digr):
     r"""
-    Returns a DiGraph, the folded version of the DiGraph digr (with
-    base vertex 0).
-    The base vertex after folding is still called 0. The set of vertices
-    is of the form [0..n]: this is not reflecting the name of vertices
-    in the original DiGraph digr -- except for the base vertex.
+    Returns the folded version of this DiGraph (with base vertex 0).
     
+    ``digr``is expected to be a DiGraph with vertex set of the form [0..n]. The base
+    vertex after folding is still called 0. The set of vertices of the output DiGraph
+    is of the form [0..n]: this is not reflecting the name of vertices in the original
+    DiGraph ``digr`` -- except for the base vertex.
+    
+    INPUT:
+
+        - ``digr`` -- DiGraph
+
+    OUTPUT: 
+
+        - DiGraph
+
     EXAMPLE ::
         
         sage: from stallings_graphs.about_words import translate_alphabetic_Word_to_numeric, show_rooted_graph, bouquet, NT_fold
@@ -1574,12 +1587,22 @@ def NT_fold(digr):
 
 def spanning_tree_and_paths(G,root=0):
     r"""
-    G is assumed to be a DiGraph with numerical edge labels (not really?). The output is
-    a spanning tree T (also a DiGraph) -- obtained by breadth first search
-    starting at vertex root --, along with a list of the non-root leaves of T,
-    and a dictionary associating with each vertex v the word labeling the
-    geodesic path in T from root to v.
+    Return a spanning tree `T` of this DiGraph, a list of the leaves of `T`, and shortest paths in `T`, from the root to each vertex.
     
+    ``G`` is expected to be a DiGraph with numerical edge labels. Computes a spanning tree `T`
+    (also a DiGraph) by breadth first search starting at vertex ``root`` --, along with a list of the non-root
+    of `T`, and a dictionary associating with each vertex `v` the word labeling the geodesic path in `T`
+    from ``root`` to `v`.
+    
+    INPUT:
+
+        - ``G`` -- DiGraph
+        - ``root`` -- a vertex of ``G``
+
+    OUTPUT: 
+
+        - DiGraph
+
     EXAMPLES::
     
         sage: from stallings_graphs import FinitelyGeneratedSubgroup
@@ -1588,6 +1611,29 @@ def spanning_tree_and_paths(G,root=0):
         sage: H = FinitelyGeneratedSubgroup.from_generators(L)
         sage: G = H.stallings_graph()
         sage: T,list_of_leaves,path_in_tree = spanning_tree_and_paths(G)
+        sage: T
+        Multi-digraph on 12 vertices
+        
+        ::
+        
+        sage: list_of_leaves
+        [2, 10, 3, 6, 5]
+        
+        ::
+        
+        sage: path_in_tree
+        {0: word: ,
+         1: word: 3,
+         2: word: 31,
+         3: word: -3,1,
+         4: word: -3,
+         5: word: 1,2,-1,
+         6: word: -2,-1,
+         7: word: -2,
+         8: word: 1,
+         9: word: 12,
+         10: word: -1,3,
+         11: word: -1}
         
     """
     to_be_handled = []
@@ -1632,10 +1678,20 @@ def spanning_tree_and_paths(G,root=0):
 
 def relabeling(G, R):
     r"""
-    G is assumed to be an edge-labeled DiGraph with vertices labeled 0..n-1.
-    Produces an isomorphic DiGraph, obtained by relabeling the vertices of G using the
-    permutation R. (No verification is made that R is indeed a permutation of 0..n-1.)
+    Relabels this DiGraph using the given permutation.
+    
+    ``G`` is expected to a DiGraph with vertices labeled 0..n-1. ``R`` is expected to be a permutation
+    of 0..n-1. (No verification is made of that fact.) The output DiGraph is obtained from ``G`` by
+    relabeling the vertices of G using the permutation R. 
             
+    INPUT:
+
+        - ``G`` -- DiGraph
+
+    OUTPUT: 
+
+        - DiGraph
+
     EXAMPLES::
     
         sage: from stallings_graphs.about_words import relabeling
@@ -1652,10 +1708,22 @@ def relabeling(G, R):
 
 def exchange_labels(G,i,j):
     r"""
-    G is assumed to be an edge-labeled DiGraph with vertices labeled 0..n-1, and i, j
-    are assumed to be vertex labels.
-    Produces an isomorphic DiGraph, where the labels i and j have been exchanged.
+    Exchanges the given vertex names in this DiGraph.
     
+    ``G`` is expected to be a DiGraph with vertices `0..n-1`, and ``i``, ``j``
+    are expected to be vertices of `G`. Produces an isomorphic DiGraph, where the names of the vertices
+    `i` and `j` have been exchanged.
+    
+    INPUT:
+
+        - ``G`` -- DiGraph
+        - ``i`` -- integer
+        - ``j`` -- integer
+
+    OUTPUT: 
+
+        - DiGraph
+
     EXAMPLES::
     
         sage: from stallings_graphs.about_words import exchange_labels
@@ -1675,11 +1743,20 @@ def exchange_labels(G,i,j):
 
 def normalize_vertex_names(G):
     r"""
-    G is assumed to be an edge-labeled DiGraph with n vertices identified by
-    pairwise distinct integers, or at least with sortable elements.
-    Produces an isomorphic DiGraph, obtained by relabeling the vertices as 0..n-1,
-    respecting the existing order on the vertex identifiers.
+    Rename the vertices of this DiGraph so they are of the form `[0..n-1]`.
+    
+    ``G`` is expected to be a DiGraph with vertex set a set of integers (or at least
+    sortable elements). The output DiGraph is isomorphic to `G`, with vertices labeled
+    `0..n-1`, where the new vertex names respect the original order on vertex identifiers.
             
+    INPUT:
+
+        - ``G`` -- DiGraph
+
+    OUTPUT: 
+
+        - DiGraph
+
     EXAMPLES::
     
         sage: from stallings_graphs.about_words import normalize_vertex_names
@@ -1700,11 +1777,21 @@ def normalize_vertex_names(G):
 
 def pruning(G):
     r"""
-    G is assumed to be DiGraph G with numerical edge labels, with vertex set of
-    the form 0..n. The output is another DiGraph, GG, obtained from G by iteratively
-    removing the degree 1 vertices other than vertex 0 -- and relabeling the vertices other than 0
-    so that the vertex set is of the form 0..m.
+    Prune a DiGraph, by iteratively removing degree 1 vertices other than the base vertex (vertex 0).
     
+    ``G`` is expected to be DiGraph G with numerical edge labels, with vertex set of
+    the form `[0..n]`. The output is another DiGraph, obtained from `G` by iteratively
+    removing the degree 1 vertices other than vertex 0 -- and relabeling the vertices other than 0
+    so that the vertex set is of the form `[0..m]`.
+    
+    INPUT:
+
+        - ``G`` -- DiGraph
+
+    OUTPUT: 
+
+        - DiGraph
+
     EXAMPLES ::
     
         sage: from stallings_graphs.about_words import bouquet, NT_fold, pruning
@@ -1736,13 +1823,23 @@ def pruning(G):
         
 def fibered_product(G1,G2):
     r"""
-    G1, G2 are assumed to be DiGraphs, with edges labeled by positive integers.
+    Compute the fibered product (aka direct product) of two edge-labeled graphs.
     
-    Outputs the DiGraph whose vertex set is the Cartesian product
-    G1.vertices() x G2.vertices() and whose edges are as followed:
-    there is an i-labeled edge from (u1,u2) to (v1,v2) if and only if G1 has an
-    i-labeled edge from u1 to v1 and G2 has an i-labeled edge from u2 to v2.
+    ``G1`` and ``G2`` are assumed to be DiGraphs, with edges labeled by positive integers.
+    Their fibered product is the DiGraph whose vertex set is the Cartesian product
+    `G1.vertices() \times G2.vertices()` and whose edges are as follows:
+    there is an `i`-labeled edge from `(u1,u2)` to `(v1,v2)` if and only if `G1` has an
+    `i`-labeled edge from `u1` to `v1` and `G2` has an `i`-labeled edge from `u2` to `v2`.
     
+    INPUT:
+
+        - ``G1`` -- DiGraph
+        - ``G2`` -- DiGraph
+
+    OUTPUT: 
+
+        - DiGraph
+
     EXAMPLES ::
         sage: from stallings_graphs.about_words import fibered_product
         sage: V1 = range(3)
@@ -1780,22 +1877,30 @@ def fibered_product(G1,G2):
 
 def cyclic_reduction(G,trace=False):
     r"""
-    Returns the cyclic reduction of the DiGraph G
+    Return the cyclic reduction of the DiGraph G.
+    
+    ``G`` is expected to be DiGraph with numerical edge labels and vertex set of the form `[0..n]`.
+    The cyclic reduction is obtained by iteratively deleting vertices of degree 1 (including the
+    base vertex -- that is the difference with the ``pruning`` method). Its vertex set is
+    normalized to be of the form `[0..m]`. Note that the vertex labeled `0` in the cyclic
+    reduction need not be the same as in the ``G`` (but it will be the same if the base vertex
+    of `G` belongs to the cyclic reduction). If ``trace`` is set to ``True``, the output includes,
+    in addition to the cyclic reduction of ``G``, the Word which labels the 
+    shortest path from vertex 0 to a vertex that is preserved in the algorithm. 
     
     INPUT:
     
     - ``G``-- digraph; the vertex set is assumed to be 0..n and the edge labels are
       numerical.
-    - ``trace``-- boolean (default: ``False``); if ``True``, then output is `(GG, w)`,
-      where `GG` is a digraph and `w` is a word.
+    - ``trace``-- boolean
       
-    OUTPUT:
+    OUTPUT: if ``trace`` is set to ``False``:
     
-    - either a digraph or, if ``trace`` is ``True``, a tuple consisting
-      of a digraph and a word; the digraph has vertex set of the form 0..m; if vertex 0
-      of the input graph was not deleted in the algorithm, it is still called 0; the word
-      is the label of the shortest path in the input graph starting at vertex 0 and ending
-      at a vertex that is preserved in the algorithm.
+    - a Digraph
+    
+    else:
+    
+    - a pair `(GG, w)` of a DiGraph and a Word.
     
     EXAMPLES::
     
