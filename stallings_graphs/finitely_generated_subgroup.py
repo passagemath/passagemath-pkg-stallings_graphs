@@ -46,8 +46,9 @@ EXAMPLES::
     
     ::
 
-    sage: from stallings_graphs.about_words import random_reduced_word, bouquet
     sage: from stallings_graphs import FinitelyGeneratedSubgroup
+    sage: from stallings_graphs.about_words import random_reduced_word
+    sage: from stallings_graphs.about_automata import bouquet
     sage: L = [random_reduced_word(100,2) for _ in range(10)]
     sage: G = bouquet(L)
     sage: H = FinitelyGeneratedSubgroup.from_digraph(G)
@@ -56,7 +57,6 @@ EXAMPLES::
     
     ::
     
-    sage: from stallings_graphs import FinitelyGeneratedSubgroup
     sage: H = FinitelyGeneratedSubgroup.random_instance(15)
     sage: H
     A subgroup of the free group of rank 2, whose Stallings graph has 15 vertices
@@ -77,6 +77,8 @@ from sage.misc.latex import LatexExpr
 #
 from partial_injections import PartialInjection
 from about_words import *
+from about_automata import *
+from about_folding import *
 # remplacer * par le nom des fonctions utilisées
 
 
@@ -305,8 +307,8 @@ class FinitelyGeneratedSubgroup(SageObject):
         EXAMPLES::
         
             sage: from stallings_graphs import FinitelyGeneratedSubgroup
-            sage: from stallings_graphs.about_words import random_word, bouquet
             sage: L = ['abaBa', 'BaBaB', 'cacBac', 'AbAbb']
+            sage: from stallings_graphs.about_automata import bouquet
             sage: G = bouquet(L, alphabet_type='abc')
             sage: H = FinitelyGeneratedSubgroup.from_digraph(G)
             sage: H

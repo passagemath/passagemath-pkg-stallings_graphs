@@ -11,7 +11,8 @@ EXAMPLES::
 
     sage: from stallings_graphs.about_words import random_reduced_word
     sage: L = [random_reduced_word(10,2) for _ in range(6)]
-    sage: from stallings_graphs.about_words import NT_fold, bouquet
+    sage: from stallings_graphs.about_automata import bouquet
+    sage: from stallings_graphs.about_folding import NT_fold
     sage: G = bouquet(L)
     sage: GG = NT_fold(G)
     sage: GG   # random
