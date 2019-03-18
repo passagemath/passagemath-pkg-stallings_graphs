@@ -63,6 +63,7 @@ from sage.graphs.digraph import DiGraph
 from sage.misc.latex import LatexExpr
 #
 from partial_injections import PartialInjection
+from stallings_graphs.partial_injections_misc import *
 from about_words import *
 
 
@@ -237,25 +238,57 @@ def transition_function(digr):
          2: [None, None, None, 2, None, 6, None, None, 7, 0, 11, None, None, None],
          3: [1, None, None, None, 0, None, None, None, None, None, None, None, 11, 12]}
          """
-    D = transitions(digr)
-    E = {}
     if not is_deterministic(digr):
         raise ValueError('the argument is not a deterministic DiGraph')
-    else:
-        for a in D.keys():
-            M = [None for _ in D[a]]
-            for i,x in enumerate(D[a]):
-                if x != None:
-                    M[i] = x.pop()
-            E[a] = M
+    D = transitions(digr)
+    E = {}
+    for a in D.keys():
+        M = [None for _ in D[a]]
+        for i,x in enumerate(D[a]):
+            if x != None:
+                M[i] = x.pop()
+        E[a] = M
     return E
+
+def is_folded(G):
+    r"""
+    Return whether this DiGraph is folded (deterministic and co-deterministic).
+    
+    ``G`` is expected to be a DiGraph with labeled edges and with vertex set of
+    the form range(n). It is said to be deterministic if for each vertex `v` and each
+    label `a`, there is at most one `a`-labeled edge out of `v`; and co-deterministic if
+    for each vertex `v` and label `a`, there is at most one `a`-labeled edge into `v`.
+    
+    INPUT:
+
+        - ``G`` -- DiGraph
+
+    OUTPUT:
+
+        - boolean
+                
+    EXAMPLES ::
+        
+        sage: from stallings_graphs.about_automata import bouquet, is_folded
+        sage: L = [[-3,1,2,1], [3,2,1]]
+        sage: G = bouquet(L)
+        sage: is_folded(G)
+        False
+    """
+    
+    if is_deterministic(G)==False:
+        return False
+    L = transition_function(G)
+    return all(is_valid_partial_injection(L[a]) for a in L.keys())
+    
 
 def DiGraph_to_list_of_PartialInjection(G):
     r"""
     Return the list of partial injections on the set of vertices of this graph.
     
     ``G`` is expected to be a folded DiGraph with edge labels in `[1..r]` and 
-    vertex set `[0..n-1]` (`r` and `n` not given). Folded means that the graph
+    vertex set `[0..n-1]` (`r` and `n` not given). An exception is raised if
+    `G` is not folded. Folded means that the graph
     is deterministic and co-deterministic or, equivalently, that every edge label
     defines a partial injection on the vertex set. The list returned has size `r`, and
     represents the partial injections (from the class PartialInjection) induced
@@ -284,6 +317,8 @@ def DiGraph_to_list_of_PartialInjection(G):
          A partial injection of size 10, whose domain has size 3]
     
     """
+    if not is_folded(G):
+        raise ValueError('the argument is not a folded DiGraph')
     if G.edges():
         r = max(G.edge_labels())
     else:
@@ -296,7 +331,6 @@ def DiGraph_to_list_of_PartialInjection(G):
         pinj[i - 1][p] = q
     pinj = [PartialInjection(x) for x in pinj]
     return pinj
-
 
 
 def image_of_word(G,w,qinitial=0,trace=False):
@@ -416,6 +450,250 @@ def image_of_word(G,w,qinitial=0,trace=False):
             last_vertex_visited = q
             length_read += 1
     return (q, len(w), q) if trace else q
+
+
+#######################################
+### Equality as rooted unlabeled graphs
+#######################################
+
+def are_equal_as_rooted_unlabeled(G, H, certificate=False, verbose=False):
+    r"""
+    Return whether two folded DiGraphs are the Stallings graphs of the same subgroup, with different vertex labels.
+
+    The two first arguments are expected to be folded DiGraphs. They represent the same subgroup if
+    the corresponding tuples of PartialInjection s coincide up to a relabeling of the vertices, that
+    fixes the base vertex (vertex 0). That is: if the partial injections defining the second
+    argument are obtained by conjugating the partial injections defining the first argument
+    by a permutation which fixes 0.
+    In verbose mode: details are given as to why the graphs do not represent the same subgroup or, if they
+    do, which permutation fixing 0 maps one to the other.
+    In certificate mode: if the subgroups are the same, the output is (True,sigma)
+    where sigma is a conjugating permutation; otherwise the output is (False,None)
+
+    INPUT:
+
+    - ``G`` -- a DiGraph
+    - ``H`` -- a DiGraph
+    - ``certificate`` -- a boolean
+    - ``verbose``-- a boolean
+
+    OUTPUT: If ``certificate`` is set to False:
+
+    - a boolean
+
+    If ``certificate`` is set to True:
+
+    - a tuple of the form (False,None) or (True,sigma) where sigma is the conjugating
+    permutation
+
+    EXAMPLES ::
+
+        sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+        sage: from stallings_graphs.about_automata import are_equal_as_rooted_unlabeled
+        sage: L1 = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
+        sage: H1 = FinitelyGeneratedSubgroup(L1)
+        sage: G1 = H1.stallings_graph()
+        sage: L2 = [PartialInjection([1,2,None,5,4,3]), PartialInjection([0,3,5,None,None,None])]
+        sage: H2 = FinitelyGeneratedSubgroup(L2)
+        sage: G2 = H2.stallings_graph()
+        sage: L3 = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,5,3,None,None,None])]
+        sage: H3 = FinitelyGeneratedSubgroup(L3)
+        sage: G3 = H3.stallings_graph()
+        sage: are_equal_as_rooted_unlabeled(G1,G2)
+        False
+
+        ::
+
+        sage: are_equal_as_rooted_unlabeled(G1,G3)
+        True
+
+        ::
+
+        sage: (b, tau) = are_equal_as_rooted_unlabeled(G1,G3,certificate=True)
+        sage: tau
+        [0, 1, 2, 5, 3, 4]
+
+        ::
+
+        sage: H = FinitelyGeneratedSubgroup([])
+        sage: G1 = H.stallings_graph()
+        sage: K = FinitelyGeneratedSubgroup.from_generators([])
+        sage: G2 = K.stallings_graph()
+        sage: b,tau = are_equal_as_rooted_unlabeled(G1,G2,certificate=True)
+        sage: (b,tau)
+        (True, [0])
+        
+        ::
+        
+        sage: H1 = FinitelyGeneratedSubgroup.from_generators(['a','b'],alphabet_type='abc')
+        sage: G1 = H1.stallings_graph()
+        sage: H2 = FinitelyGeneratedSubgroup.from_generators(['ab','ba','aba'],alphabet_type='abc')
+        sage: G2 = H2.stallings_graph()
+        sage: are_equal_as_rooted_unlabeled(G1,G2)
+        True
+
+    ALGORITHM:
+
+    One first checks whether both inputs represent subgroups in the same free group (same maximum
+    value of a label) and have the same size (number of vertices). Then whether there is a
+    permutation of the vertices other than the base
+    vertex (vertex 0) which maps each transition (a partial injection) of the first argument to the
+    corresponding partial injection of the second. Since a ``True`` output is least
+    likely, the algorithm eliminates the most common and superficial reason for
+    not being the same: different profiles of partial injections (ordered lists of lengths
+    of sequences, resp. cycles, in the two subgroups. Then the algorithm attempts to build
+    a conjugating permutation (unique if it exists).        
+    This results in a long code,  experimentally much faster to run (on randomly generated
+    subgroups constructed to be conjugated) than the shorter code relying on
+    labeled graph isomorphism. 
+
+    """
+    if (not is_folded(G)) or (not is_folded(H)):
+        raise ValueError('both arguments must be folded')
+    if G.edges():
+        rG = max(G.edge_labels())
+    else:
+        rG = 0
+    if H.edges():
+        rH = max(H.edge_labels())
+    else:
+        rH = 0
+    if rG != rH:
+        if verbose:
+            print 'the ambient free groups of the arguments are different.'        
+        return (False,None) if (certificate == True) else False
+    if len(G.vertices()) != len(H.vertices()):
+        if verbose:
+            print 'the Stallings graphs of the subgroups have different sizes.'
+        return (False,None) if (certificate == True) else False
+    #
+    # Now self and other are FinitelyGeneratedSubgroup, with the same ambient_group_rank
+    # and the same stallings_graph_size. A common reason for not being identical subgroups
+    # is that the partial injections cannot be translated to one another because they
+    # have different orbit profiles (lists of lengths of sequences and of cycles).       
+    ambient_rank = rG
+    size = len(G.vertices())
+    PIG = DiGraph_to_list_of_PartialInjection(G)
+    PIH = DiGraph_to_list_of_PartialInjection(H)
+    s_list1 = [None for _ in range(ambient_rank)]
+    c_list1 = [None for _ in range(ambient_rank)]
+    s_list2 = [None for _ in range(ambient_rank)]
+    c_list2 = [None for _ in range(ambient_rank)]
+    for i in range(ambient_rank):
+        s_list1[i],c_list1[i] = PIG[i].orbit_decomposition()
+        s_list2[i],c_list2[i] = PIH[i].orbit_decomposition()
+    #
+    c_lengths1 = [sorted([len(s) for s in c_list1[i]]) for i in range(ambient_rank)]
+    s_lengths1 = [sorted([len(s) for s in s_list1[i]]) for i in range(ambient_rank)]
+    c_lengths2 = [sorted([len(s) for s in c_list2[i]]) for i in range(ambient_rank)]
+    s_lengths2 = [sorted([len(s) for s in s_list2[i]]) for i in range(ambient_rank)]
+    #
+    if (c_lengths1 != c_lengths2) or (s_lengths1 != s_lengths2):
+        if verbose:
+            print 'the orbit profiles of the partial injections are different.'
+        return (False,None) if (certificate == True) else False
+    #
+    # now try to build a permutation sigma, fixing 0 (the base vertex),
+    # which maps (conjugates) each partial injection of self to the
+    # corresponding partial injection of other
+    #
+    # first locate every point in the orbit decompositions of the
+    # partial injections of self and other.
+    type1 = [[None for _ in range(size)] for _ in range(ambient_rank)]
+    type2 = [[None for _ in range(size)] for _ in range(ambient_rank)]
+    orbit1 = [[None for _ in range(size)] for _ in range(ambient_rank)]
+    orbit2 = [[None for _ in range(size)] for _ in range(ambient_rank)]
+    location1 = [[None for _ in range(size)] for _ in range(ambient_rank)]
+    location2 = [[None for _ in range(size)] for _ in range(ambient_rank)]
+    for i in range(ambient_rank):
+        for h in range(len(s_list1[i])):
+            for k in range(len(s_list1[i][h])):
+                type1[i][s_list1[i][h][k]] = 'seq'
+                orbit1[i][s_list1[i][h][k]] = h
+                location1[i][s_list1[i][h][k]] = k
+        for h in range(len(c_list1[i])):
+            for k in range(len(c_list1[i][h])):
+                type1[i][c_list1[i][h][k]] = 'cyc'
+                orbit1[i][c_list1[i][h][k]] = h
+                location1[i][c_list1[i][h][k]] = k
+    for i in range(ambient_rank):
+        for h in range(len(s_list2[i])):
+            for k in range(len(s_list2[i][h])):
+                type2[i][s_list2[i][h][k]] = 'seq'
+                orbit2[i][s_list2[i][h][k]] = h
+                location2[i][s_list2[i][h][k]] = k
+        for h in range(len(c_list2[i])):
+            for k in range(len(c_list2[i][h])):
+                type2[i][c_list2[i][h][k]] = 'cyc'
+                orbit2[i][c_list2[i][h][k]] = h
+                location2[i][c_list2[i][h][k]] = k
+    # now attempt to construct the conjugation permutation (unique if
+    # it exists): start with sigma[0] = 0, and then explore along the
+    # orbits of 0 under the partial injections of self, to extend the
+    # domain of sigma. Every new element of the domain of sigma is
+    # added to new_domain, and elements of new_domain are popped one at
+    # a time to explore their own orbits and further extend the domain.
+    # Since the Stallings graphs of self and other are connected, this 
+    # results in exploring all vertices and, either finding a contradiction
+    # or constructing a permutation
+    sigma = [0]
+    sigma.extend([None for _ in range(1,size)])
+    new_domain = set()
+    new_domain.add(0)
+    while new_domain:        
+        x = new_domain.pop()
+        for i in range(ambient_rank):
+            if type1[i][x] == 'seq':
+                if type2[i][sigma[x]] == 'cyc':
+                    if verbose:
+                        print 'ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.'
+                    return (False,None) if (certificate == True) else False
+                if len(s_list1[i][orbit1[i][x]]) != len(s_list2[i][orbit2[i][sigma[x]]]):
+                    if verbose:
+                        print 'ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.'
+                    return (False,None) if (certificate == True) else False
+                if location1[i][x] != location2[i][sigma[x]]:
+                    if verbose:
+                        print 'ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.'
+                    return (False,None) if (certificate == True) else False
+                # now these causes for failure are eliminated
+                for y in range(len(s_list1[i][orbit1[i][x]])):
+                    if sigma[s_list1[i][orbit1[i][x]][y]] != None:
+                        if sigma[s_list1[i][orbit1[i][x]][y]] != s_list2[i][orbit2[i][sigma[x]]][y]:
+                            if verbose:
+                                print 'ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.'
+                            return (False,None) if (certificate == True) else False
+                    else:
+                        sigma[s_list1[i][orbit1[i][x]][y]] = s_list2[i][orbit2[i][sigma[x]]][y]
+                        new_domain.add(s_list1[i][orbit1[i][x]][y])
+            #                    
+            if type1[i][x] == 'cyc':
+                if type2[i][sigma[x]] == 'seq':
+                    if verbose:
+                        print 'ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.'
+                    return (False,None) if (certificate == True) else False
+                if len(c_list1[i][orbit1[i][x]]) != len(c_list2[i][orbit2[i][sigma[x]]]):
+                    if verbose:
+                        print 'ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.'
+                    return (False,None) if (certificate == True) else False
+                if location1[i][x] > location2[i][sigma[x]]:
+                    cycle3 = [c_list2[i][orbit2[i][sigma[x]]][z] for z in range(location2[i][sigma[x]] - location1[i][x], len(c_list1[i][orbit1[i][x]]) + location2[i][sigma[x]] - location1[i][x])]
+                else:
+                    cycle3 = [c_list2[i][orbit2[i][sigma[x]]][z] for z in range(location2[i][sigma[x]] - location1[i][x] - len(c_list1[i][orbit1[i][x]]), location2[i][sigma[x]] - location1[i][x])]
+                for y in range(len(c_list1[i][orbit1[i][x]])):
+                    if sigma[c_list1[i][orbit1[i][x]][y]] != None:
+                        if sigma[c_list1[i][orbit1[i][x]][y]] != cycle3[y]:
+                            if verbose:
+                                print 'ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.'
+                            return (False,None) if (certificate == True) else False
+                    else:
+                        sigma[c_list1[i][orbit1[i][x]][y]] = cycle3[y]
+                        new_domain.add(c_list1[i][orbit1[i][x]][y])
+#
+    if verbose:
+        print 'The permutation {} conjugates H1 to H2.'.format(sigma)
+    return (True,sigma) if (certificate == True) else True
+
 
 
 ################################################################
