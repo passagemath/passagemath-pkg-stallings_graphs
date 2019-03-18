@@ -999,13 +999,13 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
             sage: H = FinitelyGeneratedSubgroup.from_generators(L)
             sage: H.has_index()
-            None
+            +Infinity
             
             ::
             
             sage: H = FinitelyGeneratedSubgroup([])
             sage: H.has_index()
-            None
+            1
             
             ::
             
@@ -1013,11 +1013,13 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: HH.has_index()
             2
             
+            
         """
         if all(p.is_permutation() for p in self._partial_injections):
             return self.stallings_graph_size()
         else:
-            return None
+            from sage.rings.infinity import Infinity as oo
+            return oo
 
     def basis(self, alphabet_type = '123'):
         r"""
