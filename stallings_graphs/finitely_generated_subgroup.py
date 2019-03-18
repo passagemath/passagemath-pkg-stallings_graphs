@@ -18,6 +18,7 @@ show_stallings_graph
 is_valid -- checks the necessary properties of connectedness and trimness
 eq
 is_the_same_as -- used in eq
+has_index -- returns the index, or None if the subgroup has infinite index
 basis
 intersection
 is_malnormal -- whether the subgroup is malnormal and, optionally, computes a witness
@@ -979,6 +980,44 @@ class FinitelyGeneratedSubgroup(SageObject):
             print 'The permutation {} conjugates H1 to H2.'.format(sigma)
         return (True,sigma) if (certificate == True) else True
     
+    def has_index(self):
+        r"""
+        Return the index of this subgroup if it is finite, ``None`` if the subgroup has infinite index.
+        
+        The input semigroup is expected to be an object of the class FinitelyGeneratedSubgroup.
+        
+        INPUT:
+
+        - ``self`` -- a FinitelyGeneratedSubgroup
+        
+        OUTPUT: an integer or ``None``
+        
+    
+        EXAMPLES::
+        
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup
+            sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
+            sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+            sage: H.has_index()
+            None
+            
+            ::
+            
+            sage: H = FinitelyGeneratedSubgroup([])
+            sage: H.has_index()
+            None
+            
+            ::
+            
+            sage: HH = FinitelyGeneratedSubgroup.from_generators(['ab', 'ba', 'Abab'],alphabet_type = 'abc')
+            sage: HH.has_index()
+            2
+            
+        """
+        if all(p.is_permutation() for p in self._partial_injections):
+            return self.stallings_graph_size()
+        else:
+            return None
 
     def basis(self, alphabet_type = '123'):
         r"""
