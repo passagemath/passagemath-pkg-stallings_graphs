@@ -38,13 +38,27 @@ This work is licensed under a `Creative Commons Attribution-Share Alike
 __ https://creativecommons.org/licenses/by-sa/3.0/
 
 
+Finitely generated subgroups of free groups
+===========================================
+
+.. toctree::
+   :maxdepth: 2
+   
+   finitely_generated_subgroup
+   about_words
+   about_automata
+   about_folding
+
+
 Partial injections
 ==================
 
 .. toctree::
    :maxdepth: 2
    
-   about_words
+   partial_injections
+   partial_injections_misc
+
 
 
 

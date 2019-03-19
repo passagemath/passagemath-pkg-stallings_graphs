@@ -1,32 +1,46 @@
 # -*- coding: utf-8 -*-
 r"""
-The class FinitelyGeneratedSubgroup to represent finitely generated subgroups of free groups
+The class ``FinitelyGeneratedSubgroup`` is meant to represent finitely generated subgroups of free groups
 
-This file contains the definition of the class FinitelyGeneratedSubgroup and methods
-for this class. The representation of a FinitelyGeneratedSubgroup is a tuple of partial
-injections, which represent the Stallings graph of the subgroup.
+The representation of a ``FinitelyGeneratedSubgroup`` is a tuple of partial injections on a set of the form `[0..(n-1)]` (one for each generator of the ambient free group), which represent the Stallings graph of the subgroup, with base vertex 0.
 
 Methods implemented in this file:
-definition of a FinitelyGeneratedSubgroup from a list of generators (Words)
-definition of a FinitelyGeneratedSubgroup from a DiGraph (by folding and pruning)
-random instance
-ambient_group_rank
-stallings_graph_size
-rank
-stallings_graph
-show_stallings_graph
-is_valid -- checks the necessary properties of connectedness and trimness
-eq
-has_index -- returns the index, or None if the subgroup has infinite index
-basis
-intersection
-is_malnormal -- whether the subgroup is malnormal and, optionally, computes a witness
-contains_element -- whether the subgroup contains a given Word w
-contains_subgroup -- whether the subgroup contains a given subgroup
-conjugated_by -- computes the conjugate of a subgroup by a given word
-is_conjugated_to -- whether two subgroups are conjugated and, optionally, computes a conjugating word
 
+- definition of a ``FinitelyGeneratedSubgroup`` from a list of generators (``Words``)
 
+- definition of a ``FinitelyGeneratedSubgroup`` from a ``DiGraph`` (by folding and pruning)
+
+- random instance
+
+- ``ambient_group_rank``, to compute the rank of the ambient free group
+
+- ``stallings_graph_size``
+
+- ``rank``, to compute the rank of the subgroup
+
+- ``stallings_graph``, to compute the Stallings graph of the subgroup
+
+- ``show_Stallings_graph``, to visualize the Stallings graph
+
+- ``is_valid``, to check the necessary properties of connectedness and trimness
+
+- ``eq``, to check whether two objects represent the same finitely generated subgroup
+
+- ``has_index``, to compute the index of the subgroup
+
+- ``basis``
+
+- ``intersection``
+
+- ``is_malnormal``, to check whether the subgroup is malnormal and, optionally, compute a witness of its non-malnormality
+
+- ``contains_element``, to check whether the subgroup contains a given word
+
+- ``contains_subgroup``, to check whether the subgroup contains a given subgroup
+
+- ``conjugated_by``, to compute the conjugate of a subgroup by a given word
+
+- ``is_conjugated_to``, to check whether two subgroups are conjugated and, optionally, compute a conjugating word
 
 
 EXAMPLES::
@@ -64,6 +78,7 @@ EXAMPLES::
 AUTHORS:
 
 - Pascal WEIL (2018-04-26): initial version
+
 CNRS, Univ. Bordeaux, LaBRI <pascal.weil@cnrs.fr>
 
 
@@ -84,34 +99,29 @@ from about_folding import *
 
 class FinitelyGeneratedSubgroup(SageObject):
     r"""
-    Define the class FinitelyGeneratedSubgroup, which represents a subgroup of a free group.
+    Define the class ``FinitelyGeneratedSubgroup``, which represents subgroups of free groups.
     
     The representation of a finitely generated subgroup is by means of the partial
-    injections (one per generator of the ambient free group) which define its Stallings
-    graph. The Stallings graph of a subgroup is a uniquely defined finite directed graph,
+    injections (on a set of the form `[0..(n-1)]`, one per generator of the ambient free group) which define its Stallings
+    graph, with base vertex 0. The Stallings graph of a subgroup is a uniquely defined finite directed graph,
     whose edges are labeled by positive letters, rooted in a designated
-    vertex, subject to three conditions: connected, reduced (no two edges
+    vertex, subject to three conditions: it must be connected, folded (no two edges
     with the same label share the same initial (resp. terminal) vertex),
-    and every vertex has valency 2 (in the underlying non-directed graph),
-    except possibly for the root (aka base vertex). That is: a tuple of
+    and every vertex must have valency 2 (in the underlying non-directed graph),
+    except possibly for the root (also known as base vertex). That is: a tuple of
     partial injections.
 
-    A FinitelyGeneratedSubgroup can be created from:
+    A ``FinitelyGeneratedSubgroup`` can be created from:
     
-    - a list of 'PartialInjection's. The 'PartialInjection's are expected to be
-    of the same size.
+    - a list of objects of the class ``PartialInjection``, all of the same size;
     
     or
 
-    - a list of words on a symmetrical alphabet: either a:z / A:Z (upper case
-    is the inverse of lower case), so-called alphabet_type='abc' ; or 
-    [-r..-1,1..r], so-called alphabet_type='123'.
+    - a list of ``Words`` on a symmetrical alphabet: either `a:z` / `A:Z` (upper case is the inverse of lower case), so-called ``alphabet_type='abc'`` ; or `[-r..-1,1..r]`, so-called ``alphabet_type='123'``.
     
     or
     
-    - a labeled DiGraph with vertex set [0..n-1] and edge labels in a positive alphabet
-    (a:z if alphabet_type='abc' or [1..r] if alphabet_type='123'). The DiGraph is 
-    considered to be rooted at vertex 0.
+    - a labeled ``DiGraph`` with vertex set `[0..(n-1)]` and edge labels in a positive alphabet (`a:z` if ``alphabet_type='abc'`` or `[1..r]` if ``alphabet_type='123'``). The ``DiGraph`` is considered to be rooted at vertex 0.
     
     or
     
@@ -121,20 +131,20 @@ class FinitelyGeneratedSubgroup(SageObject):
 
     def __init__(self, partial_injections):
         r"""
-        Create a FinitelyGeneratedSubgroup by specifying the list of objects of the
-        class PartialInjection, which determines its Stallings graph.
+        Create a ``FinitelyGeneratedSubgroup`` by specifying the list of objects of the
+        class ``PartialInjection``, which determines its Stallings graph.
         
-        The 'PartialInjection's are expected to have the same size, and their graph of
+        The ``PartialInjection``objects are expected to have the same size, and their graph of
         transitions must be connected, with every vertex except possibly 0 of valency at least 2.
-        NB - The first property is verified in __init__, the other properties are not verified.
+        NB - The first property is verified in ``__init__``, the other properties are not verified.
         
         INPUT:
 
-        - ``partial_injections`` -- list of objects from the class PartialInjection.
+        - ``partial_injections`` -- list of objects from the class ``PartialInjection``.
 
         OUTPUT:
 
-        - an object of class FinitelyGeneratedSubgroup.
+        - an object of class ``FinitelyGeneratedSubgroup``.
 
         EXAMPLES::
             
@@ -159,12 +169,12 @@ class FinitelyGeneratedSubgroup(SageObject):
             
         .. WARNING::
 
-            An exception will be raised if the input is not a list or if the PartialInjection
+            An exception will be raised if the input is not a list or if the ``PartialInjection`` objects
             in that list do not have the same size. There will be trouble if the input is a list
-            of other objects than PartialInjection s.
-            A list of r PartialInjections of the form [None] yields the trivial subgroup
-            in the rank r free group (including if r = 0).
-            If the graph defined by the input list of PartialInjection is not connected or if a
+            of other objects than ``PartialInjection``.
+            A list of `r` PartialInjections of the form `[``None``]` yields the trivial subgroup
+            in the rank `r` free group (including if `r = 0`).
+            If the graph defined by the input list of ``PartialInjection`` is not connected or if a
             vertex other than the base vertex 0 has valency 1, the definition will go through
             but the object will not represent a subgroup of a free group.
             
@@ -179,15 +189,15 @@ class FinitelyGeneratedSubgroup(SageObject):
     
     def __repr__(self):
         r"""
-        Describe a FinitelyGeneratedSubgroup.
+        Describe a ``FinitelyGeneratedSubgroup``.
         
         The description consists in giving the rank of the ambient free group, that is,
-        the length of the list of PartialInjection s which define the FinitelyGeneratedSubgroup;
+        the length of the list of ``PartialInjection`` objects which define the ``FinitelyGeneratedSubgroup``;
         and the size of the Stallings graph, that is, the length of the partial injections.
         
         INPUT:
 
-        - ``self`` -- an object of the class FinitelyGeneratedSubgroup.
+        - ``self`` -- an object of the class ``FinitelyGeneratedSubgroup``.
 
         OUTPUT:
 
@@ -210,14 +220,14 @@ class FinitelyGeneratedSubgroup(SageObject):
     @staticmethod
     def random_instance(size, ambient_rank=2, verbose=False):
         r"""
-        Return a randomly chosen FinitelyGeneratedSubgroup.
+        Return a randomly chosen ``FinitelyGeneratedSubgroup``.
         
         ``size`` is expected to be at least 1 and ``ambient_rank`` is expected to be
-        at least 0 (a ValueError will be raised otherwise).
-        The FinitelyGeneratedSubgroup is picked uniformly at random among the
-        FinitelyGeneratedSubgroup's of the same size, with the same ambient free group rank.
+        at least 0 (a ``ValueError`` will be raised otherwise).
+        The ``FinitelyGeneratedSubgroup`` is picked uniformly at random among those
+        of the given size and with the same ambient free group rank.
         
-        If the option ``verbose`` is set to True, also prints the number of attempts in the
+        If the option ``verbose`` is set to ``True``, also prints the number of attempts in the
         rejection algorithm.
         
         INPUT:
@@ -226,13 +236,13 @@ class FinitelyGeneratedSubgroup(SageObject):
         - ``ambient_rank`` -- integer, default value 2
         - ``verbose`` -- a boolean, default value False
 
-        OUTPUT: if verbose = False
+        OUTPUT: if ``verbose = False``
 
-        - an object of the class FinitelyGeneratedSubgroup
+        - an object of the class ``FinitelyGeneratedSubgroup``
         
         otherwise
         
-        - a tuple of an object of the class FinitelyGeneratedSubgroup and an integer
+        - a tuple of an object of the class ``FinitelyGeneratedSubgroup`` and an integer
 
         EXAMPLES::
         
@@ -262,8 +272,8 @@ class FinitelyGeneratedSubgroup(SageObject):
         ALGORITHM:
         
         This uses a rejection algorithm. It consists in drawing uniformly at random
-        a tuple of ``size`` partial injections, each of size ``ambient_rank`` and testing
-        whether they define a valid FinitelyGeneratedSubgroup. If they do not, the tuple
+        a tuple of ``ambient_rank`` partial injections, each of size ``size`` and testing
+        whether they define a valid ``FinitelyGeneratedSubgroup``. If they do not, the tuple
         is tossed and another is drawn.
         
         For a justification, see [BNW2008] F. Bassino, C. Nicaud, P. Weil. Random generation of
@@ -288,21 +298,21 @@ class FinitelyGeneratedSubgroup(SageObject):
     @staticmethod
     def from_digraph(G):
         r"""
-        Return the FinitelyGeneratedSubgroup specified by a digraph.
+        Return the ``FinitelyGeneratedSubgroup`` specified by a ``DiGraph``.
         
-        G is expected to be a DiGraph with edge labels in [1..r], whose vertices are a
+        ``G`` is expected to be a ``DiGraph`` with edge labels in `[1..r]`, whose vertices are a
         set of non-negative integers including 0 (no verification is made). In particular,
         the empty graph with no vertices is not admissible.        
-        The Stallings graph of the FinitelyGeneratedSubgroup produced is obtained by choosing
-        0 as the base vertex, folding and pruning G.
+        The Stallings graph of the finitely generated subgroup produced is obtained by choosing
+        0 as the base vertex, folding and pruning `G`.
         
         INPUT:
 
-        - ``G`` -- DiGraph
+        - ``G`` -- ``DiGraph``
         
         OUTPUT:
 
-        - an object of the class FinitelyGeneratedSubgroup
+        - an object of the class ``FinitelyGeneratedSubgroup``
         
         EXAMPLES::
         
@@ -355,22 +365,21 @@ class FinitelyGeneratedSubgroup(SageObject):
     @staticmethod
     def from_generators(generators, alphabet_type = '123'):
         r"""
-        Return the FinitelyGeneratedSubgroup specified by a set of generators.
+        Return the ``FinitelyGeneratedSubgroup`` specified by a set of generators.
         
-        generators is expected to be a list of valid Words, either numerical (on alphabet
-        [1..r] and inverse letters [-r..-1]) or alphabetical (a:z / A:Z).
-        The FinitelyGeneratedSubgroup produced represents the subgroup generated by these words.
-        It is computed by operating a free group reduction on the elements of generators,
-        and then creating the FinitelyGeneratedSubgroup specified by the bouquet graph defined
-        by these words.
+        ``generators`` is expected to be a list of valid ``Word`` objects, either numerical (on alphabet
+        `[1..r]` and inverse letters `[-r..-1]`) or alphabetical (`a:z` / `A:Z`).
+        The ``FinitelyGeneratedSubgroup`` produced represents the subgroup generated by these words.
+        It is computed by operating a free group reduction on the elements of generators, computing the
+        bouquet of these words and then creating the ``FinitelyGeneratedSubgroup`` specified by the bouquet.
         
         INPUT:
 
-        - ``generators`` -- a tuple of Words
+        - ``generators`` -- a tuple of ``Word`` objects
         
         OUTPUT:
 
-        - an object of the class FinitelyGeneratedSubgroup
+        - an object of the class ``FinitelyGeneratedSubgroup``
 
         EXAMPLES::
         
@@ -422,14 +431,14 @@ class FinitelyGeneratedSubgroup(SageObject):
 
     def ambient_group_rank(self):
         r"""
-        Return the rank of the ambient free group of this FinitelyGeneratedSubgroup.
+        Return the rank of the ambient free group of this ``FinitelyGeneratedSubgroup`` object.
         
         The rank of the ambient free group is the number of partial injections which
-        specify this FinitelyGeneratedSubgroup.
+        specify this ``FinitelyGeneratedSubgroup``.
         
         INPUT:
 
-        - ``self`` -- a FinitelyGeneratedSubgroup
+        - ``self`` -- a ``FinitelyGeneratedSubgroup``
         
         OUTPUT:
 
@@ -455,15 +464,15 @@ class FinitelyGeneratedSubgroup(SageObject):
     
     def stallings_graph_size(self):
         r"""
-        Return the size of this FinitelyGeneratedSubgroup.
+        Return the size of this ``FinitelyGeneratedSubgroup``.
         
-        The size of the FinitelyGeneratedSubgroup is the number of vertices of the Stallings
+        The size of the ``FinitelyGeneratedSubgroup`` is the number of vertices of the Stallings
         graph of the subgroup it represents. It is equal to the (common) length of the partial
         injections defining it.
         
         INPUT:
 
-        - ``self`` -- a FinitelyGeneratedSubgroup
+        - ``self`` -- ``FinitelyGeneratedSubgroup``
         
         OUTPUT:
 
@@ -492,16 +501,16 @@ class FinitelyGeneratedSubgroup(SageObject):
     
     def rank(self):
         r"""
-        Return the rank of this FinitelyGeneratedSubgroup.
+        Return the rank of this ``FinitelyGeneratedSubgroup``.
         
-        The rank of this FinitelyGeneratedSubgroup is equal to 'edges' - 'vertices' + 1,
-        where 'vertices' and 'edges' refer to the number of vertices and edges of the Stallings
-        graph of the corresponding subgroup. In particular 'vertices' is stallings_graph_size
-        and 'edges' is the sum of the domain sizes of the partial injections.
+        The rank of this ``FinitelyGeneratedSubgroup`` is equal to ``edges`` - ``vertices`` + 1,
+        where ``vertices`` and ``edges`` refer to the number of vertices and edges of the Stallings
+        graph of the corresponding subgroup. In particular ``vertices`` is ``stallings_graph_size``
+        and ``edges`` is the sum of the domain sizes of the partial injections.
         
         INPUT:
 
-        - ``self`` -- a FinitelyGeneratedSubgroup
+        - ``self`` -- ``FinitelyGeneratedSubgroup``
         
         OUTPUT:
 
@@ -527,17 +536,17 @@ class FinitelyGeneratedSubgroup(SageObject):
     
     def stallings_graph(self):
         r"""
-        Return the Stallings (di)graph of this FinitelyGeneratedSubgroup.
+        Return the Stallings ``DiGraph`` of this ``FinitelyGeneratedSubgroup``.
         
-        Shows the Stallings graph of the subgroup of a free group represented
-        by this FinitelyGeneratedSubgroup, an edge-labeled DiGraph. The vertex set
-        is [0..n-1], where n is the size of the input. The base vertex is 0. If r is
-        the ambient_group_rank of the input, each of the r partial injections defining the
-        FinitelyGeneratedSubgroup specifies the edges labeled by that particular letter.
+        The Stallings graph of the subgroup of a free group represented
+        by this ``FinitelyGeneratedSubgroup`` is an edge-labeled ``DiGraph``. The vertex set
+        is `[0..(n-1)]`, where `n` is the ``size`` of the input. The base vertex is 0. If `r` is
+        the ``ambient_group_rank`` of the input, each of the `r` partial injections defining the
+        ``FinitelyGeneratedSubgroup`` specifies the edges labeled by that particular letter.
         
         INPUT:
 
-        - ``self`` -- a FinitelyGeneratedSubgroup
+        - ``self`` -- ``FinitelyGeneratedSubgroup``
         
         OUTPUT:
 
@@ -577,30 +586,30 @@ class FinitelyGeneratedSubgroup(SageObject):
     def show_Stallings_graph(self,alphabet_type='abc',visu_tool='plot'):
         r"""
         
-        Show the Stallings graph of this FinitelyGeneratedSubgroup.
+        Show the Stallings graph of this ``FinitelyGeneratedSubgroup``.
         
-        Edge labels can be of the form a_1,...,a_r (alphabet_type='123') or of the form
-        a,b,c,...,z (alphabet_type='abc'). The visualization tool can be graph.plot
-        (with a color coding for the base vertex) or Sébastien Labbé's TikzPicture method,
-        see http://www.slabbe.org/Sage. 
+        Edge labels can be of the form `a_1,...,a_r` (``alphabet_type='123'``) or of the form
+        `a,b,c,...,z` (``alphabet_type='abc'``). The visualization tool can be ``graph.plot``
+        (with a color coding for the base vertex) or Sébastien Labbé's ``TikzPicture`` `method <http://www.slabbe.org/Sage>`_. 
 
         INPUT:
 
-        - ``self`` -- a FinitelyGeneratedSubgroup
-        - ``alphabet_type`` -- a string which is either 'abc' or '123'
-        - ``visu_tool`` -- a string which is either 'plot' or 'tikz'
+        - ``self`` -- a ``FinitelyGeneratedSubgroup``
         
-        OUTPUT: if visu_tool is set to 'plot'
+        - ``alphabet_type`` -- a string which is either ``'abc'`` or ``'123'``
+        
+        - ``visu_tool`` -- a string which is either ``'plot'`` or ``'tikz'``
+        
+        OUTPUT: if ``visu_tool`` is set to ``'plot'``
 
-        - a visualization of the Stallings graph using graph.plot
+        - a visualization of the Stallings graph using ``graph.plot``
         
-        if visu_tool is set to 'tikz'
+        if ``visu_tool`` is set to ``'tikz'``
         
-        - a visualization of the Stallings graph using TikzPicture. In this case, the output
-        can be saved as a .png, .pdf or .tex file.
+        - a visualization of the Stallings graph using ``TikzPicture``. In this case, the output can be saved as a ``.png``, ``.pdf`` or ``.tex`` file.
         
 
-        EXAMPLE ::
+        EXAMPLES ::
         
             sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
             sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]
@@ -625,22 +634,21 @@ class FinitelyGeneratedSubgroup(SageObject):
 
     def is_valid(self, verbose=False):
         r"""
-        Return whether this FinitelyGeneratedSubgroup input really defines a subgroup.
+        Return whether this ``FinitelyGeneratedSubgroup`` input really defines a subgroup.
         
-        The input is expected to be an object of class FinitelyGeneratedSubgroup. If
-        ``verbose`` is set to True, indications are given if the input is not valid, on
+        If ``verbose`` is set to ``True``, indications are given if the input is not valid, on
         the first reason encountered why it is the case. In order: not all elements of
-        partial_injections are actually partial injections; the graph is not
+        ``partial_injections`` are actually partial injections; the graph is not
         connected; some vertex other than 0 has degree less than 2.
 
         INPUT:
 
-        - ``self`` -- a FinitelyGeneratedSubgroup
-        - ``verbose`` -- a boolean
+        - ``self`` -- ``FinitelyGeneratedSubgroup``
+        - ``verbose`` -- boolean
         
         OUTPUT:
         
-        - a boolean
+        - boolean
 
         EXAMPLES::
         
@@ -662,9 +670,9 @@ class FinitelyGeneratedSubgroup(SageObject):
         The first verification is whether every element of the input's constitutive list of
         partial injections is indeed a valid partial injection. The fact that these partial
         injections all have the same size was checked when this list was made into a
-        FinitelyGeneratedSubgroup. The next steps are to verify whether the graph
+        ``FinitelyGeneratedSubgroup``. The next steps are to verify whether the graph
         induced by these partial injections is connected, and that all the vertices except
-        for the base vertex (vertex #0) have degree at least 2.
+        for the base vertex (vertex 0) have degree at least 2.
         
         .. WARNING::
         
@@ -769,15 +777,13 @@ class FinitelyGeneratedSubgroup(SageObject):
 
     def has_index(self):
         r"""
-        Return the index of this subgroup if it is finite, ``None`` if the subgroup has infinite index.
-        
-        The input semigroup is expected to be an object of the class FinitelyGeneratedSubgroup.
+        Return the index of this subgroup if it is finite, ``+Infinity`` otherwise.
         
         INPUT:
 
-        - ``self`` -- a FinitelyGeneratedSubgroup
+        - ``self`` -- a ``FinitelyGeneratedSubgroup``
         
-        OUTPUT: an integer or ``None``
+        OUTPUT: an integer or ``+Infinity``
         
     
         EXAMPLES::
@@ -812,16 +818,16 @@ class FinitelyGeneratedSubgroup(SageObject):
         r"""
         Return a basis of this subgroup.
         
-        The input semigroup is expected to be an object of the class FinitelyGeneratedSubgroup.
+        The input semigroup is expected to be an object of the class ``FinitelyGeneratedSubgroup``.
         The variable ``alphabet_type`` determines whether the words in the output
         are numerical or alphabetic.
         
         INPUT:
 
-        - ``self`` -- a FinitelyGeneratedSubgroup
-        - ``alphabet_type`` -- a string, which is either 'abc' or '123'
+        - ``self`` -- a ``FinitelyGeneratedSubgroup``
+        - ``alphabet_type`` -- a string, which is either ``'abc'`` or ``'123'``
         
-        OUTPUT: A list of objects of the class Word
+        OUTPUT: A list of objects of the class ``Word``
         
     
         EXAMPLES::
@@ -860,19 +866,19 @@ class FinitelyGeneratedSubgroup(SageObject):
         r"""
         Return the intersection of two subgroups.
         
-        Both inputs are expected to be objects of class FinitelyGeneratedSubgroup. We
+        Both inputs are expected to be objects of class ``FinitelyGeneratedSubgroup``. We
         understand both to be subgroups of the rank `r` free group, where `r` is the maximum
         of the ambient group ranks of the input subgroups. The intersection is also
         understood to be a subgroup of the same rank `r` free group.
         
         INPUT:
 
-        - ``self`` -- a FinitelyGeneratedSubgroup
-        - ``other`` -- a FinitelyGeneratedSubgroup
+        - ``self`` -- ``FinitelyGeneratedSubgroup``
+        - ``other`` -- ``FinitelyGeneratedSubgroup``
         
         OUTPUT: 
         
-        - A list of objects of the class Word
+        - ``FinitelyGeneratedSubgroup``
         
         EXAMPLES ::
         
@@ -915,26 +921,25 @@ class FinitelyGeneratedSubgroup(SageObject):
         r"""
         Return whether this subgroup is malnormal.
         
-        The first argument is assumed to be an object of class FinitelyGeneratedSubgroup.
+        The first argument is assumed to be an object of class ``FinitelyGeneratedSubgroup``.
         The second argument determines whether words are to be represented numerically or
-        alphabetically. This makes a difference only if ``witness`` is set to True. In that
+        alphabetically. This makes a difference only if ``witness`` is set to ``True``. In that
         case, the output includes witness words `(s,t)` such that `s` belongs to the intersection
         of `H` and `t^{-1} H t`.
 
         INPUT:
 
-        - ``self`` -- a FinitelyGeneratedSubgroup
-        - ``alphabet_type`` -- a string which is either 'abc' or '123'
+        - ``self`` -- ``FinitelyGeneratedSubgroup``
+        - ``alphabet_type`` -- a string which is either ``'abc'`` or ``'123'``
         - ``witness``-- a boolean
         
-        OUTPUT: if ``witness``is set to False
+        OUTPUT: if ``witness`` is set to ``False``
         
         - a boolean
         
-        if ``witness`` is set to True
+        if ``witness`` is set to ``True``
         
-        - a tuple of the form (True,None) if this subgroup is not malnormal, and
-        of the form (False,(s,t)) if it is, where s and t are of the class Word.
+        - a tuple of the form ``(True, None)`` if this subgroup is malnormal, and of the form ``(False,(s,t))`` if it is not, where `s` and `t` are of the class ``Word``.
 
         EXAMPLES ::
 
@@ -952,6 +957,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             False
 
         ::
+
             sage: L = ['baB', 'ababa', 'aababbb']
             sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = 'abc')
             sage: H.is_malnormal()
@@ -977,6 +983,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             True
 
         ::
+        
             sage: L = ['aba', 'abb', 'aBababA']
             sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type='abc')
             sage: H.is_malnormal(alphabet_type='abc', witness=True)
@@ -1027,16 +1034,16 @@ class FinitelyGeneratedSubgroup(SageObject):
     
     def contains_element(self, w, alphabet_type = '123'):
         r"""
-        Return whether the subgroup contains the word w.
+        Return whether the subgroup contains the word `w`.
         
-        `w` is expected to be a Word on a numerical alphabet (alphabet_type = '123') or
-        on a letter alphabet (alphabet_type = 'abc').
+        ``w`` is expected to be a ``Word`` on a numerical alphabet (``alphabet_type = '123'``) or
+        on a letter alphabet (``alphabet_type = 'abc'``).
         
         INPUT:
 
-        - ``self`` -- a FinitelyGeneratedSubgroup
-        - ``w`` -- a Word
-        - ``alphabet_type`` -- a string which is either 'abc' or '123'
+        - ``self`` -- a ``FinitelyGeneratedSubgroup``
+        - ``w`` -- a ``Word``
+        - ``alphabet_type`` -- a string which is either ``'abc'`` or ``'123'``
         
         OUTPUT:
         
@@ -1087,12 +1094,12 @@ class FinitelyGeneratedSubgroup(SageObject):
         r"""
         Return whether the subgroup contains another subgroup.
         
-        ``other`` is expected to be an object of class FinitelyGeneratedSubgroup.
+        ``other`` is expected to be an object of class ``FinitelyGeneratedSubgroup``.
         
         INPUT:
 
-        - ``self`` -- a FinitelyGeneratedSubgroup
-        - ``other`` -- a FinitelyGeneratedSubgroup
+        - ``self`` -- a ``FinitelyGeneratedSubgroup``
+        - ``other`` -- a ``FinitelyGeneratedSubgroup``
         
         OUTPUT:
         
@@ -1140,13 +1147,13 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         INPUT:
 
-        - ``self`` -- a FinitelyGeneratedSubgroup
+        - ``self`` -- a ``FinitelyGeneratedSubgroup``
         - ``w`` -- a Word
-        - ``alphabet_type`` -- a string which can be either 'abc' or '123'
+        - ``alphabet_type`` -- a string which can be either ``'abc'`` or ``'123'``
         
         OUTPUT:
         
-        - a FinitelyGeneratedSubgroup
+        - a ``FinitelyGeneratedSubgroup``
 
         EXAMPLES ::
 
@@ -1206,20 +1213,20 @@ class FinitelyGeneratedSubgroup(SageObject):
         r"""
         Return whether self and other are conjugated.
 
-        If ``conjugator`` is set to True, the output will also include a conjugator (None if
+        If ``conjugator`` is set to ``True``, the output will also include a conjugator (``None`` if
         the two subgroups are not conjugated). A word `w` is a conjugator of `H` into `K` if
         `w^{-1} H w = K`. 
 
         INPUT:
 
-        - ``other``-- finitely generated subgroup of a free group.
-        - ``conjugator``-- boolean (default: ``False``); if ``True``, then output is `(b, w)`,
-          where `b` is a boolean and `w` is either a word or ``None``.
+        - ``other``-- ``FinitelyGeneratedSubgroup``
+        - ``conjugator``-- boolean
 
         OUTPUT: 
-
-        - either a boolean or, if ``conjugator`` is ``True``, a tuple consisting
-          of a boolean and a word or ``None``.
+        
+        - a boolean
+        
+        - or, if ``conjugator`` is ``True``, a tuple consisting of a boolean and a ``Word`` or ``None``.
 
         EXAMPLES::
 

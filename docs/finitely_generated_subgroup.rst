@@ -1,7 +1,7 @@
 .. nodoctest
 
-The class FinitelyGeneratedSubgroup 
-===================================
+The class ``FinitelyGeneratedSubgroup``
+=======================================
 
 .. automodule:: stallings_graphs.finitely_generated_subgroup
    :members:

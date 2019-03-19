@@ -67,7 +67,7 @@
 
 
 \title{stallings\_graphs Documentation}
-\date{Mar 14, 2019}
+\date{Mar 19, 2019}
 \release{0.1}
 \author{Pascal Weil}
 \newcommand{\sphinxlogo}{\vbox{}}
@@ -89,6 +89,13 @@ Comments are welcome.
 {[}BNW02008{]}
 
 To install this module, you do:
+
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{n}{sage} \PYG{o}{\PYGZhy{}}\PYG{n}{pip} \PYG{n}{install} \PYG{n}{http}\PYG{p}{:}\PYG{o}{/}\PYG{o}{/}\PYG{n}{www}\PYG{o}{.}\PYG{n}{labri}\PYG{o}{.}\PYG{n}{fr}\PYG{o}{/}\PYG{n}{perso}\PYG{o}{/}\PYG{n}{weil}\PYG{o}{/}\PYG{n}{stallings\PYGZus{}graphs}\PYG{o}{\PYGZhy{}}\PYG{l+m+mf}{0.1}\PYG{o}{.}\PYG{n}{tar}\PYG{o}{.}\PYG{n}{gz}
+\end{sphinxVerbatim}
+
+and eventually:
 
 \fvset{hllines={, ,}}%
 \begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
@@ -114,33 +121,69 @@ This work is licensed under a \sphinxhref{https://creativecommons.org/licenses/b
 \chapter{Finitely generated subgroups of free groups}
 \label{\detokenize{index:finitely-generated-subgroups-of-free-groups}}
 
-\section{The class FinitelyGeneratedSubgroup}
+\section{The class \sphinxstyleliteralintitle{\sphinxupquote{FinitelyGeneratedSubgroup}}}
 \label{\detokenize{finitely_generated_subgroup:module-stallings_graphs.finitely_generated_subgroup}}\label{\detokenize{finitely_generated_subgroup:the-class-finitelygeneratedsubgroup}}\label{\detokenize{finitely_generated_subgroup::doc}}\index{stallings\_graphs.finitely\_generated\_subgroup (module)}
-The class FinitelyGeneratedSubgroup to represent finitely generated subgroups of free groups
+The class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} is meant to represent finitely generated subgroups of free groups
 
-This file contains the definition of the class FinitelyGeneratedSubgroup and methods
-for this class. The representation of a FinitelyGeneratedSubgroup is a tuple of partial
-injections, which represent the Stallings graph of the subgroup.
+The representation of a \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} is a tuple of partial injections on a set of the form \([0..(n-1)]\) (one for each generator of the ambient free group), which represent the Stallings graph of the subgroup, with base vertex 0.
 
 Methods implemented in this file:
-definition of a FinitelyGeneratedSubgroup from a list of generators (Words)
-definition of a FinitelyGeneratedSubgroup from a DiGraph (by folding and pruning)
+\begin{itemize}
+\item {} 
+definition of a \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} from a list of generators (\sphinxcode{\sphinxupquote{Words}})
+
+\item {} 
+definition of a \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} from a \sphinxcode{\sphinxupquote{DiGraph}} (by folding and pruning)
+
+\item {} 
 random instance
-ambient\_group\_rank
-stallings\_graph\_size
-rank
-stallings\_graph
-show\_stallings\_graph
-is\_valid \textendash{} checks the necessary properties of connectedness and trimness
-eq
-is\_the\_same\_as \textendash{} used in eq
-basis
-intersection
-is\_malnormal \textendash{} whether the subgroup is malnormal and, optionally, computes a witness
-contains\_element \textendash{} whether the subgroup contains a given Word w
-contains\_subgroup \textendash{} whether the subgroup contains a given subgroup
-conjugated\_by \textendash{} computes the conjugate of a subgroup by a given word
-is\_conjugated\_to \textendash{} whether two subgroups are conjugated and, optionally, computes a conjugating word
+
+\item {} 
+\sphinxcode{\sphinxupquote{ambient\_group\_rank}}, to compute the rank of the ambient free group
+
+\item {} 
+\sphinxcode{\sphinxupquote{stallings\_graph\_size}}
+
+\item {} 
+\sphinxcode{\sphinxupquote{rank}}, to compute the rank of the subgroup
+
+\item {} 
+\sphinxcode{\sphinxupquote{stallings\_graph}}, to compute the Stallings graph of the subgroup
+
+\item {} 
+\sphinxcode{\sphinxupquote{show\_Stallings\_graph}}, to visualize the Stallings graph
+
+\item {} 
+\sphinxcode{\sphinxupquote{is\_valid}}, to check the necessary properties of connectedness and trimness
+
+\item {} 
+\sphinxcode{\sphinxupquote{eq}}, to check whether two objects represent the same finitely generated subgroup
+
+\item {} 
+\sphinxcode{\sphinxupquote{has\_index}}, to compute the index of the subgroup
+
+\item {} 
+\sphinxcode{\sphinxupquote{basis}}
+
+\item {} 
+\sphinxcode{\sphinxupquote{intersection}}
+
+\item {} 
+\sphinxcode{\sphinxupquote{is\_malnormal}}, to check whether the subgroup is malnormal and, optionally, compute a witness of its non-malnormality
+
+\item {} 
+\sphinxcode{\sphinxupquote{contains\_element}}, to check whether the subgroup contains a given word
+
+\item {} 
+\sphinxcode{\sphinxupquote{contains\_subgroup}}, to check whether the subgroup contains a given subgroup
+
+\item {} 
+\sphinxcode{\sphinxupquote{conjugated\_by}}, to compute the conjugate of a subgroup by a given word
+
+\item {} 
+\sphinxcode{\sphinxupquote{is\_conjugated\_to}}, to check whether two subgroups are conjugated and, optionally, compute a conjugating word
+
+\end{itemize}
 
 EXAMPLES:
 
@@ -191,46 +234,38 @@ CNRS, Univ. Bordeaux, LaBRI \textless{}\sphinxhref{mailto:pascal.weil@cnrs.fr}{p
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{class }}\sphinxcode{\sphinxupquote{stallings\_graphs.finitely\_generated\_subgroup.}}\sphinxbfcode{\sphinxupquote{FinitelyGeneratedSubgroup}}}{\emph{partial\_injections}}{}
 Bases: \sphinxcode{\sphinxupquote{sage.structure.sage\_object.SageObject}}
 
-Define the class FinitelyGeneratedSubgroup, which represents a subgroup of a free group.
+Define the class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}, which represents subgroups of free groups.
 
 The representation of a finitely generated subgroup is by means of the partial
-injections (one per generator of the ambient free group) which define its Stallings
-graph. The Stallings graph of a subgroup is a uniquely defined finite directed graph,
+injections (on a set of the form \([0..(n-1)]\), one per generator of the ambient free group) which define its Stallings
+graph, with base vertex 0. The Stallings graph of a subgroup is a uniquely defined finite directed graph,
 whose edges are labeled by positive letters, rooted in a designated
-vertex, subject to three conditions: connected, reduced (no two edges
+vertex, subject to three conditions: it must be connected, folded (no two edges
 with the same label share the same initial (resp. terminal) vertex),
-and every vertex has valency 2 (in the underlying non-directed graph),
-except possibly for the root (aka base vertex). That is: a tuple of
+and every vertex must have valency 2 (in the underlying non-directed graph),
+except possibly for the root (also known as base vertex). That is: a tuple of
 partial injections.
 
-A FinitelyGeneratedSubgroup can be created from:
+A \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} can be created from:
 \begin{itemize}
 \item {} 
-a list of ‘PartialInjection’s. The ‘PartialInjection’s are expected to be
+a list of objects of the class \sphinxcode{\sphinxupquote{PartialInjection}}, all of the same size;
 
 \end{itemize}
-
-of the same size.
 
 or
 \begin{itemize}
 \item {} 
-a list of words on a symmetrical alphabet: either a:z / A:Z (upper case
+a list of \sphinxcode{\sphinxupquote{Words}} on a symmetrical alphabet: either \(a:z\) / \(A:Z\) (upper case is the inverse of lower case), so-called \sphinxcode{\sphinxupquote{alphabet\_type='abc'}} ; or \([-r..-1,1..r]\), so-called \sphinxcode{\sphinxupquote{alphabet\_type='123'}}.
 
 \end{itemize}
-
-is the inverse of lower case), so-called alphabet\_type=’abc’ ; or 
-{[}-r..-1,1..r{]}, so-called alphabet\_type=‘123’.
 
 or
 \begin{itemize}
 \item {} 
-a labeled DiGraph with vertex set {[}0..n-1{]} and edge labels in a positive alphabet
+a labeled \sphinxcode{\sphinxupquote{DiGraph}} with vertex set \([0..(n-1)]\) and edge labels in a positive alphabet (\(a:z\) if \sphinxcode{\sphinxupquote{alphabet\_type='abc'}} or \([1..r]\) if \sphinxcode{\sphinxupquote{alphabet\_type='123'}}). The \sphinxcode{\sphinxupquote{DiGraph}} is considered to be rooted at vertex 0.
 
 \end{itemize}
-
-(a:z if alphabet\_type=’abc’ or {[}1..r{]} if alphabet\_type=‘123’). The DiGraph is 
-considered to be rooted at vertex 0.
 
 or
 \begin{itemize}
@@ -242,15 +277,15 @@ a random instance.
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.ambient_group_rank}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{ambient\_group\_rank}}}{}{}
-Return the rank of the ambient free group of this FinitelyGeneratedSubgroup.
+Return the rank of the ambient free group of this \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} object.
 
 The rank of the ambient free group is the number of partial injections which
-specify this FinitelyGeneratedSubgroup.
+specify this \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a FinitelyGeneratedSubgroup
+\sphinxcode{\sphinxupquote{self}} \textendash{} a \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \end{itemize}
 
@@ -287,21 +322,21 @@ EXAMPLES:
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.basis}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{basis}}}{\emph{alphabet\_type='123'}}{}
 Return a basis of this subgroup.
 
-The input semigroup is expected to be an object of the class FinitelyGeneratedSubgroup.
+The input semigroup is expected to be an object of the class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}.
 The variable \sphinxcode{\sphinxupquote{alphabet\_type}} determines whether the words in the output
 are numerical or alphabetic.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a FinitelyGeneratedSubgroup
+\sphinxcode{\sphinxupquote{self}} \textendash{} a \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} a string, which is either ‘abc’ or ‘123’
+\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} a string, which is either \sphinxcode{\sphinxupquote{'abc'}} or \sphinxcode{\sphinxupquote{'123'}}
 
 \end{itemize}
 
-OUTPUT: A list of objects of the class Word
+OUTPUT: A list of objects of the class \sphinxcode{\sphinxupquote{Word}}
 
 EXAMPLES:
 
@@ -341,20 +376,20 @@ is the subgroup \(w^{-1} H w\).
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a FinitelyGeneratedSubgroup
+\sphinxcode{\sphinxupquote{self}} \textendash{} a \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \item {} 
 \sphinxcode{\sphinxupquote{w}} \textendash{} a Word
 
 \item {} 
-\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} a string which can be either ‘abc’ or ‘123’
+\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} a string which can be either \sphinxcode{\sphinxupquote{'abc'}} or \sphinxcode{\sphinxupquote{'123'}}
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-a FinitelyGeneratedSubgroup
+a \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \end{itemize}
 
@@ -396,21 +431,21 @@ EXAMPLES
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.contains_element}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{contains\_element}}}{\emph{w}, \emph{alphabet\_type='123'}}{}
-Return whether the subgroup contains the word w.
+Return whether the subgroup contains the word \(w\).
 
-\(w\) is expected to be a Word on a numerical alphabet (alphabet\_type = ‘123’) or
-on a letter alphabet (alphabet\_type = ‘abc’).
+\sphinxcode{\sphinxupquote{w}} is expected to be a \sphinxcode{\sphinxupquote{Word}} on a numerical alphabet (\sphinxcode{\sphinxupquote{alphabet\_type = '123'}}) or
+on a letter alphabet (\sphinxcode{\sphinxupquote{alphabet\_type = 'abc'}}).
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a FinitelyGeneratedSubgroup
+\sphinxcode{\sphinxupquote{self}} \textendash{} a \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{w}} \textendash{} a Word
+\sphinxcode{\sphinxupquote{w}} \textendash{} a \sphinxcode{\sphinxupquote{Word}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} a string which is either ‘abc’ or ‘123’
+\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} a string which is either \sphinxcode{\sphinxupquote{'abc'}} or \sphinxcode{\sphinxupquote{'123'}}
 
 \end{itemize}
 
@@ -470,15 +505,15 @@ EXAMPLES
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.contains_subgroup}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{contains\_subgroup}}}{\emph{other}}{}
 Return whether the subgroup contains another subgroup.
 
-\sphinxcode{\sphinxupquote{other}} is expected to be an object of class FinitelyGeneratedSubgroup.
+\sphinxcode{\sphinxupquote{other}} is expected to be an object of class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a FinitelyGeneratedSubgroup
+\sphinxcode{\sphinxupquote{self}} \textendash{} a \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{other}} \textendash{} a FinitelyGeneratedSubgroup
+\sphinxcode{\sphinxupquote{other}} \textendash{} a \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \end{itemize}
 
@@ -528,25 +563,25 @@ EXAMPLES
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.from_digraph}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{static }}\sphinxbfcode{\sphinxupquote{from\_digraph}}}{\emph{G}}{}
-Return the FinitelyGeneratedSubgroup specified by a digraph.
+Return the \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} specified by a \sphinxcode{\sphinxupquote{DiGraph}}.
 
-G is expected to be a DiGraph with edge labels in {[}1..r{]}, whose vertices are a
+\sphinxcode{\sphinxupquote{G}} is expected to be a \sphinxcode{\sphinxupquote{DiGraph}} with edge labels in \([1..r]\), whose vertices are a
 set of non-negative integers including 0 (no verification is made). In particular,
 the empty graph with no vertices is not admissible.        
-The Stallings graph of the FinitelyGeneratedSubgroup produced is obtained by choosing
-0 as the base vertex, folding and pruning G.
+The Stallings graph of the finitely generated subgroup produced is obtained by choosing
+0 as the base vertex, folding and pruning \(G\).
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{G}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{G}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-an object of the class FinitelyGeneratedSubgroup
+an object of the class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \end{itemize}
 
@@ -600,26 +635,25 @@ No exception will be raised if the input is not of the expected type.
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.from_generators}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{static }}\sphinxbfcode{\sphinxupquote{from\_generators}}}{\emph{generators}, \emph{alphabet\_type='123'}}{}
-Return the FinitelyGeneratedSubgroup specified by a set of generators.
+Return the \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} specified by a set of generators.
 
-generators is expected to be a list of valid Words, either numerical (on alphabet
-{[}1..r{]} and inverse letters {[}-r..-1{]}) or alphabetical (a:z / A:Z).
-The FinitelyGeneratedSubgroup produced represents the subgroup generated by these words.
-It is computed by operating a free group reduction on the elements of generators,
-and then creating the FinitelyGeneratedSubgroup specified by the bouquet graph defined
-by these words.
+\sphinxcode{\sphinxupquote{generators}} is expected to be a list of valid \sphinxcode{\sphinxupquote{Word}} objects, either numerical (on alphabet
+\([1..r]\) and inverse letters \([-r..-1]\)) or alphabetical (\(a:z\) / \(A:Z\)).
+The \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} produced represents the subgroup generated by these words.
+It is computed by operating a free group reduction on the elements of generators, computing the
+bouquet of these words and then creating the \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} specified by the bouquet.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{generators}} \textendash{} a tuple of Words
+\sphinxcode{\sphinxupquote{generators}} \textendash{} a tuple of \sphinxcode{\sphinxupquote{Word}} objects
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-an object of the class FinitelyGeneratedSubgroup
+an object of the class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \end{itemize}
 
@@ -662,13 +696,53 @@ No exception will be raised if the input is not of the expected type.
 
 \end{fulllineitems}
 
+\index{has\_index() (stallings\_graphs.finitely\_generated\_subgroup.FinitelyGeneratedSubgroup method)}
+
+\begin{fulllineitems}
+\phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.has_index}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{has\_index}}}{}{}
+Return the index of this subgroup if it is finite, \sphinxcode{\sphinxupquote{+Infinity}} otherwise.
+
+INPUT:
+\begin{itemize}
+\item {} 
+\sphinxcode{\sphinxupquote{self}} \textendash{} a \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
+
+\end{itemize}
+
+OUTPUT: an integer or \sphinxcode{\sphinxupquote{+Infinity}}
+
+EXAMPLES:
+
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs} \PYG{k+kn}{import} \PYG{n}{FinitelyGeneratedSubgroup}
+\PYG{g+gp}{sage: }\PYG{n}{L} \PYG{o}{=} \PYG{p}{[}\PYG{p}{[}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{,}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{]}\PYG{p}{,}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{p}{]}
+\PYG{g+gp}{sage: }\PYG{n}{H} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{o}{.}\PYG{n}{from\PYGZus{}generators}\PYG{p}{(}\PYG{n}{L}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{H}\PYG{o}{.}\PYG{n}{has\PYGZus{}index}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+go}{+Infinity}
+
+\PYG{g+go}{::}
+
+\PYG{g+gp}{sage: }\PYG{n}{H} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{p}{(}\PYG{p}{[}\PYG{p}{]}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{H}\PYG{o}{.}\PYG{n}{has\PYGZus{}index}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+go}{1}
+
+\PYG{g+go}{::}
+
+\PYG{g+gp}{sage: }\PYG{n}{HH} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{o}{.}\PYG{n}{from\PYGZus{}generators}\PYG{p}{(}\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{ab}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{ba}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{Abab}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{]}\PYG{p}{,}\PYG{n}{alphabet\PYGZus{}type} \PYG{o}{=} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abc}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{HH}\PYG{o}{.}\PYG{n}{has\PYGZus{}index}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+go}{2}
+\end{sphinxVerbatim}
+
+\end{fulllineitems}
+
 \index{intersection() (stallings\_graphs.finitely\_generated\_subgroup.FinitelyGeneratedSubgroup method)}
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.intersection}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{intersection}}}{\emph{K}}{}
 Return the intersection of two subgroups.
 
-Both inputs are expected to be objects of class FinitelyGeneratedSubgroup. We
+Both inputs are expected to be objects of class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}. We
 understand both to be subgroups of the rank \(r\) free group, where \(r\) is the maximum
 of the ambient group ranks of the input subgroups. The intersection is also
 understood to be a subgroup of the same rank \(r\) free group.
@@ -676,17 +750,17 @@ understood to be a subgroup of the same rank \(r\) free group.
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a FinitelyGeneratedSubgroup
+\sphinxcode{\sphinxupquote{self}} \textendash{} \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{other}} \textendash{} a FinitelyGeneratedSubgroup
+\sphinxcode{\sphinxupquote{other}} \textendash{} \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-A list of objects of the class Word
+\sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \end{itemize}
 
@@ -721,26 +795,27 @@ EXAMPLES
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_conjugated_to}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{is\_conjugated\_to}}}{\emph{other}, \emph{conjugator=False}}{}
 Return whether self and other are conjugated.
 
-If \sphinxcode{\sphinxupquote{conjugator}} is set to True, the output will also include a conjugator (None if
+If \sphinxcode{\sphinxupquote{conjugator}} is set to \sphinxcode{\sphinxupquote{True}}, the output will also include a conjugator (\sphinxcode{\sphinxupquote{None}} if
 the two subgroups are not conjugated). A word \(w\) is a conjugator of \(H\) into \(K\) if
 \(w^{-1} H w = K\).
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{other}}\textendash{} finitely generated subgroup of a free group.
+\sphinxcode{\sphinxupquote{other}}\textendash{} \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{conjugator}}\textendash{} boolean (default: \sphinxcode{\sphinxupquote{False}}); if \sphinxcode{\sphinxupquote{True}}, then output is \((b, w)\),
-where \(b\) is a boolean and \(w\) is either a word or \sphinxcode{\sphinxupquote{None}}.
+\sphinxcode{\sphinxupquote{conjugator}}\textendash{} boolean
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-either a boolean or, if \sphinxcode{\sphinxupquote{conjugator}} is \sphinxcode{\sphinxupquote{True}}, a tuple consisting
-of a boolean and a word or \sphinxcode{\sphinxupquote{None}}.
+a boolean
+
+\item {} 
+or, if \sphinxcode{\sphinxupquote{conjugator}} is \sphinxcode{\sphinxupquote{True}}, a tuple consisting of a boolean and a \sphinxcode{\sphinxupquote{Word}} or \sphinxcode{\sphinxupquote{None}}.
 
 \end{itemize}
 
@@ -771,40 +846,38 @@ EXAMPLES:
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_malnormal}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{is\_malnormal}}}{\emph{alphabet\_type='123'}, \emph{witness=False}}{}
 Return whether this subgroup is malnormal.
 
-The first argument is assumed to be an object of class FinitelyGeneratedSubgroup.
+The first argument is assumed to be an object of class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}.
 The second argument determines whether words are to be represented numerically or
-alphabetically. This makes a difference only if \sphinxcode{\sphinxupquote{witness}} is set to True. In that
+alphabetically. This makes a difference only if \sphinxcode{\sphinxupquote{witness}} is set to \sphinxcode{\sphinxupquote{True}}. In that
 case, the output includes witness words \((s,t)\) such that \(s\) belongs to the intersection
 of \(H\) and \(t^{-1} H t\).
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a FinitelyGeneratedSubgroup
+\sphinxcode{\sphinxupquote{self}} \textendash{} \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} a string which is either ‘abc’ or ‘123’
+\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} a string which is either \sphinxcode{\sphinxupquote{'abc'}} or \sphinxcode{\sphinxupquote{'123'}}
 
 \item {} 
 \sphinxcode{\sphinxupquote{witness}}\textendash{} a boolean
 
 \end{itemize}
 
-OUTPUT: if {\color{red}\bfseries{}{}`{}`}witness{}`{}`is set to False
+OUTPUT: if \sphinxcode{\sphinxupquote{witness}} is set to \sphinxcode{\sphinxupquote{False}}
 \begin{itemize}
 \item {} 
 a boolean
 
 \end{itemize}
 
-if \sphinxcode{\sphinxupquote{witness}} is set to True
+if \sphinxcode{\sphinxupquote{witness}} is set to \sphinxcode{\sphinxupquote{True}}
 \begin{itemize}
 \item {} 
-a tuple of the form (True,None) if this subgroup is not malnormal, and
+a tuple of the form \sphinxcode{\sphinxupquote{(True, None)}} if this subgroup is malnormal, and of the form \sphinxcode{\sphinxupquote{(False,(s,t))}} if it is not, where \(s\) and \(t\) are of the class \sphinxcode{\sphinxupquote{Word}}.
 
 \end{itemize}
-
-of the form (False,(s,t)) if it is, where s and t are of the class Word.
 
 EXAMPLES
 
@@ -824,14 +897,14 @@ EXAMPLES
 \PYG{g+gp}{sage: }\PYG{n}{H}\PYG{o}{.}\PYG{n}{is\PYGZus{}malnormal}\PYG{p}{(}\PYG{p}{)}
 \PYG{g+go}{False}
 \end{sphinxVerbatim}
-\begin{description}
-\item[{::}] \leavevmode
-sage: L = {[}‘baB’, ‘ababa’, ‘aababbb’{]}
-sage: H = FinitelyGeneratedSubgroup.from\_generators(L, alphabet\_type = ‘abc’)
-sage: H.is\_malnormal()
-True
 
-\end{description}
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{n}{L} \PYG{o}{=} \PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{baB}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{ababa}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{aababbb}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{]}
+\PYG{g+gp}{sage: }\PYG{n}{H} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{o}{.}\PYG{n}{from\PYGZus{}generators}\PYG{p}{(}\PYG{n}{L}\PYG{p}{,} \PYG{n}{alphabet\PYGZus{}type} \PYG{o}{=} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abc}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{H}\PYG{o}{.}\PYG{n}{is\PYGZus{}malnormal}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+go}{True}
+\end{sphinxVerbatim}
 
 \fvset{hllines={, ,}}%
 \begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
@@ -854,113 +927,14 @@ True
 \PYG{g+gp}{sage: }\PYG{n}{H}\PYG{o}{.}\PYG{n}{is\PYGZus{}malnormal}\PYG{p}{(}\PYG{p}{)}
 \PYG{g+go}{True}
 \end{sphinxVerbatim}
-\begin{description}
-\item[{::}] \leavevmode
-sage: L = {[}‘aba’, ‘abb’, ‘aBababA’{]}
-sage: H = FinitelyGeneratedSubgroup.from\_generators(L, alphabet\_type=’abc’)
-sage: H.is\_malnormal(alphabet\_type=’abc’, witness=True)
-(False, (word: aba, word: aB))
-
-\end{description}
-
-\end{fulllineitems}
-
-\index{is\_the\_same\_as() (stallings\_graphs.finitely\_generated\_subgroup.FinitelyGeneratedSubgroup method)}
-
-\begin{fulllineitems}
-\phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_the_same_as}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{is\_the\_same\_as}}}{\emph{other}, \emph{certificate=False}, \emph{verbose=False}}{}
-Return whether two FinitelyGeneratedSubgroup represent the same subgroup.
-
-The two first arguments are expected to be objects of class FinitelyGeneratedSubgroup.
-The two objects represent the same subgroup if the corresponding Stallings graphs (or
-the tuples of PartialInjection s) coincide up to a relabeling of the vertices that
-fixes the base vertex (vertex 0). That is: if the partial injections defining the second
-argument are obtained by conjugating the partial injections defining the first argument
-by a permutation which fixes 0.
-In verbose mode: details are given as to why the subgroups are not the same, or if they
-are, which permutation fixing 0 maps one Stallings graph to the other.
-In certificate mode: if the subgroups are the same, the output is (True,sigma)
-where sigma is a conjugating permutation; otherwise the output is (False,None)
-
-INPUT:
-\begin{itemize}
-\item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a FinitelyGeneratedSubgroup
-
-\item {} 
-\sphinxcode{\sphinxupquote{other}} \textendash{} a FinitelyGeneratedSubgroup
-
-\item {} 
-\sphinxcode{\sphinxupquote{certificate}} \textendash{} a boolean
-
-\item {} 
-\sphinxcode{\sphinxupquote{verbose}}\textendash{} a boolean
-
-\end{itemize}
-
-OUTPUT: If \sphinxcode{\sphinxupquote{certificate}} is set to False:
-\begin{itemize}
-\item {} 
-a boolean
-
-\end{itemize}
-
-If \sphinxcode{\sphinxupquote{certificate}} is set to True:
-\begin{itemize}
-\item {} 
-a tuple of the form (False,None) or (True,sigma) where sigma is the conjugating
-
-\end{itemize}
-
-permutation
-
-EXAMPLES
 
 \fvset{hllines={, ,}}%
 \begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
-\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs} \PYG{k+kn}{import} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{p}{,} \PYG{n}{PartialInjection}
-\PYG{g+gp}{sage: }\PYG{n}{L1} \PYG{o}{=} \PYG{p}{[}\PYG{n}{PartialInjection}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{l+m+mi}{4}\PYG{p}{,}\PYG{l+m+mi}{5}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{)}\PYG{p}{,} \PYG{n}{PartialInjection}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{4}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{]}\PYG{p}{)}\PYG{p}{]}
-\PYG{g+gp}{sage: }\PYG{n}{H1} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{p}{(}\PYG{n}{L1}\PYG{p}{)}
-\PYG{g+gp}{sage: }\PYG{n}{L2} \PYG{o}{=} \PYG{p}{[}\PYG{n}{PartialInjection}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{l+m+mi}{5}\PYG{p}{,}\PYG{l+m+mi}{4}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{)}\PYG{p}{,} \PYG{n}{PartialInjection}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{5}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{]}\PYG{p}{)}\PYG{p}{]}
-\PYG{g+gp}{sage: }\PYG{n}{H2} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{p}{(}\PYG{n}{L2}\PYG{p}{)}
-\PYG{g+gp}{sage: }\PYG{n}{L3} \PYG{o}{=} \PYG{p}{[}\PYG{n}{PartialInjection}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{l+m+mi}{4}\PYG{p}{,}\PYG{l+m+mi}{5}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{)}\PYG{p}{,} \PYG{n}{PartialInjection}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{l+m+mi}{5}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{]}\PYG{p}{)}\PYG{p}{]}
-\PYG{g+gp}{sage: }\PYG{n}{H3} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{p}{(}\PYG{n}{L3}\PYG{p}{)}
-\PYG{g+gp}{sage: }\PYG{n}{H1}\PYG{o}{.}\PYG{n}{is\PYGZus{}the\PYGZus{}same\PYGZus{}as}\PYG{p}{(}\PYG{n}{H2}\PYG{p}{)}
-\PYG{g+go}{False}
-
-\PYG{g+go}{::}
-
-\PYG{g+gp}{sage: }\PYG{n}{H1}\PYG{o}{.}\PYG{n}{is\PYGZus{}the\PYGZus{}same\PYGZus{}as}\PYG{p}{(}\PYG{n}{H3}\PYG{p}{)}
-\PYG{g+go}{True}
-
-\PYG{g+go}{::}
-
-\PYG{g+gp}{sage: }\PYG{p}{(}\PYG{n}{b}\PYG{p}{,} \PYG{n}{tau}\PYG{p}{)} \PYG{o}{=} \PYG{n}{H1}\PYG{o}{.}\PYG{n}{is\PYGZus{}the\PYGZus{}same\PYGZus{}as}\PYG{p}{(}\PYG{n}{H3}\PYG{p}{,}\PYG{n}{certificate}\PYG{o}{=}\PYG{n+nb+bp}{True}\PYG{p}{)}
-\PYG{g+gp}{sage: }\PYG{n}{tau}
-\PYG{g+go}{[0, 1, 2, 5, 3, 4]}
-
-\PYG{g+go}{::}
-
-\PYG{g+gp}{sage: }\PYG{n}{H} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{p}{(}\PYG{p}{[}\PYG{p}{]}\PYG{p}{)}
-\PYG{g+gp}{sage: }\PYG{n}{K} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{o}{.}\PYG{n}{from\PYGZus{}generators}\PYG{p}{(}\PYG{p}{[}\PYG{p}{]}\PYG{p}{)}
-\PYG{g+gp}{sage: }\PYG{n}{b}\PYG{p}{,}\PYG{n}{tau} \PYG{o}{=} \PYG{n}{H}\PYG{o}{.}\PYG{n}{is\PYGZus{}the\PYGZus{}same\PYGZus{}as}\PYG{p}{(}\PYG{n}{K}\PYG{p}{,}\PYG{n}{certificate}\PYG{o}{=}\PYG{n+nb+bp}{True}\PYG{p}{)}
-\PYG{g+gp}{sage: }\PYG{p}{(}\PYG{n}{b}\PYG{p}{,}\PYG{n}{tau}\PYG{p}{)}
-\PYG{g+go}{(True, [0])}
+\PYG{g+gp}{sage: }\PYG{n}{L} \PYG{o}{=} \PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{aba}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abb}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{aBababA}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{]}
+\PYG{g+gp}{sage: }\PYG{n}{H} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{o}{.}\PYG{n}{from\PYGZus{}generators}\PYG{p}{(}\PYG{n}{L}\PYG{p}{,} \PYG{n}{alphabet\PYGZus{}type}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abc}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{H}\PYG{o}{.}\PYG{n}{is\PYGZus{}malnormal}\PYG{p}{(}\PYG{n}{alphabet\PYGZus{}type}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abc}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,} \PYG{n}{witness}\PYG{o}{=}\PYG{n+nb+bp}{True}\PYG{p}{)}
+\PYG{g+go}{(False, (word: aba, word: aB))}
 \end{sphinxVerbatim}
-
-ALGORITHM:
-
-One first checks whether both inputs have the same ambient free group rank and the
-same size. Then whether there is a permutation of the vertices other than the base
-vertex (vertex 0) which maps each partial injection of the first argument to the
-corresponding partial injection of the second. Since a \sphinxcode{\sphinxupquote{True}} output is least
-likely, the algorithm eliminates the most common and superficial reason for
-not being the same: different profiles of partial injections (ordered lists of lengths
-of sequences, resp. cycles, in the two subgroups. Then the algorithm attempts to build
-a conjugating permutation (unique if it exists).        
-This results in a long code,  experimentally much faster to run (on randomly generated
-subgroups constructed to be conjugated) than the simpler algorithm relying on
-labeled graph isomorphism.
 
 \end{fulllineitems}
 
@@ -968,28 +942,27 @@ labeled graph isomorphism.
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_valid}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{is\_valid}}}{\emph{verbose=False}}{}
-Return whether this FinitelyGeneratedSubgroup input really defines a subgroup.
+Return whether this \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} input really defines a subgroup.
 
-The input is expected to be an object of class FinitelyGeneratedSubgroup. If
-\sphinxcode{\sphinxupquote{verbose}} is set to True, indications are given if the input is not valid, on
+If \sphinxcode{\sphinxupquote{verbose}} is set to \sphinxcode{\sphinxupquote{True}}, indications are given if the input is not valid, on
 the first reason encountered why it is the case. In order: not all elements of
-partial\_injections are actually partial injections; the graph is not
+\sphinxcode{\sphinxupquote{partial\_injections}} are actually partial injections; the graph is not
 connected; some vertex other than 0 has degree less than 2.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a FinitelyGeneratedSubgroup
+\sphinxcode{\sphinxupquote{self}} \textendash{} \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{verbose}} \textendash{} a boolean
+\sphinxcode{\sphinxupquote{verbose}} \textendash{} boolean
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-a boolean
+boolean
 
 \end{itemize}
 
@@ -1016,9 +989,9 @@ ALGORITHM:
 The first verification is whether every element of the input’s constitutive list of
 partial injections is indeed a valid partial injection. The fact that these partial
 injections all have the same size was checked when this list was made into a
-FinitelyGeneratedSubgroup. The next steps are to verify whether the graph
+\sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}. The next steps are to verify whether the graph
 induced by these partial injections is connected, and that all the vertices except
-for the base vertex (vertex \#0) have degree at least 2.
+for the base vertex (vertex 0) have degree at least 2.
 
 \begin{sphinxadmonition}{warning}{Warning:}
 It is not checked whether the input is of the correct type.
@@ -1030,14 +1003,14 @@ It is not checked whether the input is of the correct type.
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.random_instance}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{static }}\sphinxbfcode{\sphinxupquote{random\_instance}}}{\emph{size}, \emph{ambient\_rank=2}, \emph{verbose=False}}{}
-Return a randomly chosen FinitelyGeneratedSubgroup.
+Return a randomly chosen \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}.
 
 \sphinxcode{\sphinxupquote{size}} is expected to be at least 1 and \sphinxcode{\sphinxupquote{ambient\_rank}} is expected to be
-at least 0 (a ValueError will be raised otherwise).
-The FinitelyGeneratedSubgroup is picked uniformly at random among the
-FinitelyGeneratedSubgroup’s of the same size, with the same ambient free group rank.
+at least 0 (a \sphinxcode{\sphinxupquote{ValueError}} will be raised otherwise).
+The \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} is picked uniformly at random among those
+of the given size and with the same ambient free group rank.
 
-If the option \sphinxcode{\sphinxupquote{verbose}} is set to True, also prints the number of attempts in the
+If the option \sphinxcode{\sphinxupquote{verbose}} is set to \sphinxcode{\sphinxupquote{True}}, also prints the number of attempts in the
 rejection algorithm.
 
 INPUT:
@@ -1053,17 +1026,17 @@ INPUT:
 
 \end{itemize}
 
-OUTPUT: if verbose = False
+OUTPUT: if \sphinxcode{\sphinxupquote{verbose = False}}
 \begin{itemize}
 \item {} 
-an object of the class FinitelyGeneratedSubgroup
+an object of the class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \end{itemize}
 
 otherwise
 \begin{itemize}
 \item {} 
-a tuple of an object of the class FinitelyGeneratedSubgroup and an integer
+a tuple of an object of the class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} and an integer
 
 \end{itemize}
 
@@ -1097,8 +1070,8 @@ EXAMPLES:
 ALGORITHM:
 
 This uses a rejection algorithm. It consists in drawing uniformly at random
-a tuple of \sphinxcode{\sphinxupquote{size}} partial injections, each of size \sphinxcode{\sphinxupquote{ambient\_rank}} and testing
-whether they define a valid FinitelyGeneratedSubgroup. If they do not, the tuple
+a tuple of \sphinxcode{\sphinxupquote{ambient\_rank}} partial injections, each of size \sphinxcode{\sphinxupquote{size}} and testing
+whether they define a valid \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}. If they do not, the tuple
 is tossed and another is drawn.
 
 For a justification, see {[}BNW2008{]} F. Bassino, C. Nicaud, P. Weil. Random generation of
@@ -1111,17 +1084,17 @@ Computation 18 (2008) 1-31.
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.rank}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{rank}}}{}{}
-Return the rank of this FinitelyGeneratedSubgroup.
+Return the rank of this \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}.
 
-The rank of this FinitelyGeneratedSubgroup is equal to ‘edges’ - ‘vertices’ + 1,
-where ‘vertices’ and ‘edges’ refer to the number of vertices and edges of the Stallings
-graph of the corresponding subgroup. In particular ‘vertices’ is stallings\_graph\_size
-and ‘edges’ is the sum of the domain sizes of the partial injections.
+The rank of this \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} is equal to \sphinxcode{\sphinxupquote{edges}} - \sphinxcode{\sphinxupquote{vertices}} + 1,
+where \sphinxcode{\sphinxupquote{vertices}} and \sphinxcode{\sphinxupquote{edges}} refer to the number of vertices and edges of the Stallings
+graph of the corresponding subgroup. In particular \sphinxcode{\sphinxupquote{vertices}} is \sphinxcode{\sphinxupquote{stallings\_graph\_size}}
+and \sphinxcode{\sphinxupquote{edges}} is the sum of the domain sizes of the partial injections.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a FinitelyGeneratedSubgroup
+\sphinxcode{\sphinxupquote{self}} \textendash{} \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \end{itemize}
 
@@ -1154,43 +1127,40 @@ EXAMPLES:
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.show_Stallings_graph}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{show\_Stallings\_graph}}}{\emph{alphabet\_type='abc'}, \emph{visu\_tool='plot'}}{}
-Show the Stallings graph of this FinitelyGeneratedSubgroup.
+Show the Stallings graph of this \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}.
 
-Edge labels can be of the form a\_1,…,a\_r (alphabet\_type=‘123’) or of the form
-a,b,c,…,z (alphabet\_type=’abc’). The visualization tool can be graph.plot
-(with a color coding for the base vertex) or Sébastien Labbé’s TikzPicture method,
-see \sphinxurl{http://www.slabbe.org/Sage}.
+Edge labels can be of the form \(a_1,...,a_r\) (\sphinxcode{\sphinxupquote{alphabet\_type='123'}}) or of the form
+\(a,b,c,...,z\) (\sphinxcode{\sphinxupquote{alphabet\_type='abc'}}). The visualization tool can be \sphinxcode{\sphinxupquote{graph.plot}}
+(with a color coding for the base vertex) or Sébastien Labbé’s \sphinxcode{\sphinxupquote{TikzPicture}} \sphinxhref{http://www.slabbe.org/Sage}{method}.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a FinitelyGeneratedSubgroup
+\sphinxcode{\sphinxupquote{self}} \textendash{} a \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} a string which is either ‘abc’ or ‘123’
+\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} a string which is either \sphinxcode{\sphinxupquote{'abc'}} or \sphinxcode{\sphinxupquote{'123'}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{visu\_tool}} \textendash{} a string which is either ‘plot’ or ‘tikz’
+\sphinxcode{\sphinxupquote{visu\_tool}} \textendash{} a string which is either \sphinxcode{\sphinxupquote{'plot'}} or \sphinxcode{\sphinxupquote{'tikz'}}
 
 \end{itemize}
 
-OUTPUT: if visu\_tool is set to ‘plot’
+OUTPUT: if \sphinxcode{\sphinxupquote{visu\_tool}} is set to \sphinxcode{\sphinxupquote{'plot'}}
 \begin{itemize}
 \item {} 
-a visualization of the Stallings graph using graph.plot
+a visualization of the Stallings graph using \sphinxcode{\sphinxupquote{graph.plot}}
 
 \end{itemize}
 
-if visu\_tool is set to ‘tikz’
+if \sphinxcode{\sphinxupquote{visu\_tool}} is set to \sphinxcode{\sphinxupquote{'tikz'}}
 \begin{itemize}
 \item {} 
-a visualization of the Stallings graph using TikzPicture. In this case, the output
+a visualization of the Stallings graph using \sphinxcode{\sphinxupquote{TikzPicture}}. In this case, the output can be saved as a \sphinxcode{\sphinxupquote{.png}}, \sphinxcode{\sphinxupquote{.pdf}} or \sphinxcode{\sphinxupquote{.tex}} file.
 
 \end{itemize}
 
-can be saved as a .png, .pdf or .tex file.
-
-EXAMPLE
+EXAMPLES
 
 \fvset{hllines={, ,}}%
 \begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
@@ -1212,18 +1182,18 @@ EXAMPLE
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.stallings_graph}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{stallings\_graph}}}{}{}
-Return the Stallings (di)graph of this FinitelyGeneratedSubgroup.
+Return the Stallings \sphinxcode{\sphinxupquote{DiGraph}} of this \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}.
 
-Shows the Stallings graph of the subgroup of a free group represented
-by this FinitelyGeneratedSubgroup, an edge-labeled DiGraph. The vertex set
-is {[}0..n-1{]}, where n is the size of the input. The base vertex is 0. If r is
-the ambient\_group\_rank of the input, each of the r partial injections defining the
-FinitelyGeneratedSubgroup specifies the edges labeled by that particular letter.
+The Stallings graph of the subgroup of a free group represented
+by this \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} is an edge-labeled \sphinxcode{\sphinxupquote{DiGraph}}. The vertex set
+is \([0..(n-1)]\), where \(n\) is the \sphinxcode{\sphinxupquote{size}} of the input. The base vertex is 0. If \(r\) is
+the \sphinxcode{\sphinxupquote{ambient\_group\_rank}} of the input, each of the \(r\) partial injections defining the
+\sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} specifies the edges labeled by that particular letter.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a FinitelyGeneratedSubgroup
+\sphinxcode{\sphinxupquote{self}} \textendash{} \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \end{itemize}
 
@@ -1260,16 +1230,16 @@ EXAMPLES:
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.stallings_graph_size}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{stallings\_graph\_size}}}{}{}
-Return the size of this FinitelyGeneratedSubgroup.
+Return the size of this \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}.
 
-The size of the FinitelyGeneratedSubgroup is the number of vertices of the Stallings
+The size of the \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} is the number of vertices of the Stallings
 graph of the subgroup it represents. It is equal to the (common) length of the partial
 injections defining it.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a FinitelyGeneratedSubgroup
+\sphinxcode{\sphinxupquote{self}} \textendash{} \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}
 
 \end{itemize}
 
@@ -2262,7 +2232,8 @@ CNRS, Univ. Bordeaux, LaBRI \textless{}\sphinxhref{mailto:pascal.weil@cnrs.fr}{p
 Return the list of partial injections on the set of vertices of this graph.
 
 \sphinxcode{\sphinxupquote{G}} is expected to be a folded DiGraph with edge labels in \([1..r]\) and 
-vertex set \([0..n-1]\) (\(r\) and \(n\) not given). Folded means that the graph
+vertex set \([0..n-1]\) (\(r\) and \(n\) not given). An exception is raised if
+\(G\) is not folded. Folded means that the graph
 is deterministic and co-deterministic or, equivalently, that every edge label
 defines a partial injection on the vertex set. The list returned has size \(r\), and
 represents the partial injections (from the class PartialInjection) induced
@@ -2298,6 +2269,120 @@ EXAMPLES
 \PYG{g+go}{ A partial injection of size 10, whose domain has size 5,}
 \PYG{g+go}{ A partial injection of size 10, whose domain has size 3]}
 \end{sphinxVerbatim}
+
+\end{fulllineitems}
+
+\index{are\_equal\_as\_rooted\_unlabeled() (in module stallings\_graphs.about\_automata)}
+
+\begin{fulllineitems}
+\phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.are_equal_as_rooted_unlabeled}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{are\_equal\_as\_rooted\_unlabeled}}}{\emph{G}, \emph{H}, \emph{certificate=False}, \emph{verbose=False}}{}
+Return whether two folded DiGraphs are the Stallings graphs of the same subgroup, with different vertex labels.
+
+The two first arguments are expected to be folded DiGraphs. They represent the same subgroup if
+the corresponding tuples of PartialInjection s coincide up to a relabeling of the vertices, that
+fixes the base vertex (vertex 0). That is: if the partial injections defining the second
+argument are obtained by conjugating the partial injections defining the first argument
+by a permutation which fixes 0.
+In verbose mode: details are given as to why the graphs do not represent the same subgroup or, if they
+do, which permutation fixing 0 maps one to the other.
+In certificate mode: if the subgroups are the same, the output is (True,sigma)
+where sigma is a conjugating permutation; otherwise the output is (False,None)
+
+INPUT:
+\begin{itemize}
+\item {} 
+\sphinxcode{\sphinxupquote{G}} \textendash{} a DiGraph
+
+\item {} 
+\sphinxcode{\sphinxupquote{H}} \textendash{} a DiGraph
+
+\item {} 
+\sphinxcode{\sphinxupquote{certificate}} \textendash{} a boolean
+
+\item {} 
+\sphinxcode{\sphinxupquote{verbose}}\textendash{} a boolean
+
+\end{itemize}
+
+OUTPUT: If \sphinxcode{\sphinxupquote{certificate}} is set to False:
+\begin{itemize}
+\item {} 
+a boolean
+
+\end{itemize}
+
+If \sphinxcode{\sphinxupquote{certificate}} is set to True:
+\begin{itemize}
+\item {} 
+a tuple of the form (False,None) or (True,sigma) where sigma is the conjugating
+
+\end{itemize}
+
+permutation
+
+EXAMPLES
+
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs} \PYG{k+kn}{import} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{p}{,} \PYG{n}{PartialInjection}
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}automata} \PYG{k+kn}{import} \PYG{n}{are\PYGZus{}equal\PYGZus{}as\PYGZus{}rooted\PYGZus{}unlabeled}
+\PYG{g+gp}{sage: }\PYG{n}{L1} \PYG{o}{=} \PYG{p}{[}\PYG{n}{PartialInjection}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{l+m+mi}{4}\PYG{p}{,}\PYG{l+m+mi}{5}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{)}\PYG{p}{,} \PYG{n}{PartialInjection}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{4}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{]}\PYG{p}{)}\PYG{p}{]}
+\PYG{g+gp}{sage: }\PYG{n}{H1} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{p}{(}\PYG{n}{L1}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{G1} \PYG{o}{=} \PYG{n}{H1}\PYG{o}{.}\PYG{n}{stallings\PYGZus{}graph}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{L2} \PYG{o}{=} \PYG{p}{[}\PYG{n}{PartialInjection}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{l+m+mi}{5}\PYG{p}{,}\PYG{l+m+mi}{4}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{)}\PYG{p}{,} \PYG{n}{PartialInjection}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{5}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{]}\PYG{p}{)}\PYG{p}{]}
+\PYG{g+gp}{sage: }\PYG{n}{H2} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{p}{(}\PYG{n}{L2}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{G2} \PYG{o}{=} \PYG{n}{H2}\PYG{o}{.}\PYG{n}{stallings\PYGZus{}graph}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{L3} \PYG{o}{=} \PYG{p}{[}\PYG{n}{PartialInjection}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{l+m+mi}{4}\PYG{p}{,}\PYG{l+m+mi}{5}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{)}\PYG{p}{,} \PYG{n}{PartialInjection}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{l+m+mi}{5}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{]}\PYG{p}{)}\PYG{p}{]}
+\PYG{g+gp}{sage: }\PYG{n}{H3} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{p}{(}\PYG{n}{L3}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{G3} \PYG{o}{=} \PYG{n}{H3}\PYG{o}{.}\PYG{n}{stallings\PYGZus{}graph}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{are\PYGZus{}equal\PYGZus{}as\PYGZus{}rooted\PYGZus{}unlabeled}\PYG{p}{(}\PYG{n}{G1}\PYG{p}{,}\PYG{n}{G2}\PYG{p}{)}
+\PYG{g+go}{False}
+
+\PYG{g+go}{::}
+
+\PYG{g+gp}{sage: }\PYG{n}{are\PYGZus{}equal\PYGZus{}as\PYGZus{}rooted\PYGZus{}unlabeled}\PYG{p}{(}\PYG{n}{G1}\PYG{p}{,}\PYG{n}{G3}\PYG{p}{)}
+\PYG{g+go}{True}
+
+\PYG{g+go}{::}
+
+\PYG{g+gp}{sage: }\PYG{p}{(}\PYG{n}{b}\PYG{p}{,} \PYG{n}{tau}\PYG{p}{)} \PYG{o}{=} \PYG{n}{are\PYGZus{}equal\PYGZus{}as\PYGZus{}rooted\PYGZus{}unlabeled}\PYG{p}{(}\PYG{n}{G1}\PYG{p}{,}\PYG{n}{G3}\PYG{p}{,}\PYG{n}{certificate}\PYG{o}{=}\PYG{n+nb+bp}{True}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{tau}
+\PYG{g+go}{[0, 1, 2, 5, 3, 4]}
+
+\PYG{g+go}{::}
+
+\PYG{g+gp}{sage: }\PYG{n}{H} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{p}{(}\PYG{p}{[}\PYG{p}{]}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{G1} \PYG{o}{=} \PYG{n}{H}\PYG{o}{.}\PYG{n}{stallings\PYGZus{}graph}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{K} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{o}{.}\PYG{n}{from\PYGZus{}generators}\PYG{p}{(}\PYG{p}{[}\PYG{p}{]}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{G2} \PYG{o}{=} \PYG{n}{K}\PYG{o}{.}\PYG{n}{stallings\PYGZus{}graph}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{b}\PYG{p}{,}\PYG{n}{tau} \PYG{o}{=} \PYG{n}{are\PYGZus{}equal\PYGZus{}as\PYGZus{}rooted\PYGZus{}unlabeled}\PYG{p}{(}\PYG{n}{G1}\PYG{p}{,}\PYG{n}{G2}\PYG{p}{,}\PYG{n}{certificate}\PYG{o}{=}\PYG{n+nb+bp}{True}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{p}{(}\PYG{n}{b}\PYG{p}{,}\PYG{n}{tau}\PYG{p}{)}
+\PYG{g+go}{(True, [0])}
+
+\PYG{g+go}{::}
+
+\PYG{g+gp}{sage: }\PYG{n}{H1} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{o}{.}\PYG{n}{from\PYGZus{}generators}\PYG{p}{(}\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{a}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{b}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{]}\PYG{p}{,}\PYG{n}{alphabet\PYGZus{}type}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abc}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{G1} \PYG{o}{=} \PYG{n}{H1}\PYG{o}{.}\PYG{n}{stallings\PYGZus{}graph}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{H2} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{o}{.}\PYG{n}{from\PYGZus{}generators}\PYG{p}{(}\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{ab}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{ba}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{aba}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{]}\PYG{p}{,}\PYG{n}{alphabet\PYGZus{}type}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abc}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{G2} \PYG{o}{=} \PYG{n}{H2}\PYG{o}{.}\PYG{n}{stallings\PYGZus{}graph}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{are\PYGZus{}equal\PYGZus{}as\PYGZus{}rooted\PYGZus{}unlabeled}\PYG{p}{(}\PYG{n}{G1}\PYG{p}{,}\PYG{n}{G2}\PYG{p}{)}
+\PYG{g+go}{True}
+\end{sphinxVerbatim}
+
+ALGORITHM:
+
+One first checks whether both inputs represent subgroups in the same free group (same maximum
+value of a label) and have the same size (number of vertices). Then whether there is a
+permutation of the vertices other than the base
+vertex (vertex 0) which maps each transition (a partial injection) of the first argument to the
+corresponding partial injection of the second. Since a \sphinxcode{\sphinxupquote{True}} output is least
+likely, the algorithm eliminates the most common and superficial reason for
+not being the same: different profiles of partial injections (ordered lists of lengths
+of sequences, resp. cycles, in the two subgroups. Then the algorithm attempts to build
+a conjugating permutation (unique if it exists).        
+This results in a long code,  experimentally much faster to run (on randomly generated
+subgroups constructed to be conjugated) than the shorter code relying on
+labeled graph isomorphism.
 
 \end{fulllineitems}
 
@@ -2656,6 +2741,44 @@ EXAMPLES
 \PYG{g+gp}{sage: }\PYG{n}{L} \PYG{o}{=} \PYG{p}{[}\PYG{p}{[}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{,} \PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{,} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{,} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{p}{]}
 \PYG{g+gp}{sage: }\PYG{n}{digr} \PYG{o}{=} \PYG{n}{bouquet}\PYG{p}{(}\PYG{n}{L}\PYG{p}{)}
 \PYG{g+gp}{sage: }\PYG{n}{is\PYGZus{}deterministic}\PYG{p}{(}\PYG{n}{digr}\PYG{p}{)}
+\PYG{g+go}{False}
+\end{sphinxVerbatim}
+
+\end{fulllineitems}
+
+\index{is\_folded() (in module stallings\_graphs.about\_automata)}
+
+\begin{fulllineitems}
+\phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.is_folded}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{is\_folded}}}{\emph{G}}{}
+Return whether this DiGraph is folded (deterministic and co-deterministic).
+
+\sphinxcode{\sphinxupquote{G}} is expected to be a DiGraph with labeled edges and with vertex set of
+the form range(n). It is said to be deterministic if for each vertex \(v\) and each
+label \(a\), there is at most one \(a\)-labeled edge out of \(v\); and co-deterministic if
+for each vertex \(v\) and label \(a\), there is at most one \(a\)-labeled edge into \(v\).
+
+INPUT:
+\begin{itemize}
+\item {} 
+\sphinxcode{\sphinxupquote{G}} \textendash{} DiGraph
+
+\end{itemize}
+
+OUTPUT:
+\begin{itemize}
+\item {} 
+boolean
+
+\end{itemize}
+
+EXAMPLES
+
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}automata} \PYG{k+kn}{import} \PYG{n}{bouquet}\PYG{p}{,} \PYG{n}{is\PYGZus{}folded}
+\PYG{g+gp}{sage: }\PYG{n}{L} \PYG{o}{=} \PYG{p}{[}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{p}{,} \PYG{p}{[}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{p}{]}
+\PYG{g+gp}{sage: }\PYG{n}{G} \PYG{o}{=} \PYG{n}{bouquet}\PYG{p}{(}\PYG{n}{L}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{is\PYGZus{}folded}\PYG{p}{(}\PYG{n}{G}\PYG{p}{)}
 \PYG{g+go}{False}
 \end{sphinxVerbatim}
 
