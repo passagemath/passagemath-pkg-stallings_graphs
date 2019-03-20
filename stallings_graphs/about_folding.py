@@ -1,15 +1,14 @@
 # -*- coding: utf-8 -*-
 r"""
-Folding a DiGraph, a method used by the class FinitelyGeneratedSubgroup.
+The methods for the class ``FinitelyGeneratedSubgroup`` use a number of ancillary functions. These are the functions which deal with the crucial operation of folding a ``DiGraph``.
 
-This is an essential ingredient in the computation of Stallings graphs for finitely
-generated subgroups of infinite groups. The algorithm used here is based on an
+The algorithm used here is based on an
 article by Nicholas Touikan, Intern. J. Algebra and Computation, vol 16, 2006,
-pages 1031--1045], and it ought to have time complexity O(n log^*n) -- that is: very
-efficient. It uses in a crucial way the union-find algorithm, implemented in the
-DisjointSet class.
+pages 1031--1045], and it ought to have time complexity `O(n\ \log^*n)` -- that is: very
+efficient. It uses in a crucial way the Union-Find algorithm, implemented in the
+``DisjointSet`` class.
 
-The DiGraph to be folded is expected to have numerical edge labels and to have a
+The ``DiGraph`` to be folded is expected to have numerical edge labels and to have a
 vertex set of the form `[0..n]`.
 
 
@@ -27,8 +26,7 @@ EXAMPLES::
 
 AUTHOR:
 
-- Pascal WEIL (2018-06-09): initial version
-  CNRS, Univ. Bordeaux, LaBRI <pascal.weil@cnrs.fr>
+- Pascal WEIL, CNRS, Univ. Bordeaux, LaBRI <pascal.weil@cnrs.fr>: initial version (2018-06-09)
 
 """
 
@@ -45,22 +43,22 @@ from about_automata import *
     
 def NT_data_structures_initialization(digr):
     r"""
-    Return the necessary data to initiate the folding of a labeled DiGraph.
+    Return the necessary data to initiate the folding of a labeled ``DiGraph``.
     
-    ``digr`` is expected to be a labeled DiGraph, with vertex set of the form [0..n-1]
-    and edges labeled by integers in [1..r]. In this preliminary step of the folding
+    ``digr`` is expected to be a labeled ``DiGraph``, with vertex set of the form `[0..n-1]`
+    and edges labeled by integers in `[1..r]`. In this preliminary step of the folding
     algorithm, the edges of ``digr`` are organized in a dictionary of dictionaries
-    and the vertices of ``digr`` are organized in a DisjointSet structure (to later use
-    the union-find algorithm. The dictionary of dictionaries is a variant of the data
+    and the vertices of ``digr`` are organized in a ``DisjointSet`` structure (to later use
+    the union-find algorithm). The dictionary of dictionaries is a variant of the data
     structure used by Nicholas Touikan in his folding algorithm.
     
     INPUT:
 
-        - ``digr`` -- DiGraph
+        - ``digr`` -- ``DiGraph``
 
     OUTPUT: 
 
-        - A tuple consisting of a dictionary of dictionaries and a DisjointSet object
+        - A tuple consisting of a dictionary of dictionaries and a ``DisjointSet`` object
 
     EXAMPLES ::
     
@@ -139,19 +137,21 @@ def NT_data_structures_initialization(digr):
 
 def NT_is_vertex_unfolded(v,NT_vertices,NT_edge_structure):
     r"""
-    Return whether this vertex is unfolded in the given DisjointSet structure.
+    Return whether this vertex is unfolded in the given ``DisjointSet`` structure.
     
     ``v`` is expected to be an element of the vertex set `V` of a graph, ``NT_vertices``
-    is a DisjointSet object based on `V` and ``NT_edge_structure`` is a dictionary of dictionaries.
-    The method detects whether the root of `v` in `NT_vertices` is unfolded, that is,
-    whether for some letter `i`, `NT_edge_structure[i][w][0]` or
-    `NT_edge_structure[i][w][1]` has at least 2 elements --- after updating
-    these sets using the `NT_vertices.find` operator.
+    is a ``DisjointSet`` object based on `V` and ``NT_edge_structure`` is a dictionary of dictionaries.
+    The method detects whether the root of `v` in ``NT_vertices`` is unfolded, that is,
+    whether for some letter `i`, ``NT_edge_structure[i][w][0]`` or
+    ``NT_edge_structure[i][w][1]`` has at least 2 elements --- after updating
+    these sets using the ``NT_vertices.find`` operator.
     
     INPUT:
 
-        - ``digr`` -- DiGraph
-        - ``NT_vertices`` -- DisjointSet object
+        - ``digr`` -- ``DiGraph``
+
+        - ``NT_vertices`` -- ``DisjointSet``
+
         - ``NT_edge_structure`` -- dictionary of dictionaries
 
     OUTPUT: 
@@ -185,18 +185,20 @@ def NT_is_vertex_unfolded(v,NT_vertices,NT_edge_structure):
         
 def NT_initially_unfolded_construction(digr,NT_vertices,NT_edge_structure):
     r"""
-    Returns the set of unfolded vertices in this DiGraph at the beginning of the folding algorithm.
+    Returns the set of unfolded vertices in this ``DiGraph`` at the beginning of the folding algorithm.
     
-    ``digr`` is expected to be a DiGraph, ``NT_vertices`` is a DisjointSet structure based
-    on the vertices of `digr` and ``NT_edge_structure`` is a dictionary based on the edges of `digr`.
+    ``digr`` is expected to be a ``DiGraph``, ``NT_vertices`` is a ``DisjointSet`` structure based
+    on the vertices of ``digr`` and ``NT_edge_structure`` is a dictionary based on the edges of ``digr``.
     This method is meant to be used once, when the input defining a subgroup is a NFA with
-    one initial-final state. (If the DiGraph is a bouquet of freely reduced words,
-    then NT_initially_unfolded could be set immediately to set([0]).)
+    one initial-final state. (If the ``DiGraph`` is a bouquet of freely reduced words,
+    then ``NT_initially_unfolded`` could be set immediately to ``set([0])``.)
     
     INPUT:
 
-        - ``digr`` -- DiGraph
-        - ``NT_vertices`` -- DisjointSet object
+        - ``digr`` -- ``DiGraph``
+
+        - ``NT_vertices`` -- ``DisjointSet``
+
         - ``NT_edge_structure`` -- dictionary of dictionaries
 
     OUTPUT: 
@@ -226,28 +228,32 @@ def NT_fold_edge(NT_vertices,NT_edge_structure,NT_unfolded,u,v1,v2):
     Performs the crucial step of folding two edges.
     
     ``NT_vertices``, ``NT_edge_structure`` are expected to be the data structures
-    (see ``NT_data_structures_initialization``) associated with a DiGraph.
+    (see ``NT_data_structures_initialization``) associated with a ``DiGraph``.
     ``NT_unfolded`` is the current set of unfolded vertices, ``u`` sits in that set,
     ``v1`` and ``v2`` are distinct vertices such that, for some letter `a` (a key in
-    `NT_edge_structure`), `v1` and `v2`  are both in `NT_edge_structure[a][u][0]`
-    (outgoing edges) or both in `NT_edge_structure[a][u][1]` (incoming edges).
-    The method returns updated versions of `NT_vertices`, `NT_edge_structure`,
-    `NT_unfolded` after the `a`-labeled edges out of `u` and into `v1` and `v2` (resp.
-    into `u` out of `v1` and `v2`) are merged.
+    ``NT_edge_structure``), ``v1`` and ``v2``  are both in ``NT_edge_structure[a][u][0]``
+    (outgoing edges) or both in ``NT_edge_structure[a][u][1]`` (incoming edges).
+    The method returns updated versions of ``NT_vertices``, ``NT_edge_structure``,
+    ``NT_unfolded`` after the `a`-labeled edges out of ``u`` and into ``v1`` and ``v2`` (resp.
+    into ``u`` out of ``v1`` and ``v2``) are merged.
     
     INPUT:
 
-        - ``NT_vertices`` -- DisjointSet
+        - ``NT_vertices`` -- `DisjointSet`
+
         - ``NT_edge_structure`` -- dictionary of dictionaries
+        
         - ``NT_unfolded`` -- set
+        
         - ``u`` -- element
+        
         - ``v1`` -- element
+        
         - ``v2`` -- element
 
     OUTPUT: 
 
-        - the input objects ``NT_vertices``, ``NT_edge_structure`` and ``NT_unfolded``
-        are modified in place
+        - the input objects ``NT_vertices``, ``NT_edge_structure`` and ``NT_unfolded`` are modified in place
 
     EXAMPLES ::
     
@@ -285,20 +291,20 @@ def NT_fold_edge(NT_vertices,NT_edge_structure,NT_unfolded,u,v1,v2):
 
 def NT_fold(digr):
     r"""
-    Returns the folded version of this DiGraph (with base vertex 0).
+    Returns the folded version of this ``DiGraph`` (with base vertex 0).
     
-    ``digr``is expected to be a DiGraph with vertex set of the form [0..n]. The base
-    vertex after folding is still called 0. The set of vertices of the output DiGraph
-    is of the form [0..n]: this is not reflecting the name of vertices in the original
-    DiGraph ``digr`` -- except for the base vertex.
+    ``digr`` is expected to be a ``DiGraph`` with vertex set of the form `[0..n]`. The base
+    vertex after folding is still called 0. The set of vertices of the output ``DiGraph``
+    is of the form `[0..n]`: this is not reflecting the name of vertices in the original
+    ``DiGraph`` -- except for the base vertex.
     
     INPUT:
 
-        - ``digr`` -- DiGraph
+        - ``digr`` -- ``DiGraph``
 
     OUTPUT: 
 
-        - DiGraph
+        - ``DiGraph``
 
     EXAMPLE ::
         

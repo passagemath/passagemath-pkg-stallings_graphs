@@ -40,28 +40,28 @@
 \indexentry{translate\_numeric\_Word\_to\_alphabetic() (in module stallings\_graphs.about\_words)|hyperpage}{23}
 \indexentry{translate\_numeric\_to\_character() (in module stallings\_graphs.about\_words)|hyperpage}{23}
 \indexentry{stallings\_graphs.about\_automata (module)|hyperpage}{24}
-\indexentry{DiGraph\_to\_list\_of\_PartialInjection() (in module stallings\_graphs.about\_automata)|hyperpage}{24}
+\indexentry{DiGraph\_to\_list\_of\_PartialInjection() (in module stallings\_graphs.about\_automata)|hyperpage}{25}
 \indexentry{are\_equal\_as\_rooted\_unlabeled() (in module stallings\_graphs.about\_automata)|hyperpage}{25}
 \indexentry{bouquet() (in module stallings\_graphs.about\_automata)|hyperpage}{26}
 \indexentry{cyclic\_reduction() (in module stallings\_graphs.about\_automata)|hyperpage}{27}
 \indexentry{exchange\_labels() (in module stallings\_graphs.about\_automata)|hyperpage}{27}
 \indexentry{fibered\_product() (in module stallings\_graphs.about\_automata)|hyperpage}{28}
 \indexentry{image\_of\_word() (in module stallings\_graphs.about\_automata)|hyperpage}{28}
-\indexentry{is\_deterministic() (in module stallings\_graphs.about\_automata)|hyperpage}{29}
+\indexentry{is\_deterministic() (in module stallings\_graphs.about\_automata)|hyperpage}{30}
 \indexentry{is\_folded() (in module stallings\_graphs.about\_automata)|hyperpage}{30}
 \indexentry{normalize\_vertex\_names() (in module stallings\_graphs.about\_automata)|hyperpage}{30}
-\indexentry{prepare4visualization\_graph() (in module stallings\_graphs.about\_automata)|hyperpage}{30}
+\indexentry{prepare4visualization\_graph() (in module stallings\_graphs.about\_automata)|hyperpage}{31}
 \indexentry{pruning() (in module stallings\_graphs.about\_automata)|hyperpage}{31}
-\indexentry{relabeling() (in module stallings\_graphs.about\_automata)|hyperpage}{31}
+\indexentry{relabeling() (in module stallings\_graphs.about\_automata)|hyperpage}{32}
 \indexentry{show\_rooted\_graph() (in module stallings\_graphs.about\_automata)|hyperpage}{32}
-\indexentry{spanning\_tree\_and\_paths() (in module stallings\_graphs.about\_automata)|hyperpage}{32}
+\indexentry{spanning\_tree\_and\_paths() (in module stallings\_graphs.about\_automata)|hyperpage}{33}
 \indexentry{transition\_function() (in module stallings\_graphs.about\_automata)|hyperpage}{33}
-\indexentry{transitions() (in module stallings\_graphs.about\_automata)|hyperpage}{33}
+\indexentry{transitions() (in module stallings\_graphs.about\_automata)|hyperpage}{34}
 \indexentry{stallings\_graphs.about\_folding (module)|hyperpage}{34}
-\indexentry{NT\_data\_structures\_initialization() (in module stallings\_graphs.about\_folding)|hyperpage}{34}
-\indexentry{NT\_fold() (in module stallings\_graphs.about\_folding)|hyperpage}{35}
+\indexentry{NT\_data\_structures\_initialization() (in module stallings\_graphs.about\_folding)|hyperpage}{35}
+\indexentry{NT\_fold() (in module stallings\_graphs.about\_folding)|hyperpage}{36}
 \indexentry{NT\_fold\_edge() (in module stallings\_graphs.about\_folding)|hyperpage}{36}
-\indexentry{NT\_initially\_unfolded\_construction() (in module stallings\_graphs.about\_folding)|hyperpage}{36}
+\indexentry{NT\_initially\_unfolded\_construction() (in module stallings\_graphs.about\_folding)|hyperpage}{37}
 \indexentry{NT\_is\_vertex\_unfolded() (in module stallings\_graphs.about\_folding)|hyperpage}{37}
 \indexentry{stallings\_graphs.partial\_injections (module)|hyperpage}{39}
 \indexentry{PartialInjection (class in stallings\_graphs.partial\_injections)|hyperpage}{39}

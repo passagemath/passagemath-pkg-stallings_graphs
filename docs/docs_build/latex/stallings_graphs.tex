@@ -2114,7 +2114,7 @@ EXAMPLES:
 Return the alphabetic equivalent of a numeric word.
 
 \(w\) is expected to be a \sphinxcode{\sphinxupquote{Word}} on a numerical alphabet \(\{\pm 1, \dots, \pm 26\}\). The output
-is a Word on alphabet  \(a\):\(z\) \(+\) \(A\):\(Z\).
+is a \sphinxcode{\sphinxupquote{Word}} on alphabet  \(a\):\(z\) \(+\) \(A\):\(Z\).
 
 INPUT:
 \begin{itemize}
@@ -2182,42 +2182,69 @@ EXAMPLES:
 
 \section{Ancillary functions about automata}
 \label{\detokenize{about_automata:module-stallings_graphs.about_automata}}\label{\detokenize{about_automata:ancillary-functions-about-automata}}\label{\detokenize{about_automata::doc}}\index{stallings\_graphs.about\_automata (module)}
-Methods used by the class FinitelyGeneratedSubgroup.
-
-These methods deal with automata in the context of group theory.
+The methods for the class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} use a number of ancillary functions. These are the functions which deal with graphs and automata, in the context of group theory.
 
 A word is a string of characters from either a numerical or an alphabetical set
-of letters: \sphinxcode{\sphinxupquote{alphabet\_type='123'}} or \sphinxcode{\sphinxupquote{'abc'}}
+of letters: \sphinxcode{\sphinxupquote{alphabet\_type='123'}} or \sphinxcode{\sphinxupquote{'abc'}}.
 
 \sphinxcode{\sphinxupquote{alphabet\_type='123'}}: The positive letters form an interval \([1,r]\). Their inverses (aka
 negative letters) are the corresponding negative integers. The symmetrized
 alphabet is the union of positive and negative letters (zero is NOT a letter).
-The rank of a word is the maximal absolute value of a letter occurring in the word.
-When represented in a (say LaTeX) file (.tex, .pdf), the letters are written
-\$a\_i\$.
+The \(\textit{rank}\) of a word is the maximal absolute value of a letter occurring in the word.
+When represented in a (say LaTeX) file (\sphinxcode{\sphinxupquote{.tex}}, \sphinxcode{\sphinxupquote{.pdf}}), the letters are written
+\(a_i\).
 
-\sphinxcode{\sphinxupquote{alphabet\_type='abc'}}: positive letters are lower case (at most 26 letters, \sphinxcode{\sphinxupquote{a:z}})
-and their inverses are the corresponding upper case letters (\sphinxcode{\sphinxupquote{A:Z}}).
+\sphinxcode{\sphinxupquote{alphabet\_type='abc'}}: positive letters are lower case (at most 26 letters, \(a\):\(z\))
+and their inverses are the corresponding upper case letters (\(A\):\(Z\)).
 
-Automata are DiGraphs whose labels are positive letters (always numerical).
-When they are represented in a (say LaTeX) file (.tex, .pdf),
-\sphinxcode{\sphinxupquote{alphabet\_type='abc'}} leads to edge labels in (\sphinxcode{\sphinxupquote{a:z}}) and \sphinxcode{\sphinxupquote{alphabet\_type='123'}} leads
-to edge labels of the form \(a_i\).
+Automata are objects of class \sphinxcode{\sphinxupquote{DiGraph}} whose edge labels are positive letters (always numerical).
+When automata are visualized, the value of \sphinxcode{\sphinxupquote{alphabet\_type}} determines how these edge labels will appear. In most cases, the vertex set of a \sphinxcode{\sphinxupquote{DiGraph}} is a set of integers, usually of the form \([0..n]\).
 
-Contains functions to
-- computes the bouquet of a list of Words (of alphabet\_type ‘123’ or ‘abc’)
-- extracts from a DiGraph the list of transitions, determines whether it is
-deterministic and in that case, computes the transition functions
-- extracts from a folded DiGraph the corresponding tuples of partial injections
-- relabel vertices, permute the names of two vertices, normalize its vertex set (so it is {[}0..n{]})
-- computes the image of a word in a DiGraph (used for conjugacy)
-- compute a spanning tree
-- prune or cyclically reduce a DiGraph
-- computes the fibered product of two DiGraphs
-- modifies a rooted DiGraph to be visualized using TikzPicture with alphabet
-type ‘123’ or ‘abc’
-- shows a rooted DiGraph (using plot), with the root in a different color
-(interesting only for smallish graphs)
+We have functions to:
+\begin{itemize}
+\item {} 
+compute the bouquet of a list of \sphinxcode{\sphinxupquote{Word}} (of \sphinxcode{\sphinxupquote{alphabet\_type}} \sphinxcode{\sphinxupquote{'123'}} or \sphinxcode{\sphinxupquote{'abc'}})
+
+\item {} 
+extract from a \sphinxcode{\sphinxupquote{DiGraph}} the list of its transitions (one for each letter labeling an edge)
+
+\item {} 
+determine whether a \sphinxcode{\sphinxupquote{DiGraph}} is deterministic and in that case, compute the transition functions (one for each letter labeling an edge)
+
+\item {} 
+determine whether a \sphinxcode{\sphinxupquote{DiGraph}} is folded and in that case, compute the corresponding tuple of partial injections (objects of class \sphinxcode{\sphinxupquote{PartialInjection}})
+
+\item {} 
+relabel vertices
+
+\item {} 
+permute the names of two vertices
+
+\item {} 
+normalize its vertex set (so it is \([0..n]\))
+
+\item {} 
+compute the image of a word in a \sphinxcode{\sphinxupquote{DiGraph}}
+
+\item {} 
+compute a spanning tree
+
+\item {} 
+prune a \sphinxcode{\sphinxupquote{DiGraph}}
+
+\item {} 
+cyclically reduce a \sphinxcode{\sphinxupquote{DiGraph}}
+
+\item {} 
+compute the fibered product of two objects of class \sphinxcode{\sphinxupquote{DiGraph}}
+
+\item {} 
+prepare a rooted \sphinxcode{\sphinxupquote{DiGraph}} to be visualized using \sphinxcode{\sphinxupquote{TikzPicture}} with \sphinxcode{\sphinxupquote{alphabet\_type}} \sphinxcode{\sphinxupquote{'123'}} or \sphinxcode{\sphinxupquote{'abc'}}
+
+\item {} 
+show a rooted \sphinxcode{\sphinxupquote{DiGraph}} (using \sphinxcode{\sphinxupquote{graph.plot}}), with the root in a different color
+
+\end{itemize}
 
 EXAMPLES:
 
@@ -2244,20 +2271,19 @@ CNRS, Univ. Bordeaux, LaBRI \textless{}\sphinxhref{mailto:pascal.weil@cnrs.fr}{p
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.DiGraph_to_list_of_PartialInjection}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{DiGraph\_to\_list\_of\_PartialInjection}}}{\emph{G}}{}
-Return the list of partial injections on the set of vertices of this graph.
+Return the list of partial injections (in fact: objects of class \sphinxcode{\sphinxupquote{PartialInjection}}) on the set of vertices of this graph.
 
-\sphinxcode{\sphinxupquote{G}} is expected to be a folded DiGraph with edge labels in \([1..r]\) and 
-vertex set \([0..n-1]\) (\(r\) and \(n\) not given). An exception is raised if
-\(G\) is not folded. Folded means that the graph
+\sphinxcode{\sphinxupquote{G}} is expected to be a folded \sphinxcode{\sphinxupquote{DiGraph}} (a \sphinxcode{\sphinxupquote{ValueError}} is raised otherwise) with edge labels in \([1..r]\) and 
+vertex set \([0..n-1]\) (\(r\) and \(n\) not given). Folded means that the graph
 is deterministic and co-deterministic or, equivalently, that every edge label
 defines a partial injection on the vertex set. The list returned has size \(r\), and
-represents the partial injections (from the class PartialInjection) induced
-by edge labels \(1, 2, ..., r\), respectively.
+represents the partial injections (from the class \sphinxcode{\sphinxupquote{PartialInjection}}) induced
+by edge labels \(1, 2, \dots, r\), respectively.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{G}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{G}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
@@ -2291,49 +2317,47 @@ EXAMPLES
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.are_equal_as_rooted_unlabeled}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{are\_equal\_as\_rooted\_unlabeled}}}{\emph{G}, \emph{H}, \emph{certificate=False}, \emph{verbose=False}}{}
-Return whether two folded DiGraphs are the Stallings graphs of the same subgroup, with different vertex labels.
+Return whether two folded \sphinxcode{\sphinxupquote{DiGraph}} are the Stallings graphs of the same subgroup, possibly with different vertex labels.
 
-The two first arguments are expected to be folded DiGraphs. They represent the same subgroup if
-the corresponding tuples of PartialInjection s coincide up to a relabeling of the vertices, that
+The two first arguments are expected to be folded \sphinxcode{\sphinxupquote{DiGraph}}. They represent the same subgroup if
+the corresponding tuples of \sphinxcode{\sphinxupquote{PartialInjection}} coincide, up to a relabeling of the vertices which
 fixes the base vertex (vertex 0). That is: if the partial injections defining the second
 argument are obtained by conjugating the partial injections defining the first argument
 by a permutation which fixes 0.
-In verbose mode: details are given as to why the graphs do not represent the same subgroup or, if they
+In \sphinxcode{\sphinxupquote{verbose}} mode: details are given as to why the graphs do not represent the same subgroup or, if they
 do, which permutation fixing 0 maps one to the other.
-In certificate mode: if the subgroups are the same, the output is (True,sigma)
-where sigma is a conjugating permutation; otherwise the output is (False,None)
+In \sphinxcode{\sphinxupquote{certificate}} mode: if the subgroups are the same, the output is \sphinxcode{\sphinxupquote{(True,sigma)}}
+where \sphinxcode{\sphinxupquote{sigma}} is a conjugating permutation; otherwise the output is \sphinxcode{\sphinxupquote{(False,None)}}.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{G}} \textendash{} a DiGraph
+\sphinxcode{\sphinxupquote{G}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{H}} \textendash{} a DiGraph
+\sphinxcode{\sphinxupquote{H}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{certificate}} \textendash{} a boolean
+\sphinxcode{\sphinxupquote{certificate}} \textendash{} boolean
 
 \item {} 
-\sphinxcode{\sphinxupquote{verbose}}\textendash{} a boolean
+\sphinxcode{\sphinxupquote{verbose}} \textendash{} boolean
 
 \end{itemize}
 
-OUTPUT: If \sphinxcode{\sphinxupquote{certificate}} is set to False:
+OUTPUT: If \sphinxcode{\sphinxupquote{certificate}} is set to \sphinxcode{\sphinxupquote{False}}:
 \begin{itemize}
 \item {} 
 a boolean
 
 \end{itemize}
 
-If \sphinxcode{\sphinxupquote{certificate}} is set to True:
+If \sphinxcode{\sphinxupquote{certificate}} is set to \sphinxcode{\sphinxupquote{True}}:
 \begin{itemize}
 \item {} 
-a tuple of the form (False,None) or (True,sigma) where sigma is the conjugating
+a tuple of the form \sphinxcode{\sphinxupquote{(False,None)}} or \sphinxcode{\sphinxupquote{(True,sigma)}} where \sphinxcode{\sphinxupquote{sigma}} is the conjugating permutation
 
 \end{itemize}
-
-permutation
 
 EXAMPLES
 
@@ -2407,21 +2431,21 @@ labeled graph isomorphism.
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.bouquet}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{bouquet}}}{\emph{list\_of\_Words}, \emph{alphabet\_type='123'}, \emph{check=False}}{}
 Return the bouquet of loops labeled by this list of words.
 
-\(list_of_Words\) is expected to be a List of Words on a symmetric alphabet which is
+\sphinxcode{\sphinxupquote{list\_of\_Words}} is expected to be a List of objects of class \sphinxcode{\sphinxupquote{Word}} on a symmetric alphabet which is
 numerical (\sphinxcode{\sphinxupquote{alphabet\_type = '123'}}) or consists of letters (\sphinxcode{\sphinxupquote{alphabet\_type = 'abc'}}).
-The option \sphinxcode{\sphinxupquote{check = True}} verifies that this argument is a valid list of Words over the
+The option \sphinxcode{\sphinxupquote{check = True}} verifies that this argument is a valid list of \sphinxcode{\sphinxupquote{Word}} over the
 given \sphinxcode{\sphinxupquote{alphabet\_type}}.
-The bouquet in question is a DiGraph with vertex set of the form {[}0..n{]}, where every
-word in \(list_of_Words\) labels a loop at vertex 0. The edges are labeled by letters from
+The bouquet in question is a \sphinxcode{\sphinxupquote{DiGraph}} with vertex set of the form \([0..n]\), where every
+word in \sphinxcode{\sphinxupquote{list\_of\_Words}} labels a loop at vertex 0. The edges are labeled by letters from
 the symmetric alphabet.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{list\_of\_Words}} \textendash{} List of Words
+\sphinxcode{\sphinxupquote{list\_of\_Words}} \textendash{} List of \sphinxcode{\sphinxupquote{Word}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} string, which is either \(123\) or \(abc\)
+\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} string, which is either \sphinxcode{\sphinxupquote{'123'}} or \sphinxcode{\sphinxupquote{'abc'}}
 
 \item {} 
 \sphinxcode{\sphinxupquote{check}} \textendash{} boolean
@@ -2431,7 +2455,7 @@ INPUT:
 OUTPUT:
 \begin{itemize}
 \item {} 
-DiGraph
+\sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
@@ -2452,11 +2476,11 @@ EXAMPLES:
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.cyclic_reduction}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{cyclic\_reduction}}}{\emph{G}, \emph{trace=False}}{}
-Return the cyclic reduction of the DiGraph G.
+Return the cyclic reduction of this \sphinxcode{\sphinxupquote{DiGraph}}.
 
-\sphinxcode{\sphinxupquote{G}} is expected to be DiGraph with numerical edge labels and vertex set of the form \([0..n]\).
+\sphinxcode{\sphinxupquote{G}} is expected to be \sphinxcode{\sphinxupquote{DiGraph}} with numerical edge labels and vertex set of the form \([0..n]\).
 The cyclic reduction is obtained by iteratively deleting vertices of degree 1 (including the
-base vertex \textendash{} that is the difference with the \sphinxcode{\sphinxupquote{pruning}} method). Its vertex set is
+base vertex \textendash{} that is the difference with the \sphinxcode{\sphinxupquote{prune}} method). Its vertex set is
 normalized to be of the form \([0..m]\). Note that the vertex labeled \(0\) in the cyclic
 reduction need not be the same as in the \sphinxcode{\sphinxupquote{G}} (but it will be the same if the base vertex
 of \(G\) belongs to the cyclic reduction). If \sphinxcode{\sphinxupquote{trace}} is set to \sphinxcode{\sphinxupquote{True}}, the output includes,
@@ -2466,8 +2490,7 @@ shortest path from vertex 0 to a vertex that is preserved in the algorithm.
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{G}}\textendash{} digraph; the vertex set is assumed to be 0..n and the edge labels are
-numerical.
+\sphinxcode{\sphinxupquote{G}}\textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \item {} 
 \sphinxcode{\sphinxupquote{trace}}\textendash{} boolean
@@ -2477,14 +2500,14 @@ numerical.
 OUTPUT: if \sphinxcode{\sphinxupquote{trace}} is set to \sphinxcode{\sphinxupquote{False}}:
 \begin{itemize}
 \item {} 
-a Digraph
+\sphinxcode{\sphinxupquote{Digraph}}
 
 \end{itemize}
 
 else:
 \begin{itemize}
 \item {} 
-a pair \((GG, w)\) of a DiGraph and a Word.
+a pair \sphinxcode{\sphinxupquote{(GG, w)}} of a \sphinxcode{\sphinxupquote{DiGraph}} and a \sphinxcode{\sphinxupquote{Word}}.
 
 \end{itemize}
 
@@ -2519,16 +2542,16 @@ EXAMPLES:
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.exchange_labels}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{exchange\_labels}}}{\emph{G}, \emph{i}, \emph{j}}{}
-Exchanges the given vertex names in this DiGraph.
+Exchanges the given vertex names in this \sphinxcode{\sphinxupquote{DiGraph}}.
 
-\sphinxcode{\sphinxupquote{G}} is expected to be a DiGraph with vertices \(0..n-1\), and \sphinxcode{\sphinxupquote{i}}, \sphinxcode{\sphinxupquote{j}}
-are expected to be vertices of \(G\). Produces an isomorphic DiGraph, where the names of the vertices
+\sphinxcode{\sphinxupquote{G}} is expected to be a \sphinxcode{\sphinxupquote{DiGraph}} with vertices \(0,\dots,n-1\), and \sphinxcode{\sphinxupquote{i}}, \sphinxcode{\sphinxupquote{j}}
+are expected to be vertices of \(G\). Outputs an isomorphic \sphinxcode{\sphinxupquote{DiGraph}}, where the names of the vertices
 \(i\) and \(j\) have been exchanged.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{G}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{G}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \item {} 
 \sphinxcode{\sphinxupquote{i}} \textendash{} integer
@@ -2541,7 +2564,7 @@ INPUT:
 OUTPUT:
 \begin{itemize}
 \item {} 
-DiGraph
+\sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
@@ -2564,45 +2587,49 @@ EXAMPLES:
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.fibered_product}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{fibered\_product}}}{\emph{G1}, \emph{G2}}{}
 Compute the fibered product (aka direct product) of two edge-labeled graphs.
 
-\sphinxcode{\sphinxupquote{G1}} and \sphinxcode{\sphinxupquote{G2}} are assumed to be DiGraphs, with edges labeled by positive integers.
-Their fibered product is the DiGraph whose vertex set is the Cartesian product
-\(G1.vertices() \times G2.vertices()\) and whose edges are as follows:
-there is an \(i\)-labeled edge from \((u1,u2)\) to \((v1,v2)\) if and only if \(G1\) has an
-\(i\)-labeled edge from \(u1\) to \(v1\) and \(G2\) has an \(i\)-labeled edge from \(u2\) to \(v2\).
+\sphinxcode{\sphinxupquote{G1}} and \sphinxcode{\sphinxupquote{G2}} are assumed to be of class \sphinxcode{\sphinxupquote{DiGraph}}, with edges labeled by positive integers.
+Their fibered product is the \sphinxcode{\sphinxupquote{DiGraph}} whose vertex set is the Cartesian product of the sets of
+vertices of \sphinxcode{\sphinxupquote{G1}} and \sphinxcode{\sphinxupquote{G2}} and whose edges are as follows:
+there is an \(a\)-labeled edge from \((u_1,u_2)\) to \((v_1,v_2)\) if and only if \sphinxcode{\sphinxupquote{G1}} has an
+\(a\)-labeled edge from \(u_1\) to \(v_1\) and \sphinxcode{\sphinxupquote{G2}} has an \(a\)-labeled edge from \(u_2\) to \(v_2\).
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{G1}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{G1}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{G2}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{G2}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-DiGraph
+\sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
-\begin{description}
-\item[{EXAMPLES ::}] \leavevmode
-sage: from stallings\_graphs.about\_automata import fibered\_product
-sage: V1 = range(3)
-sage: E1 = {[}(i,j,abs(i-j)) for i in V1 for j in V1{]}
-sage: G1 = DiGraph({[}V1,E1{]}, format=’vertices\_and\_edges’, loops=True, multiedges=True)
-sage: V2 = range(3)
-sage: E2 = {[}(i,j,abs(i-j+1)) for i in V2 for j in V2{]}
-sage: G2 = DiGraph({[}V2,E2{]}, format=’vertices\_and\_edges’, loops=True, multiedges=True)
-sage: G12 = fibered\_product(G1,G2)
-sage: G12.vertices()
-{[}(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2){]}
 
-sage: len(G12.edges())
-26
+EXAMPLES
 
-\end{description}
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}automata} \PYG{k+kn}{import} \PYG{n}{fibered\PYGZus{}product}
+\PYG{g+gp}{sage: }\PYG{n}{V1} \PYG{o}{=} \PYG{n+nb}{range}\PYG{p}{(}\PYG{l+m+mi}{3}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{E1} \PYG{o}{=} \PYG{p}{[}\PYG{p}{(}\PYG{n}{i}\PYG{p}{,}\PYG{n}{j}\PYG{p}{,}\PYG{n+nb}{abs}\PYG{p}{(}\PYG{n}{i}\PYG{o}{\PYGZhy{}}\PYG{n}{j}\PYG{p}{)}\PYG{p}{)} \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n}{V1} \PYG{k}{for} \PYG{n}{j} \PYG{o+ow}{in} \PYG{n}{V1}\PYG{p}{]}
+\PYG{g+gp}{sage: }\PYG{n}{G1} \PYG{o}{=} \PYG{n}{DiGraph}\PYG{p}{(}\PYG{p}{[}\PYG{n}{V1}\PYG{p}{,}\PYG{n}{E1}\PYG{p}{]}\PYG{p}{,} \PYG{n}{format}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{vertices\PYGZus{}and\PYGZus{}edges}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,} \PYG{n}{loops}\PYG{o}{=}\PYG{n+nb+bp}{True}\PYG{p}{,} \PYG{n}{multiedges}\PYG{o}{=}\PYG{n+nb+bp}{True}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{V2} \PYG{o}{=} \PYG{n+nb}{range}\PYG{p}{(}\PYG{l+m+mi}{3}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{E2} \PYG{o}{=} \PYG{p}{[}\PYG{p}{(}\PYG{n}{i}\PYG{p}{,}\PYG{n}{j}\PYG{p}{,}\PYG{n+nb}{abs}\PYG{p}{(}\PYG{n}{i}\PYG{o}{\PYGZhy{}}\PYG{n}{j}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{p}{)} \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n}{V2} \PYG{k}{for} \PYG{n}{j} \PYG{o+ow}{in} \PYG{n}{V2}\PYG{p}{]}
+\PYG{g+gp}{sage: }\PYG{n}{G2} \PYG{o}{=} \PYG{n}{DiGraph}\PYG{p}{(}\PYG{p}{[}\PYG{n}{V2}\PYG{p}{,}\PYG{n}{E2}\PYG{p}{]}\PYG{p}{,} \PYG{n}{format}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{vertices\PYGZus{}and\PYGZus{}edges}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,} \PYG{n}{loops}\PYG{o}{=}\PYG{n+nb+bp}{True}\PYG{p}{,} \PYG{n}{multiedges}\PYG{o}{=}\PYG{n+nb+bp}{True}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{G12} \PYG{o}{=} \PYG{n}{fibered\PYGZus{}product}\PYG{p}{(}\PYG{n}{G1}\PYG{p}{,}\PYG{n}{G2}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{G12}\PYG{o}{.}\PYG{n}{vertices}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+go}{[(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2)]}
+
+\PYG{g+go}{::}
+
+\PYG{g+gp}{sage: }\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{G12}\PYG{o}{.}\PYG{n}{edges}\PYG{p}{(}\PYG{p}{)}\PYG{p}{)}
+\PYG{g+go}{26}
+\end{sphinxVerbatim}
 
 \end{fulllineitems}
 
@@ -2610,25 +2637,25 @@ sage: len(G12.edges())
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.image_of_word}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{image\_of\_word}}}{\emph{G}, \emph{w}, \emph{qinitial=0}, \emph{trace=False}}{}
-Return the vertex reached after reading this word in this graph (None if it cannot be read).
+Return the vertex reached after reading this word in this graph (\sphinxcode{\sphinxupquote{None}} if it cannot be read).
 
-\sphinxcode{\sphinxupquote{G}} is expected to be a DiGraph whose edges are labeled deterministically and
-codeterministically (folded DiGraph) by a numerical alphabet (typically, G is a Stallings
-graph) {[}not verified{]}, \sphinxcode{\sphinxupquote{w}} is a Word on a numerical alphabet and \sphinxcode{\sphinxupquote{qinitial}}
+\sphinxcode{\sphinxupquote{G}} is expected to be a \sphinxcode{\sphinxupquote{DiGraph}} whose edges are labeled deterministically and
+codeterministically (folded \sphinxcode{\sphinxupquote{DiGraph}}) by a numerical alphabet (typically, \(G\) is a Stallings
+graph) {[}not verified{]}, \sphinxcode{\sphinxupquote{w}} is a \sphinxcode{\sphinxupquote{Word}} on a numerical alphabet and \sphinxcode{\sphinxupquote{qinitial}}
 is a vertex of \(G\). If one can read \(w\) from \(qinitial\) in \(G\), the output is the vertex
-reached. If one cannot, the output is \(None\). The option \sphinxcode{\sphinxupquote{trace=True}} documents
+reached. If one cannot, the output is \sphinxcode{\sphinxupquote{None}}. The option \sphinxcode{\sphinxupquote{trace=True}} documents
 the situation if \(w\) cannot be read in \(G\): the output is the triple
-\((None, length_read, last_vertex_visited)\) where \(length_read\) is the length of the longest
-prefix \(u\) of \(w\) which can be read in \(G\) starting at \(qinitial\) and \(last_vertex_visited\)
+(\sphinxcode{\sphinxupquote{None}}, \sphinxcode{\sphinxupquote{length\_read}}, \sphinxcode{\sphinxupquote{last\_vertex\_visited}}) where \sphinxcode{\sphinxupquote{length\_read}} is the length of the longest
+prefix \(u\) of \(w\) which can be read in \(G\) starting at \sphinxcode{\sphinxupquote{qinitial}} and \sphinxcode{\sphinxupquote{last\_vertex\_visited}}
 is the vertex reached after reading \(u\).
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{G}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{G}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{w}} \textendash{} Word
+\sphinxcode{\sphinxupquote{w}} \textendash{} \sphinxcode{\sphinxupquote{Word}}
 
 \item {} 
 \sphinxcode{\sphinxupquote{qinitial}} \textendash{} integer (state of \sphinxcode{\sphinxupquote{G}})
@@ -2638,17 +2665,17 @@ INPUT:
 
 \end{itemize}
 
-OUTPUT: if \(trace=False\)
+OUTPUT: if \sphinxcode{\sphinxupquote{trace=False}}
 \begin{itemize}
 \item {} 
-integer or \(None\)
+integer or \sphinxcode{\sphinxupquote{None}}
 
 \end{itemize}
 
-if \(trace=True\), a triple consisting of
+if \sphinxcode{\sphinxupquote{trace=True}}, a triple consisting of
 \begin{itemize}
 \item {} 
-an integer or None
+an integer or \sphinxcode{\sphinxupquote{None}}
 
 \item {} 
 an integer
@@ -2727,17 +2754,16 @@ EXAMPLES
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.is_deterministic}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{is\_deterministic}}}{\emph{digr}}{}
-Return whether this DiGraph is deterministic.
+Return whether this \sphinxcode{\sphinxupquote{DiGraph}} is deterministic.
 
-\sphinxcode{\sphinxupquote{digr}} is expected to be a DiGraph with labeled edges and with vertex set of
-the form range(n). It is said to be deterministic if for each vertex \(v\) and each
+\sphinxcode{\sphinxupquote{digr}} is expected to be a \sphinxcode{\sphinxupquote{DiGraph}} with labeled edges and with vertex set of
+the form \(range(n)\). It is said to be deterministic if for each vertex \(v\) and each
 label \(a\), there is at most one \(a\)-labeled edge out of \(v\).
-Produces a boolean
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{digr}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{digr}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
@@ -2765,17 +2791,17 @@ EXAMPLES
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.is_folded}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{is\_folded}}}{\emph{G}}{}
-Return whether this DiGraph is folded (deterministic and co-deterministic).
+Return whether this \sphinxcode{\sphinxupquote{DiGraph}} is folded (deterministic and co-deterministic).
 
-\sphinxcode{\sphinxupquote{G}} is expected to be a DiGraph with labeled edges and with vertex set of
-the form range(n). It is said to be deterministic if for each vertex \(v\) and each
+\sphinxcode{\sphinxupquote{G}} is expected to be a \sphinxcode{\sphinxupquote{DiGraph}} with labeled edges and with vertex set of
+the form \(range(n)\). It is said to be deterministic if for each vertex \(v\) and each
 label \(a\), there is at most one \(a\)-labeled edge out of \(v\); and co-deterministic if
 for each vertex \(v\) and label \(a\), there is at most one \(a\)-labeled edge into \(v\).
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{G}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{G}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
@@ -2803,23 +2829,23 @@ EXAMPLES
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.normalize_vertex_names}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{normalize\_vertex\_names}}}{\emph{G}}{}
-Rename the vertices of this DiGraph so they are of the form \([0..n-1]\).
+Rename the vertices of this \sphinxcode{\sphinxupquote{DiGraph}} so they are of the form \([0..n-1]\).
 
-\sphinxcode{\sphinxupquote{G}} is expected to be a DiGraph with vertex set a set of integers (or at least
-sortable elements). The output DiGraph is isomorphic to \(G\), with vertices labeled
-\(0..n-1\), where the new vertex names respect the original order on vertex identifiers.
+\sphinxcode{\sphinxupquote{G}} is expected to be a \sphinxcode{\sphinxupquote{DiGraph}} with vertex set a set of integers (or at least
+sortable elements). The output \sphinxcode{\sphinxupquote{DiGraph}} is isomorphic to \(G\), with vertices labeled
+\([0..n-1]\), where the new vertex names respect the original order on vertex identifiers.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{G}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{G}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-DiGraph
+\sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
@@ -2840,32 +2866,31 @@ EXAMPLES:
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.prepare4visualization_graph}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{prepare4visualization\_graph}}}{\emph{G}, \emph{alphabet\_type='abc'}, \emph{visu\_tool='tikz'}}{}
-Return a DiGraph ready for visualization, with good looking edge labels.
+Return a \sphinxcode{\sphinxupquote{DiGraph}} ready for visualization, with good-looking edge labels.
 
-\sphinxcode{\sphinxupquote{G}} is expected to be a DiGraph with numerical edge labels. The value of
+\sphinxcode{\sphinxupquote{G}} is expected to be a \sphinxcode{\sphinxupquote{DiGraph}} with numerical edge labels. The value of
 \sphinxcode{\sphinxupquote{alphabet\_type}} decides whether these labels will appear as \(a_1,...,a_r\)
-(\sphinxcode{\sphinxupquote{alphabet\_type='123'}}) or as \(a,b,c,...,z\) (\sphinxcode{\sphinxupquote{alphabet\_type='abc'}}){}`.
-\sphinxcode{\sphinxupquote{visu\_tool}} determines the appropriate format to deal with
-the \sphinxcode{\sphinxupquote{plot}} method for graphs (\sphinxcode{\sphinxupquote{visu\_tool='plot'}}) or for Sébastien Labbé’s
+(\sphinxcode{\sphinxupquote{alphabet\_type='123'}}) or as \(a,b,c,...,z\) (\sphinxcode{\sphinxupquote{alphabet\_type='abc'}}){}`. The argument
+\sphinxcode{\sphinxupquote{visu\_tool}} prepares the usage of the \sphinxcode{\sphinxupquote{plot}} method for graphs (\sphinxcode{\sphinxupquote{visu\_tool='plot'}}) or of Sébastien Labbé’s
 \sphinxcode{\sphinxupquote{TikzPicture}} method (\sphinxcode{\sphinxupquote{visu\_tool='tikz'}}).
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{G}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{G}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} string, which can be either \(abc\) or \(123\)
+\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} string, which can be either \sphinxcode{\sphinxupquote{'abc'}} or \sphinxcode{\sphinxupquote{'123'}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{visu\_tool}} \textendash{} string, which can be either \(plot\) or \(tikz\)
+\sphinxcode{\sphinxupquote{visu\_tool}} \textendash{} string, which can be either \sphinxcode{\sphinxupquote{'plot'}} or \sphinxcode{\sphinxupquote{'tikz'}}
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-DiGraph
+\sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
@@ -2910,24 +2935,24 @@ Dear User, we made sure that production of images works:
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.pruning}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{pruning}}}{\emph{G}}{}
-Prune a DiGraph, by iteratively removing degree 1 vertices other than the base vertex (vertex 0).
+Prune a \sphinxcode{\sphinxupquote{DiGraph}}, by iteratively removing degree 1 vertices other than the base vertex (vertex 0).
 
-\sphinxcode{\sphinxupquote{G}} is expected to be DiGraph G with numerical edge labels, with vertex set of
-the form \([0..n]\). The output is another DiGraph, obtained from \(G\) by iteratively
+\sphinxcode{\sphinxupquote{G}} is expected to be a \sphinxcode{\sphinxupquote{DiGraph}} with numerical edge labels, with vertex set of
+the form \([0..n]\). The output is another \sphinxcode{\sphinxupquote{DiGraph}}, obtained from \(G\) by iteratively
 removing the degree 1 vertices other than vertex 0 \textendash{} and relabeling the vertices other than 0
 so that the vertex set is of the form \([0..m]\).
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{G}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{G}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-DiGraph
+\sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
@@ -2956,23 +2981,26 @@ EXAMPLES
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.relabeling}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{relabeling}}}{\emph{G}, \emph{R}}{}
-Relabels this DiGraph using the given permutation.
+Relabels this \sphinxcode{\sphinxupquote{DiGraph}} using the given permutation.
 
-\sphinxcode{\sphinxupquote{G}} is expected to a DiGraph with vertices labeled 0..n-1. \sphinxcode{\sphinxupquote{R}} is expected to be a permutation
-of 0..n-1. (No verification is made of that fact.) The output DiGraph is obtained from \sphinxcode{\sphinxupquote{G}} by
-relabeling the vertices of G using the permutation R.
+\sphinxcode{\sphinxupquote{G}} is expected to a \sphinxcode{\sphinxupquote{DiGraph}} with vertices labeled \(0,\dots,n-1\). \sphinxcode{\sphinxupquote{R}} is expected to be a permutation
+of \(0,\dots,n-1\). (No verification is made of that fact.) The output \sphinxcode{\sphinxupquote{DiGraph}} is obtained from \sphinxcode{\sphinxupquote{G}} by
+relabeling the vertices of \sphinxcode{\sphinxupquote{G}} using the permutation \sphinxcode{\sphinxupquote{R}}.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{G}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{G}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
+
+\item {} 
+\sphinxcode{\sphinxupquote{R}} \textendash{} List
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-DiGraph
+\sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
@@ -2994,16 +3022,16 @@ EXAMPLES:
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.show_rooted_graph}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{show\_rooted\_graph}}}{\emph{G}, \emph{base\_vertex=0}}{}
-Show this rooted graph, emphasizing its base vertex, using the \sphinxcode{\sphinxupquote{plot}} method.
+Show this rooted \sphinxcode{\sphinxupquote{DiGraph}}, emphasizing its base vertex, using the \sphinxcode{\sphinxupquote{graph.plot}} method.
 
-\sphinxcode{\sphinxupquote{G}} is expected to be a DiGraph with at least one vertex, with a distinguished
+\sphinxcode{\sphinxupquote{G}} is expected to be a \sphinxcode{\sphinxupquote{DiGraph}} with at least one vertex, with a distinguished
 \sphinxcode{\sphinxupquote{base\_vertex}}. The \sphinxcode{\sphinxupquote{graph.plot}} function is used to show \sphinxcode{\sphinxupquote{G}}.
-The declared base\_vertex is colored green, the others are colored white.
+The declared \sphinxcode{\sphinxupquote{base\_vertex}} is colored green, the other vertices are colored white.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{G}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{G}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \item {} 
 \sphinxcode{\sphinxupquote{base\_vertex}} \textendash{} an object which is a vertex of \sphinxcode{\sphinxupquote{G}}
@@ -3013,7 +3041,7 @@ INPUT:
 OUTPUT:
 \begin{itemize}
 \item {} 
-A graphics object
+A \sphinxcode{\sphinxupquote{graphics}} object
 
 \end{itemize}
 
@@ -3036,17 +3064,17 @@ EXAMPLES
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.spanning_tree_and_paths}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{spanning\_tree\_and\_paths}}}{\emph{G}, \emph{root=0}}{}
-Return a spanning tree \(T\) of this DiGraph, a list of the leaves of \(T\), and shortest paths in \(T\), from the root to each vertex.
+Return a spanning tree \(T\) of this \sphinxcode{\sphinxupquote{DiGraph}}, a list of the leaves of \(T\), and shortest paths in \(T\), from the root to each vertex.
 
-\sphinxcode{\sphinxupquote{G}} is expected to be a DiGraph with numerical edge labels. Computes a spanning tree \(T\)
-(also a DiGraph) by breadth first search starting at vertex \sphinxcode{\sphinxupquote{root}} \textendash{}, along with a list of the non-root
-of \(T\), and a dictionary associating with each vertex \(v\) the word labeling the geodesic path in \(T\)
+\sphinxcode{\sphinxupquote{G}} is expected to be a \sphinxcode{\sphinxupquote{DiGraph}} with numerical edge labels. Computes a spanning tree \(T\)
+(also a \sphinxcode{\sphinxupquote{DiGraph}}) by \(\textit{breadth first search}\) starting at vertex \sphinxcode{\sphinxupquote{root}} \textendash{}, along with a list of the non-root
+leaves of \(T\), and a dictionary associating with each vertex \(v\) the word labeling the geodesic path in \(T\)
 from \sphinxcode{\sphinxupquote{root}} to \(v\).
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{G}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{G}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \item {} 
 \sphinxcode{\sphinxupquote{root}} \textendash{} a vertex of \sphinxcode{\sphinxupquote{G}}
@@ -3056,7 +3084,7 @@ INPUT:
 OUTPUT:
 \begin{itemize}
 \item {} 
-DiGraph
+a triple consisting of a \sphinxcode{\sphinxupquote{DiGraph}}, a list and a dictionary
 
 \end{itemize}
 
@@ -3102,19 +3130,18 @@ EXAMPLES:
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.transition_function}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{transition\_function}}}{\emph{digr}}{}
-Return a dictionary of the transitions (edges) of this graph.
+Return a dictionary of the transitions (edges) of this \sphinxcode{\sphinxupquote{DiGraph}}.
 
-\sphinxcode{\sphinxupquote{digr}} is expected to be a deterministic DiGraph, with edge labels
-positive integers. Returns a dictionary \{edge labels\} \textendash{}\textgreater{} \{list of ‘vertices or None’\}:
+\sphinxcode{\sphinxupquote{digr}} is expected to be a deterministic \sphinxcode{\sphinxupquote{DiGraph}} (a \sphinxcode{\sphinxupquote{ValueError}} is raised otherwise), with edge labels
+positive integers. The output dictionary maps each edge labels to a list:
 the image of edge label \(a\) is a list indexed by the vertex set, where
-the \(v\)-entry is None if one cannot read \(a\) from \(v\), and the result of the
-\(a\)-transition from \(v\) otherwise. Whether \sphinxcode{\sphinxupquote{digr}} is verified by this
-method, a ValueError is raised otherwise.
+the \(v\)-entry is \sphinxcode{\sphinxupquote{None}} if one cannot read \(a\) from \(v\), and the result of the
+\(a\)-transition from \(v\) otherwise.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{digr}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{digr}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
@@ -3144,18 +3171,18 @@ EXAMPLES
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.transitions}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{transitions}}}{\emph{digr}}{}
-Return a dictionary of the transitions (edges) of this DiGraph, organized by edge labels.
+Return a dictionary of the transitions (edges) of this \sphinxcode{\sphinxupquote{DiGraph}}, organized by edge labels.
 
-\sphinxcode{\sphinxupquote{digr}} is expected to be a DiGraph, with labeled edges and with vertex set of
-the form range(n). The dictionary returned maps each edge label to a List of sets:
+\sphinxcode{\sphinxupquote{digr}} is expected to be a \sphinxcode{\sphinxupquote{DiGraph}}, with labeled edges and with vertex set of
+the form \(range(n)\). The output dictionary maps each edge label to a List of sets:
 the image of edge label \(x\) is a list indexed by the vertex set, where
 the \(v\)-entry is the set of end vertices of \(x\)-labeled edges out of \(v\), or
-is None if that set is empty.
+\sphinxcode{\sphinxupquote{None}} if that set is empty.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{digr}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{digr}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
@@ -3185,16 +3212,15 @@ EXAMPLES:
 
 \section{The folding algorithm}
 \label{\detokenize{about_folding:module-stallings_graphs.about_folding}}\label{\detokenize{about_folding:the-folding-algorithm}}\label{\detokenize{about_folding::doc}}\index{stallings\_graphs.about\_folding (module)}
-Folding a DiGraph, a method used by the class FinitelyGeneratedSubgroup.
+The methods for the class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} use a number of ancillary functions. These are the functions which deal with the crucial operation of folding a \sphinxcode{\sphinxupquote{DiGraph}}.
 
-This is an essential ingredient in the computation of Stallings graphs for finitely
-generated subgroups of infinite groups. The algorithm used here is based on an
+The algorithm used here is based on an
 article by Nicholas Touikan, Intern. J. Algebra and Computation, vol 16, 2006,
-pages 1031\textendash{}1045{]}, and it ought to have time complexity O(n log\textasciicircum{}*n) \textendash{} that is: very
-efficient. It uses in a crucial way the union-find algorithm, implemented in the
-DisjointSet class.
+pages 1031\textendash{}1045{]}, and it ought to have time complexity \(O(n\ \log^*n)\) \textendash{} that is: very
+efficient. It uses in a crucial way the Union-Find algorithm, implemented in the
+\sphinxcode{\sphinxupquote{DisjointSet}} class.
 
-The DiGraph to be folded is expected to have numerical edge labels and to have a
+The \sphinxcode{\sphinxupquote{DiGraph}} to be folded is expected to have numerical edge labels and to have a
 vertex set of the form \([0..n]\).
 
 EXAMPLES:
@@ -3214,34 +3240,33 @@ EXAMPLES:
 AUTHOR:
 \begin{itemize}
 \item {} 
-Pascal WEIL (2018-06-09): initial version
-CNRS, Univ. Bordeaux, LaBRI \textless{}\sphinxhref{mailto:pascal.weil@cnrs.fr}{pascal.weil@cnrs.fr}\textgreater{}
+Pascal WEIL, CNRS, Univ. Bordeaux, LaBRI \textless{}\sphinxhref{mailto:pascal.weil@cnrs.fr}{pascal.weil@cnrs.fr}\textgreater{}: initial version (2018-06-09)
 
 \end{itemize}
 \index{NT\_data\_structures\_initialization() (in module stallings\_graphs.about\_folding)}
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_folding:stallings_graphs.about_folding.NT_data_structures_initialization}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_folding.}}\sphinxbfcode{\sphinxupquote{NT\_data\_structures\_initialization}}}{\emph{digr}}{}
-Return the necessary data to initiate the folding of a labeled DiGraph.
+Return the necessary data to initiate the folding of a labeled \sphinxcode{\sphinxupquote{DiGraph}}.
 
-\sphinxcode{\sphinxupquote{digr}} is expected to be a labeled DiGraph, with vertex set of the form {[}0..n-1{]}
-and edges labeled by integers in {[}1..r{]}. In this preliminary step of the folding
+\sphinxcode{\sphinxupquote{digr}} is expected to be a labeled \sphinxcode{\sphinxupquote{DiGraph}}, with vertex set of the form \([0..n-1]\)
+and edges labeled by integers in \([1..r]\). In this preliminary step of the folding
 algorithm, the edges of \sphinxcode{\sphinxupquote{digr}} are organized in a dictionary of dictionaries
-and the vertices of \sphinxcode{\sphinxupquote{digr}} are organized in a DisjointSet structure (to later use
-the union-find algorithm. The dictionary of dictionaries is a variant of the data
+and the vertices of \sphinxcode{\sphinxupquote{digr}} are organized in a \sphinxcode{\sphinxupquote{DisjointSet}} structure (to later use
+the union-find algorithm). The dictionary of dictionaries is a variant of the data
 structure used by Nicholas Touikan in his folding algorithm.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{digr}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{digr}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-A tuple consisting of a dictionary of dictionaries and a DisjointSet object
+A tuple consisting of a dictionary of dictionaries and a \sphinxcode{\sphinxupquote{DisjointSet}} object
 
 \end{itemize}
 
@@ -3305,24 +3330,24 @@ EXAMPLES
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_folding:stallings_graphs.about_folding.NT_fold}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_folding.}}\sphinxbfcode{\sphinxupquote{NT\_fold}}}{\emph{digr}}{}
-Returns the folded version of this DiGraph (with base vertex 0).
+Returns the folded version of this \sphinxcode{\sphinxupquote{DiGraph}} (with base vertex 0).
 
-\sphinxcode{\sphinxupquote{digr{}`{}`is expected to be a DiGraph with vertex set of the form {[}0..n{]}. The base
-vertex after folding is still called 0. The set of vertices of the output DiGraph
-is of the form {[}0..n{]}: this is not reflecting the name of vertices in the original
-DiGraph {}`{}`digr}} \textendash{} except for the base vertex.
+\sphinxcode{\sphinxupquote{digr}} is expected to be a \sphinxcode{\sphinxupquote{DiGraph}} with vertex set of the form \([0..n]\). The base
+vertex after folding is still called 0. The set of vertices of the output \sphinxcode{\sphinxupquote{DiGraph}}
+is of the form \([0..n]\): this is not reflecting the name of vertices in the original
+\sphinxcode{\sphinxupquote{DiGraph}} \textendash{} except for the base vertex.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{digr}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{digr}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-DiGraph
+\sphinxcode{\sphinxupquote{DiGraph}}
 
 \end{itemize}
 
@@ -3350,19 +3375,19 @@ EXAMPLE
 Performs the crucial step of folding two edges.
 
 \sphinxcode{\sphinxupquote{NT\_vertices}}, \sphinxcode{\sphinxupquote{NT\_edge\_structure}} are expected to be the data structures
-(see \sphinxcode{\sphinxupquote{NT\_data\_structures\_initialization}}) associated with a DiGraph.
+(see \sphinxcode{\sphinxupquote{NT\_data\_structures\_initialization}}) associated with a \sphinxcode{\sphinxupquote{DiGraph}}.
 \sphinxcode{\sphinxupquote{NT\_unfolded}} is the current set of unfolded vertices, \sphinxcode{\sphinxupquote{u}} sits in that set,
 \sphinxcode{\sphinxupquote{v1}} and \sphinxcode{\sphinxupquote{v2}} are distinct vertices such that, for some letter \(a\) (a key in
-\(NT_edge_structure\)), \(v1\) and \(v2\)  are both in \(NT_edge_structure[a][u][0]\)
-(outgoing edges) or both in \(NT_edge_structure[a][u][1]\) (incoming edges).
-The method returns updated versions of \(NT_vertices\), \(NT_edge_structure\),
-\(NT_unfolded\) after the \(a\)-labeled edges out of \(u\) and into \(v1\) and \(v2\) (resp.
-into \(u\) out of \(v1\) and \(v2\)) are merged.
+\sphinxcode{\sphinxupquote{NT\_edge\_structure}}), \sphinxcode{\sphinxupquote{v1}} and \sphinxcode{\sphinxupquote{v2}}  are both in \sphinxcode{\sphinxupquote{NT\_edge\_structure{[}a{]}{[}u{]}{[}0{]}}}
+(outgoing edges) or both in \sphinxcode{\sphinxupquote{NT\_edge\_structure{[}a{]}{[}u{]}{[}1{]}}} (incoming edges).
+The method returns updated versions of \sphinxcode{\sphinxupquote{NT\_vertices}}, \sphinxcode{\sphinxupquote{NT\_edge\_structure}},
+\sphinxcode{\sphinxupquote{NT\_unfolded}} after the \(a\)-labeled edges out of \sphinxcode{\sphinxupquote{u}} and into \sphinxcode{\sphinxupquote{v1}} and \sphinxcode{\sphinxupquote{v2}} (resp.
+into \sphinxcode{\sphinxupquote{u}} out of \sphinxcode{\sphinxupquote{v1}} and \sphinxcode{\sphinxupquote{v2}}) are merged.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{NT\_vertices}} \textendash{} DisjointSet
+\sphinxcode{\sphinxupquote{NT\_vertices}} \textendash{} \(DisjointSet\)
 
 \item {} 
 \sphinxcode{\sphinxupquote{NT\_edge\_structure}} \textendash{} dictionary of dictionaries
@@ -3382,15 +3407,11 @@ INPUT:
 \end{itemize}
 
 OUTPUT:
-\begin{quote}
 \begin{itemize}
 \item {} 
-the input objects \sphinxcode{\sphinxupquote{NT\_vertices}}, \sphinxcode{\sphinxupquote{NT\_edge\_structure}} and \sphinxcode{\sphinxupquote{NT\_unfolded}}
+the input objects \sphinxcode{\sphinxupquote{NT\_vertices}}, \sphinxcode{\sphinxupquote{NT\_edge\_structure}} and \sphinxcode{\sphinxupquote{NT\_unfolded}} are modified in place
 
 \end{itemize}
-
-are modified in place
-\end{quote}
 
 EXAMPLES
 
@@ -3411,21 +3432,21 @@ EXAMPLES
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_folding:stallings_graphs.about_folding.NT_initially_unfolded_construction}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_folding.}}\sphinxbfcode{\sphinxupquote{NT\_initially\_unfolded\_construction}}}{\emph{digr}, \emph{NT\_vertices}, \emph{NT\_edge\_structure}}{}
-Returns the set of unfolded vertices in this DiGraph at the beginning of the folding algorithm.
+Returns the set of unfolded vertices in this \sphinxcode{\sphinxupquote{DiGraph}} at the beginning of the folding algorithm.
 
-\sphinxcode{\sphinxupquote{digr}} is expected to be a DiGraph, \sphinxcode{\sphinxupquote{NT\_vertices}} is a DisjointSet structure based
-on the vertices of \(digr\) and \sphinxcode{\sphinxupquote{NT\_edge\_structure}} is a dictionary based on the edges of \(digr\).
+\sphinxcode{\sphinxupquote{digr}} is expected to be a \sphinxcode{\sphinxupquote{DiGraph}}, \sphinxcode{\sphinxupquote{NT\_vertices}} is a \sphinxcode{\sphinxupquote{DisjointSet}} structure based
+on the vertices of \sphinxcode{\sphinxupquote{digr}} and \sphinxcode{\sphinxupquote{NT\_edge\_structure}} is a dictionary based on the edges of \sphinxcode{\sphinxupquote{digr}}.
 This method is meant to be used once, when the input defining a subgroup is a NFA with
-one initial-final state. (If the DiGraph is a bouquet of freely reduced words,
-then NT\_initially\_unfolded could be set immediately to set({[}0{]}).)
+one initial-final state. (If the \sphinxcode{\sphinxupquote{DiGraph}} is a bouquet of freely reduced words,
+then \sphinxcode{\sphinxupquote{NT\_initially\_unfolded}} could be set immediately to \sphinxcode{\sphinxupquote{set({[}0{]})}}.)
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{digr}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{digr}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{NT\_vertices}} \textendash{} DisjointSet object
+\sphinxcode{\sphinxupquote{NT\_vertices}} \textendash{} \sphinxcode{\sphinxupquote{DisjointSet}}
 
 \item {} 
 \sphinxcode{\sphinxupquote{NT\_edge\_structure}} \textendash{} dictionary of dictionaries
@@ -3458,22 +3479,22 @@ EXAMPLES
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_folding:stallings_graphs.about_folding.NT_is_vertex_unfolded}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_folding.}}\sphinxbfcode{\sphinxupquote{NT\_is\_vertex\_unfolded}}}{\emph{v}, \emph{NT\_vertices}, \emph{NT\_edge\_structure}}{}
-Return whether this vertex is unfolded in the given DisjointSet structure.
+Return whether this vertex is unfolded in the given \sphinxcode{\sphinxupquote{DisjointSet}} structure.
 
 \sphinxcode{\sphinxupquote{v}} is expected to be an element of the vertex set \(V\) of a graph, \sphinxcode{\sphinxupquote{NT\_vertices}}
-is a DisjointSet object based on \(V\) and \sphinxcode{\sphinxupquote{NT\_edge\_structure}} is a dictionary of dictionaries.
-The method detects whether the root of \(v\) in \(NT_vertices\) is unfolded, that is,
-whether for some letter \(i\), \(NT_edge_structure[i][w][0]\) or
-\(NT_edge_structure[i][w][1]\) has at least 2 elements — after updating
-these sets using the \(NT_vertices.find\) operator.
+is a \sphinxcode{\sphinxupquote{DisjointSet}} object based on \(V\) and \sphinxcode{\sphinxupquote{NT\_edge\_structure}} is a dictionary of dictionaries.
+The method detects whether the root of \(v\) in \sphinxcode{\sphinxupquote{NT\_vertices}} is unfolded, that is,
+whether for some letter \(i\), \sphinxcode{\sphinxupquote{NT\_edge\_structure{[}i{]}{[}w{]}{[}0{]}}} or
+\sphinxcode{\sphinxupquote{NT\_edge\_structure{[}i{]}{[}w{]}{[}1{]}}} has at least 2 elements — after updating
+these sets using the \sphinxcode{\sphinxupquote{NT\_vertices.find}} operator.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{digr}} \textendash{} DiGraph
+\sphinxcode{\sphinxupquote{digr}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{NT\_vertices}} \textendash{} DisjointSet object
+\sphinxcode{\sphinxupquote{NT\_vertices}} \textendash{} \sphinxcode{\sphinxupquote{DisjointSet}}
 
 \item {} 
 \sphinxcode{\sphinxupquote{NT\_edge\_structure}} \textendash{} dictionary of dictionaries
@@ -3512,22 +3533,36 @@ EXAMPLES
 \chapter{Partial injections}
 \label{\detokenize{index:partial-injections}}
 
-\section{The class PartialInjection}
+\section{The class \sphinxstyleliteralintitle{\sphinxupquote{PartialInjection}}}
 \label{\detokenize{partial_injections:module-stallings_graphs.partial_injections}}\label{\detokenize{partial_injections:the-class-partialinjection}}\label{\detokenize{partial_injections::doc}}\index{stallings\_graphs.partial\_injections (module)}
-Partial injections
+The class \sphinxcode{\sphinxupquote{PartialInjection}} is meant to represent partial injections on a set of the form \([0..(n-1)]\).
 
-Intended to be partial injections maps on a finite set of the form {[}0..n-1{]}
-
-This file contains the definition of the class PartialInjection and methods for this class.
+The representation of a \sphinxcode{\sphinxupquote{PartialInjection}} is the list of images of \(0,\dots,n-1\), in that order, with \sphinxcode{\sphinxupquote{None}} in places where the partial injection is not defined.
 
 Methods implemented in this file:
-definition of a PartialInjection from its list of images
+\begin{itemize}
+\item {} 
+definition of a \sphinxcode{\sphinxupquote{PartialInjection}} from its list of images
+
+\item {} 
 random instance
-size \textendash{} the length of list\_of\_images
-domain size \textendash{} the number of entries different from None
-inverse\_partial\_injection
-is\_permutation
-orbit\_decomposition
+
+\item {} 
+\sphinxcode{\sphinxupquote{size}} \textendash{} the length of the list of images (that is, the integer \(n\) mentioned above)
+
+\item {} 
+\sphinxcode{\sphinxupquote{domain\_size}} \textendash{} the number of entries different from \sphinxcode{\sphinxupquote{None}}
+
+\item {} 
+\sphinxcode{\sphinxupquote{inverse\_partial\_injection}}
+
+\item {} 
+\sphinxcode{\sphinxupquote{is\_permutation}}
+
+\item {} 
+\sphinxcode{\sphinxupquote{orbit\_decomposition}}
+
+\end{itemize}
 
 EXAMPLES:
 
@@ -3559,13 +3594,13 @@ CNRS, Univ. Bordeaux, LaBRI \textless{}\sphinxhref{mailto:pascal.weil@cnrs.fr}{p
 \phantomsection\label{\detokenize{partial_injections:stallings_graphs.partial_injections.PartialInjection}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{class }}\sphinxcode{\sphinxupquote{stallings\_graphs.partial\_injections.}}\sphinxbfcode{\sphinxupquote{PartialInjection}}}{\emph{list\_of\_images}, \emph{check=False}}{}
 Bases: \sphinxcode{\sphinxupquote{sage.structure.sage\_object.SageObject}}
 
-Define the class PartialInjection.
+Define the class \sphinxcode{\sphinxupquote{PartialInjection}}.
 
-The representation of a PartialInjection is a list of length n, whose entries are either elements of
-range(n) without any repetition, or None (the list of images of the elements of range(n)). The integer n is
-seen as the size of the PartialInjection.
+The representation of a \sphinxcode{\sphinxupquote{PartialInjection}} is a list of length \(n\), whose entries are either elements of
+\(range(n)\) without any repetition, or \sphinxcode{\sphinxupquote{None}} (the list of images of the elements of \sphinxcode{\sphinxupquote{range(n)}}). The integer \(n\) is
+seen as the size of the \sphinxcode{\sphinxupquote{PartialInjection}}.
 
-A PartialInjection can be created from
+A \sphinxcode{\sphinxupquote{PartialInjection}} can be created from
 \begin{itemize}
 \item {} 
 a list (its list of images)
@@ -3598,33 +3633,35 @@ EXAMPLES
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{partial_injections:stallings_graphs.partial_injections.PartialInjection.domain_size}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{domain\_size}}}{}{}
-Return the size of the domain of this PartialInjection.
+Return the size of the domain of this \sphinxcode{\sphinxupquote{PartialInjection}}.
 
 Computes the size of the domain of this partial injection. If it has size \(n\), its domain size
-is the number of elements of \(range(n)\) with an image, that is, \(n\) minus the number of ‘None’.
+is the number of elements of \(range(n)\) with an image, that is, \(n - \ell\), where \(\ell\) is the number of \sphinxcode{\sphinxupquote{None}}.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a PartialInjection
+\sphinxcode{\sphinxupquote{self}} \textendash{} \sphinxcode{\sphinxupquote{PartialInjection}}
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-an integer
+integer
 
 \end{itemize}
-\begin{description}
-\item[{EXAMPLES::}] \leavevmode
-sage: from stallings\_graphs import PartialInjection
-sage: L = {[}0,3,None,2,4,None{]}
-sage: p = PartialInjection(L)
-sage: p.domain\_size()
-4
 
-\end{description}
+EXAMPLES:
+
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs} \PYG{k+kn}{import} \PYG{n}{PartialInjection}
+\PYG{g+gp}{sage: }\PYG{n}{L} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{4}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{]}
+\PYG{g+gp}{sage: }\PYG{n}{p} \PYG{o}{=} \PYG{n}{PartialInjection}\PYG{p}{(}\PYG{n}{L}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{p}\PYG{o}{.}\PYG{n}{domain\PYGZus{}size}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+go}{4}
+\end{sphinxVerbatim}
 
 \end{fulllineitems}
 
@@ -3632,30 +3669,32 @@ sage: p.domain\_size()
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{partial_injections:stallings_graphs.partial_injections.PartialInjection.inverse_partial_injection}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{inverse\_partial\_injection}}}{}{}
-Return the inverse of a partial injection.
+Return the inverse of a \sphinxcode{\sphinxupquote{PartialInjection}}.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a PartialInjection
+\sphinxcode{\sphinxupquote{self}} \textendash{} \sphinxcode{\sphinxupquote{PartialInjection}}
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-a PartialInjection
+a \sphinxcode{\sphinxupquote{PartialInjection}}
 
 \end{itemize}
-\begin{description}
-\item[{EXAMPLES::}] \leavevmode
-sage: from stallings\_graphs import PartialInjection
-sage: p = PartialInjection({[}6, None, 5, 0, 11, 2, None, 3, 9, 1, 7, 10{]})
-sage: q = p.inverse\_partial\_injection()
-sage: q.\_list\_of\_images
-{[}3, 9, 5, 7, None, 2, 0, 10, None, 8, 11, 4{]}
 
-\end{description}
+EXAMPLES:
+
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs} \PYG{k+kn}{import} \PYG{n}{PartialInjection}
+\PYG{g+gp}{sage: }\PYG{n}{p} \PYG{o}{=} \PYG{n}{PartialInjection}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{6}\PYG{p}{,} \PYG{n+nb+bp}{None}\PYG{p}{,} \PYG{l+m+mi}{5}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{11}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{,} \PYG{n+nb+bp}{None}\PYG{p}{,} \PYG{l+m+mi}{3}\PYG{p}{,} \PYG{l+m+mi}{9}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{7}\PYG{p}{,} \PYG{l+m+mi}{10}\PYG{p}{]}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{q} \PYG{o}{=} \PYG{n}{p}\PYG{o}{.}\PYG{n}{inverse\PYGZus{}partial\PYGZus{}injection}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{q}\PYG{o}{.}\PYG{n}{\PYGZus{}list\PYGZus{}of\PYGZus{}images}
+\PYG{g+go}{[3, 9, 5, 7, None, 2, 0, 10, None, 8, 11, 4]}
+\end{sphinxVerbatim}
 
 \end{fulllineitems}
 
@@ -3663,14 +3702,14 @@ sage: q.\_list\_of\_images
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{partial_injections:stallings_graphs.partial_injections.PartialInjection.is_permutation}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{is\_permutation}}}{}{}
-Return whether whether a partial injection is a permutation.
+Return whether whether a \sphinxcode{\sphinxupquote{PartialInjection}} is a permutation.
 
 A partial injection is a permutation if and only if its domain size is equal to its size.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a PartialInjection
+\sphinxcode{\sphinxupquote{self}} \textendash{} \sphinxcode{\sphinxupquote{PartialInjection}}
 
 \end{itemize}
 
@@ -3703,22 +3742,22 @@ EXAMPLES:
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{partial_injections:stallings_graphs.partial_injections.PartialInjection.orbit_decomposition}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{orbit\_decomposition}}}{}{}
-Return the orbit decomposition of a partial injection.
+Return the orbit decomposition of a \sphinxcode{\sphinxupquote{PartialInjection}}.
 
-A partial injection admits a unique decomposition into its ‘maximal orbits’: a list of sequences
+A partial injection admits a unique decomposition into its \(\textit{maximal orbits}\): a list of sequences
 and a list of cycles. The particular case of a permutation is that where each orbit is a cycle.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a PartialInjection
+\sphinxcode{\sphinxupquote{self}} \textendash{} \sphinxcode{\sphinxupquote{PartialInjection}}
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-an List of Lists
+List of Lists
 
 \end{itemize}
 
@@ -3738,11 +3777,11 @@ EXAMPLES:
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{partial_injections:stallings_graphs.partial_injections.PartialInjection.random_instance}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{static }}\sphinxbfcode{\sphinxupquote{random\_instance}}}{\emph{size}, \emph{statistics=False}}{}
-Returns a randomly chosen PartialInjection of this size.
+Returns a randomly chosen \sphinxcode{\sphinxupquote{PartialInjection}} of given \sphinxcode{\sphinxupquote{size}}.
 
 \sphinxcode{\sphinxupquote{size}} is expected to be a positive integer. If \sphinxcode{\sphinxupquote{statistics}} is set to \sphinxcode{\sphinxupquote{True}},
 the method also returns the number of orbits of the partial injection that are sequences.
-This number is expected to be \(\sqrt n\), with standard deviation \(o(\sqrt n)\), where \(n = size\).
+This number is expected to be asymptotically equivalent to \(\sqrt n\), with standard deviation \(o(\sqrt n)\), where \(n\) is equal to \sphinxcode{\sphinxupquote{size}}.
 
 INPUT:
 \begin{itemize}
@@ -3750,21 +3789,21 @@ INPUT:
 \sphinxcode{\sphinxupquote{size}} \textendash{} integer
 
 \item {} 
-\sphinxcode{\sphinxupquote{statistics}} \textendash{} a boolean, default value False
+\sphinxcode{\sphinxupquote{statistics}} \textendash{} boolean
 
 \end{itemize}
 
-OUTPUT: if verbose = False
+OUTPUT: if \sphinxcode{\sphinxupquote{statistics = False}}:
 \begin{itemize}
 \item {} 
-an object of the class FinitelyGeneratedSubgroup
+an object of the class \sphinxcode{\sphinxupquote{PartialInjection}}
 
 \end{itemize}
 
-otherwise
+otherwise:
 \begin{itemize}
 \item {} 
-a tuple of an integer and an object of the class FinitelyGeneratedSubgroup
+a pair of an integer and an object of class \sphinxcode{\sphinxupquote{PartialInjection}}
 
 \end{itemize}
 
@@ -3788,8 +3827,8 @@ ALGORITHM:
 \begin{quote}
 
 Tha algorithm implemented here is that in {[}Bassino, Nicaud, Weil. Random generation of finitely
-generated subgroups of a free group, International Journal of Algebra and Computation 18 (2008) 1-31{]}
-It performs in linear time (except for a preprocessing which is cached).
+generated subgroups of a free group, International Journal of Algebra and Computation 18 (2008) 1-31{]}.
+It performs in linear time, except for a preprocessing which is cached.
 \end{quote}
 
 \end{fulllineitems}
@@ -3798,78 +3837,70 @@ It performs in linear time (except for a preprocessing which is cached).
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{partial_injections:stallings_graphs.partial_injections.PartialInjection.size}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{size}}}{}{}
-Return the size of this PartialInjection.
+Return the size of this \sphinxcode{\sphinxupquote{PartialInjection}}.
 
-The size of a PartialInjection is the length of the list that represents it.
+The size of a \sphinxcode{\sphinxupquote{PartialInjection}} is the length of the list that represents it.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{self}} \textendash{} a PartialInjection
+\sphinxcode{\sphinxupquote{self}} \textendash{} \sphinxcode{\sphinxupquote{PartialInjection}}
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-an integer
+integer
 
 \end{itemize}
-\begin{description}
-\item[{EXAMPLES::}] \leavevmode
-sage: from stallings\_graphs import PartialInjection
-sage: L = {[}0,3,None,2,4,None{]}
-sage: p = PartialInjection(L)
-sage: p.size()
-6
-
-\end{description}
-
-\end{fulllineitems}
-
-
-\end{fulllineitems}
-
-
-
-\section{Ancillary functions about Partial Injections}
-\label{\detokenize{partial_injections_misc:module-stallings_graphs.partial_injections_misc}}\label{\detokenize{partial_injections_misc:ancillary-functions-about-partial-injections}}\label{\detokenize{partial_injections_misc::doc}}\index{stallings\_graphs.partial\_injections\_misc (module)}
-Methods used by the class PartialInjection.
-
-Contains
-- is\_valid\_partial\_injection, to check whether a list represents a valid partial injection.
-- number\_of\_partial\_injections\_list, to compute the number of partial injections of a given size
-(used in random generation of partial injections).
 
 EXAMPLES:
 
 \fvset{hllines={, ,}}%
 \begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
-\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}words} \PYG{k+kn}{import} \PYG{n}{random\PYGZus{}reduced\PYGZus{}word}
-\PYG{g+gp}{sage: }\PYG{n}{L} \PYG{o}{=} \PYG{p}{[}\PYG{n}{random\PYGZus{}reduced\PYGZus{}word}\PYG{p}{(}\PYG{l+m+mi}{10}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{)} \PYG{k}{for} \PYG{n}{\PYGZus{}} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{l+m+mi}{6}\PYG{p}{)}\PYG{p}{]}
-\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}automata} \PYG{k+kn}{import} \PYG{n}{bouquet}
-\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}folding} \PYG{k+kn}{import} \PYG{n}{NT\PYGZus{}fold}
-\PYG{g+gp}{sage: }\PYG{n}{G} \PYG{o}{=} \PYG{n}{bouquet}\PYG{p}{(}\PYG{n}{L}\PYG{p}{)}
-\PYG{g+gp}{sage: }\PYG{n}{GG} \PYG{o}{=} \PYG{n}{NT\PYGZus{}fold}\PYG{p}{(}\PYG{n}{G}\PYG{p}{)}
-\PYG{g+gp}{sage: }\PYG{n}{GG}   \PYG{c+c1}{\PYGZsh{} random}
-\PYG{g+go}{Looped multi\PYGZhy{}digraph on 43 vertices}
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs} \PYG{k+kn}{import} \PYG{n}{PartialInjection}
+\PYG{g+gp}{sage: }\PYG{n}{L} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{4}\PYG{p}{,}\PYG{n+nb+bp}{None}\PYG{p}{]}
+\PYG{g+gp}{sage: }\PYG{n}{p} \PYG{o}{=} \PYG{n}{PartialInjection}\PYG{p}{(}\PYG{n}{L}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{p}\PYG{o}{.}\PYG{n}{size}\PYG{p}{(}\PYG{p}{)}
+\PYG{g+go}{6}
 \end{sphinxVerbatim}
+
+\end{fulllineitems}
+
+
+\end{fulllineitems}
+
+
+
+\section{Ancillary functions about partial injections}
+\label{\detokenize{partial_injections_misc:module-stallings_graphs.partial_injections_misc}}\label{\detokenize{partial_injections_misc:ancillary-functions-about-partial-injections}}\label{\detokenize{partial_injections_misc::doc}}\index{stallings\_graphs.partial\_injections\_misc (module)}
+The methods for the class \sphinxcode{\sphinxupquote{PartialInjection}} use a number of ancillary functions.
+
+We have the functions
+\begin{itemize}
+\item {} 
+\sphinxcode{\sphinxupquote{is\_valid\_partial\_injection}}, to check whether a list represents a valid partial injection
+
+\item {} 
+\sphinxcode{\sphinxupquote{number\_of\_partial\_injections\_list}}, to compute the number of partial injections of a given size.
+
+\end{itemize}
 
 AUTHOR:
 \begin{itemize}
 \item {} 
-Pascal WEIL (2018-06-09): initial version
-CNRS, Univ. Bordeaux, LaBRI \textless{}\sphinxhref{mailto:pascal.weil@cnrs.fr}{pascal.weil@cnrs.fr}\textgreater{}
+Pascal WEIL, CNRS, Univ. Bordeaux, LaBRI \textless{}\sphinxhref{mailto:pascal.weil@cnrs.fr}{pascal.weil@cnrs.fr}\textgreater{} (2018-06-09): initial version
 
 \end{itemize}
 \index{is\_valid\_partial\_injection() (in module stallings\_graphs.partial\_injections\_misc)}
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{partial_injections_misc:stallings_graphs.partial_injections_misc.is_valid_partial_injection}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.partial\_injections\_misc.}}\sphinxbfcode{\sphinxupquote{is\_valid\_partial\_injection}}}{\emph{L}}{}
-Return whether a list represents a PartialInjection.
+Return whether a list represents a \sphinxcode{\sphinxupquote{PartialInjection}}.
 
-\(L\) is expected to be a list. \(L\) defines a PartialInjection if the entries of \(L\) are
-either \sphinxcode{\sphinxupquote{None}} or in range(len(L)), and if none of the integer entries is repeated.
+\sphinxcode{\sphinxupquote{L}} is expected to be a list. It properly defines a \sphinxcode{\sphinxupquote{PartialInjection}} if its entries are
+either \sphinxcode{\sphinxupquote{None}} or in \(range(n)\), where \(n\) is the length of \sphinxcode{\sphinxupquote{L}}, and if none of the integer entries is repeated.
 
 INPUT:
 \begin{itemize}
@@ -3881,7 +3912,7 @@ INPUT:
 OUTPUT:
 \begin{itemize}
 \item {} 
-a boolean
+boolean
 
 \end{itemize}
 
@@ -3902,9 +3933,9 @@ EXAMPLES:
 \end{sphinxVerbatim}
 
 \begin{sphinxadmonition}{warning}{Warning:}
-This test is performed when a PartialInjection is defined. As a stand-alone function,
+This test is performed when a \sphinxcode{\sphinxupquote{PartialInjection}} is defined. As a stand-alone function,
 this is intended to be used when one does not want to attempt to define a
-PartialInjection if the list is not valid.
+\sphinxcode{\sphinxupquote{PartialInjection}} if the list is not valid.
 \end{sphinxadmonition}
 
 \end{fulllineitems}
@@ -3913,12 +3944,9 @@ PartialInjection if the list is not valid.
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{partial_injections_misc:stallings_graphs.partial_injections_misc.number_of_partial_injections_list}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.partial\_injections\_misc.}}\sphinxbfcode{\sphinxupquote{number\_of\_partial\_injections\_list}}}{\emph{n}}{}
-Return the list of the numbers of partial injections on 0, 1, 2,…, n-1.
+Return the list of the numbers of partial injections on \(0, 1, 2,..., n-1\).
 
-The input integer is expected to be positive. A ValueError is raised otherwise.
-The computation is performed by the algorithm described in {[}BNW2008{]} F. Bassino,
-C. Nicaud, P. Weil. Random generation of finitely generated subgroups of a free
-group, International Journal of Algebra and Computation 18 (2008) 1-31.
+The input integer is expected to be positive. A \sphinxcode{\sphinxupquote{ValueError}} is raised otherwise.
 
 INPUT:
 \begin{itemize}

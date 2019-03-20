@@ -1,10 +1,10 @@
 # Fdb version 3
-["makeindex stallings_graphs.idx"] 1553070649 "stallings_graphs.idx" "stallings_graphs.ind" "stallings_graphs" 1553071523
-  "stallings_graphs.idx" 1553071523 7802 ecdff2ddfe23c1ce5da5e1a842158f42 ""
+["makeindex stallings_graphs.idx"] 1553076731 "stallings_graphs.idx" "stallings_graphs.ind" "stallings_graphs" 1553079832
+  "stallings_graphs.idx" 1553079831 7802 50950b12b485d995007a94cc3fed88a5 ""
   (generated)
-  "stallings_graphs.ind"
   "stallings_graphs.ilg"
-["pdflatex"] 1553071521 "stallings_graphs.tex" "stallings_graphs.pdf" "stallings_graphs" 1553071523
+  "stallings_graphs.ind"
+["pdflatex"] 1553079830 "stallings_graphs.tex" "stallings_graphs.pdf" "stallings_graphs" 1553079832
   "/usr/local/texlive/2018/texmf-dist/fonts/enc/dvips/base/8r.enc" 1480098666 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/local/texlive/2018/texmf-dist/fonts/map/fontname/texfonts.map" 1511824771 3332 103109f5612ad95229751940c61aada0 ""
   "/usr/local/texlive/2018/texmf-dist/fonts/tfm/adobe/helvetic/phvb8r.tfm" 1480098688 4484 b828043cbd581d289d955903c1339981 ""
@@ -155,18 +155,18 @@
   "/usr/local/texlive/2018/texmf.cnf" 1523934483 577 0b39adfd7c93507ff20c9c14c2f1a33f ""
   "footnotehyper-sphinx.sty" 1547912269 8886 0562fcad2b7e25f93331edc6fc422c87 ""
   "sphinx.sty" 1547912269 67813 626684f1806f65c5b33d5f8b01540dad ""
-  "sphinxhighlight.sty" 1553071521 8137 b8d4ef963833564f6e4eadc09cd757c4 ""
+  "sphinxhighlight.sty" 1553079828 8137 b8d4ef963833564f6e4eadc09cd757c4 ""
   "sphinxmanual.cls" 1547912269 3589 0b0aac49c6f36925cf5f9d524a75a978 ""
   "sphinxmulticell.sty" 1547912269 14618 0defbdc8536ad2e67f1eac6a1431bc55 ""
-  "stallings_graphs.aux" 1553071523 15935 648b399a68f0468337fb5eb09fb0d047 ""
-  "stallings_graphs.ind" 1553070649 8219 eee80d7fecbcdef63c93201a90f10fa8 "makeindex stallings_graphs.idx"
-  "stallings_graphs.out" 1553071523 2093 009485a395012025be33480964eef9cf ""
-  "stallings_graphs.tex" 1553071521 212968 78b92e33b708e22eac748a80545f5888 ""
-  "stallings_graphs.toc" 1553071523 975 32dc2187cc72e34a2abaefe76c754321 ""
+  "stallings_graphs.aux" 1553079831 16441 44174e4b266f76988e9e986560659611 ""
+  "stallings_graphs.ind" 1553076732 8219 d422a3b9099cb5154384319175e2338d "makeindex stallings_graphs.idx"
+  "stallings_graphs.out" 1553079831 2093 274ee301c78585a867dfb00132a1fdbd ""
+  "stallings_graphs.tex" 1553079828 222016 676b8fbf1b570c0ebfd7327301508e81 ""
+  "stallings_graphs.toc" 1553079831 1021 a0dece2b4998669baa8130e669678d18 ""
   (generated)
-  "stallings_graphs.out"
   "stallings_graphs.aux"
-  "stallings_graphs.pdf"
-  "stallings_graphs.toc"
+  "stallings_graphs.out"
   "stallings_graphs.log"
+  "stallings_graphs.pdf"
   "stallings_graphs.idx"
+  "stallings_graphs.toc"

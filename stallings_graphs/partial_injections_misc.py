@@ -1,28 +1,17 @@
 # -*- coding: utf-8 -*-
 r"""
-Methods used by the class PartialInjection.
+The methods for the class ``PartialInjection`` use a number of ancillary functions.
 
-Contains
-- is_valid_partial_injection, to check whether a list represents a valid partial injection.
-- number_of_partial_injections_list, to compute the number of partial injections of a given size
-(used in random generation of partial injections).
+We have the functions
 
-EXAMPLES::
+- ``is_valid_partial_injection``, to check whether a list represents a valid partial injection
 
-    sage: from stallings_graphs.about_words import random_reduced_word
-    sage: L = [random_reduced_word(10,2) for _ in range(6)]
-    sage: from stallings_graphs.about_automata import bouquet
-    sage: from stallings_graphs.about_folding import NT_fold
-    sage: G = bouquet(L)
-    sage: GG = NT_fold(G)
-    sage: GG   # random
-    Looped multi-digraph on 43 vertices
+- ``number_of_partial_injections_list``, to compute the number of partial injections of a given size.
 
 
 AUTHOR:
 
-- Pascal WEIL (2018-06-09): initial version
-  CNRS, Univ. Bordeaux, LaBRI <pascal.weil@cnrs.fr>
+- Pascal WEIL, CNRS, Univ. Bordeaux, LaBRI <pascal.weil@cnrs.fr> (2018-06-09): initial version
 
 """
 
@@ -31,10 +20,10 @@ from sage.misc.cachefunc import cached_function
 
 def is_valid_partial_injection(L):
     r"""
-    Return whether a list represents a PartialInjection.
+    Return whether a list represents a ``PartialInjection``.
     
-    `L` is expected to be a list. `L` defines a PartialInjection if the entries of `L` are
-    either ``None`` or in range(len(L)), and if none of the integer entries is repeated.
+    ``L`` is expected to be a list. It properly defines a ``PartialInjection`` if its entries are
+    either ``None`` or in `range(n)`, where `n` is the length of ``L``, and if none of the integer entries is repeated.
     
     INPUT:
 
@@ -42,7 +31,7 @@ def is_valid_partial_injection(L):
 
     OUTPUT:
 
-        - a boolean
+        - boolean
         
     EXAMPLES::
 
@@ -59,9 +48,9 @@ def is_valid_partial_injection(L):
         
     .. WARNING::
     
-        This test is performed when a PartialInjection is defined. As a stand-alone function,
+        This test is performed when a ``PartialInjection`` is defined. As a stand-alone function,
         this is intended to be used when one does not want to attempt to define a
-        PartialInjection if the list is not valid.
+        ``PartialInjection`` if the list is not valid.
     
     """
     q = L[:]
@@ -73,12 +62,9 @@ def is_valid_partial_injection(L):
 @cached_function
 def number_of_partial_injections_list(n):
     r"""
-    Return the list of the numbers of partial injections on 0, 1, 2,..., n-1.
+    Return the list of the numbers of partial injections on `0, 1, 2,..., n-1`.
     
-    The input integer is expected to be positive. A ValueError is raised otherwise.
-    The computation is performed by the algorithm described in [BNW2008] F. Bassino,
-    C. Nicaud, P. Weil. Random generation of finitely generated subgroups of a free
-    group, International Journal of Algebra and Computation 18 (2008) 1-31. 
+    The input integer is expected to be positive. A ``ValueError`` is raised otherwise.
     
     INPUT:
 

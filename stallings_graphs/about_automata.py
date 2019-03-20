@@ -3,7 +3,7 @@ r"""
 The methods for the class ``FinitelyGeneratedSubgroup`` use a number of ancillary functions. These are the functions which deal with graphs and automata, in the context of group theory.
 
 A word is a string of characters from either a numerical or an alphabetical set
-of letters: ``alphabet_type='123'`` or ``'abc'``
+of letters: ``alphabet_type='123'`` or ``'abc'``.
 
 ``alphabet_type='123'``: The positive letters form an interval `[1,r]`. Their inverses (aka
 negative letters) are the corresponding negative integers. The symmetrized
@@ -44,8 +44,7 @@ We have functions to:
 
 - compute the fibered product of two objects of class ``DiGraph``
 
-- prepare a rooted ``DiGraph`` to be visualized using ``TikzPicture`` with ``alphabet
-type`` ``'123'`` or ``'abc'``
+- prepare a rooted ``DiGraph`` to be visualized using ``TikzPicture`` with ``alphabet_type`` ``'123'`` or ``'abc'``
 
 - show a rooted ``DiGraph`` (using ``graph.plot``), with the root in a different color
 
@@ -83,23 +82,25 @@ def bouquet(list_of_Words, alphabet_type='123', check=False):
     r"""
     Return the bouquet of loops labeled by this list of words.
     
-    `list_of_Words` is expected to be a List of Words on a symmetric alphabet which is
+    ``list_of_Words`` is expected to be a List of objects of class ``Word`` on a symmetric alphabet which is
     numerical (``alphabet_type = '123'``) or consists of letters (``alphabet_type = 'abc'``).
-    The option ``check = True`` verifies that this argument is a valid list of Words over the
+    The option ``check = True`` verifies that this argument is a valid list of ``Word`` over the
     given ``alphabet_type``.
-    The bouquet in question is a DiGraph with vertex set of the form [0..n], where every
-    word in `list_of_Words` labels a loop at vertex 0. The edges are labeled by letters from
+    The bouquet in question is a ``DiGraph`` with vertex set of the form `[0..n]`, where every
+    word in ``list_of_Words`` labels a loop at vertex 0. The edges are labeled by letters from
     the symmetric alphabet.
     
     INPUT:
 
-        - ``list_of_Words`` -- List of Words
-        - ``alphabet_type`` -- string, which is either `123` or `abc`
+        - ``list_of_Words`` -- List of ``Word``
+        
+        - ``alphabet_type`` -- string, which is either ``'123'`` or ``'abc'``
+        
         - ``check`` -- boolean
 
     OUTPUT:
 
-        - DiGraph
+        - ``DiGraph``
                 
     EXAMPLES::
 
@@ -148,17 +149,17 @@ def bouquet(list_of_Words, alphabet_type='123', check=False):
 
 def transitions(digr):
     r"""
-    Return a dictionary of the transitions (edges) of this DiGraph, organized by edge labels.
+    Return a dictionary of the transitions (edges) of this ``DiGraph``, organized by edge labels.
     
-    ``digr`` is expected to be a DiGraph, with labeled edges and with vertex set of
-    the form range(n). The dictionary returned maps each edge label to a List of sets:
+    ``digr`` is expected to be a ``DiGraph``, with labeled edges and with vertex set of
+    the form `range(n)`. The output dictionary maps each edge label to a List of sets:
     the image of edge label `x` is a list indexed by the vertex set, where
     the `v`-entry is the set of end vertices of `x`-labeled edges out of `v`, or
-    is None if that set is empty.
+    ``None`` if that set is empty.
     
     INPUT:
 
-        - ``digr`` -- DiGraph
+        - ``digr`` -- ``DiGraph``
 
     OUTPUT:
 
@@ -191,16 +192,15 @@ def transitions(digr):
 
 def is_deterministic(digr):
     r"""
-    Return whether this DiGraph is deterministic.
+    Return whether this ``DiGraph`` is deterministic.
     
-    ``digr`` is expected to be a DiGraph with labeled edges and with vertex set of
-    the form range(n). It is said to be deterministic if for each vertex `v` and each
+    ``digr`` is expected to be a ``DiGraph`` with labeled edges and with vertex set of
+    the form `range(n)`. It is said to be deterministic if for each vertex `v` and each
     label `a`, there is at most one `a`-labeled edge out of `v`.
-    Produces a boolean
     
     INPUT:
 
-        - ``digr`` -- DiGraph
+        - ``digr`` -- ``DiGraph``
 
     OUTPUT:
 
@@ -223,18 +223,17 @@ def is_deterministic(digr):
     
 def transition_function(digr):
     r"""
-    Return a dictionary of the transitions (edges) of this graph.
+    Return a dictionary of the transitions (edges) of this ``DiGraph``.
     
-    ``digr`` is expected to be a deterministic DiGraph, with edge labels
-    positive integers. Returns a dictionary {edge labels} --> {list of 'vertices or None'}:
+    ``digr`` is expected to be a deterministic ``DiGraph`` (a ``ValueError`` is raised otherwise), with edge labels
+    positive integers. The output dictionary maps each edge labels to a list:
     the image of edge label `a` is a list indexed by the vertex set, where
-    the `v`-entry is None if one cannot read `a` from `v`, and the result of the
-    `a`-transition from `v` otherwise. Whether ``digr`` is verified by this
-    method, a ValueError is raised otherwise.
+    the `v`-entry is ``None`` if one cannot read `a` from `v`, and the result of the
+    `a`-transition from `v` otherwise.
     
     INPUT:
 
-        - ``digr`` -- DiGraph
+        - ``digr`` -- ``DiGraph``
 
     OUTPUT:
 
@@ -264,16 +263,16 @@ def transition_function(digr):
 
 def is_folded(G):
     r"""
-    Return whether this DiGraph is folded (deterministic and co-deterministic).
+    Return whether this ``DiGraph`` is folded (deterministic and co-deterministic).
     
-    ``G`` is expected to be a DiGraph with labeled edges and with vertex set of
-    the form range(n). It is said to be deterministic if for each vertex `v` and each
+    ``G`` is expected to be a ``DiGraph`` with labeled edges and with vertex set of
+    the form `range(n)`. It is said to be deterministic if for each vertex `v` and each
     label `a`, there is at most one `a`-labeled edge out of `v`; and co-deterministic if
     for each vertex `v` and label `a`, there is at most one `a`-labeled edge into `v`.
     
     INPUT:
 
-        - ``G`` -- DiGraph
+        - ``G`` -- ``DiGraph``
 
     OUTPUT:
 
@@ -296,19 +295,18 @@ def is_folded(G):
 
 def DiGraph_to_list_of_PartialInjection(G):
     r"""
-    Return the list of partial injections on the set of vertices of this graph.
+    Return the list of partial injections (in fact: objects of class ``PartialInjection``) on the set of vertices of this graph.
     
-    ``G`` is expected to be a folded DiGraph with edge labels in `[1..r]` and 
-    vertex set `[0..n-1]` (`r` and `n` not given). An exception is raised if
-    `G` is not folded. Folded means that the graph
+    ``G`` is expected to be a folded ``DiGraph`` (a ``ValueError`` is raised otherwise) with edge labels in `[1..r]` and 
+    vertex set `[0..n-1]` (`r` and `n` not given). Folded means that the graph
     is deterministic and co-deterministic or, equivalently, that every edge label
     defines a partial injection on the vertex set. The list returned has size `r`, and
-    represents the partial injections (from the class PartialInjection) induced
-    by edge labels `1, 2, ..., r`, respectively.
+    represents the partial injections (from the class ``PartialInjection``) induced
+    by edge labels `1, 2, \dots, r`, respectively.
     
     INPUT:
 
-        - ``G`` -- DiGraph
+        - ``G`` -- ``DiGraph``
 
     OUTPUT:
 
@@ -347,33 +345,38 @@ def DiGraph_to_list_of_PartialInjection(G):
 
 def image_of_word(G,w,qinitial=0,trace=False):
     r"""
-    Return the vertex reached after reading this word in this graph (None if it cannot be read).
+    Return the vertex reached after reading this word in this graph (``None`` if it cannot be read).
     
-    ``G`` is expected to be a DiGraph whose edges are labeled deterministically and
-    codeterministically (folded DiGraph) by a numerical alphabet (typically, G is a Stallings
-    graph) [not verified], ``w`` is a Word on a numerical alphabet and ``qinitial``
+    ``G`` is expected to be a ``DiGraph`` whose edges are labeled deterministically and
+    codeterministically (folded ``DiGraph``) by a numerical alphabet (typically, `G` is a Stallings
+    graph) [not verified], ``w`` is a ``Word`` on a numerical alphabet and ``qinitial``
     is a vertex of `G`. If one can read `w` from `qinitial` in `G`, the output is the vertex
-    reached. If one cannot, the output is `None`. The option ``trace=True`` documents
+    reached. If one cannot, the output is ``None``. The option ``trace=True`` documents
     the situation if `w` cannot be read in `G`: the output is the triple
-    `(None, length_read, last_vertex_visited)` where `length_read` is the length of the longest
-    prefix `u` of `w` which can be read in `G` starting at `qinitial` and `last_vertex_visited`
+    (``None``, ``length_read``, ``last_vertex_visited``) where ``length_read`` is the length of the longest
+    prefix `u` of `w` which can be read in `G` starting at ``qinitial`` and ``last_vertex_visited``
     is the vertex reached after reading `u`.
     
     INPUT:
 
-        - ``G`` -- DiGraph
-        - ``w`` -- Word
+        - ``G`` -- ``DiGraph``
+
+        - ``w`` -- ``Word``
+
         - ``qinitial`` -- integer (state of ``G``)
+        
         - ``trace`` -- boolean
 
-    OUTPUT: if `trace=False`
+    OUTPUT: if ``trace=False``
 
-        - integer or `None`
+        - integer or ``None``
 
-    if `trace=True`, a triple consisting of
+    if ``trace=True``, a triple consisting of
         
-        - an integer or None
+        - an integer or ``None``
+
         - an integer
+        
         - an integer
 
     EXAMPLES ::
@@ -470,33 +473,35 @@ def image_of_word(G,w,qinitial=0,trace=False):
 
 def are_equal_as_rooted_unlabeled(G, H, certificate=False, verbose=False):
     r"""
-    Return whether two folded DiGraphs are the Stallings graphs of the same subgroup, with different vertex labels.
+    Return whether two folded ``DiGraph`` are the Stallings graphs of the same subgroup, possibly with different vertex labels.
 
-    The two first arguments are expected to be folded DiGraphs. They represent the same subgroup if
-    the corresponding tuples of PartialInjection s coincide up to a relabeling of the vertices, that
+    The two first arguments are expected to be folded ``DiGraph``. They represent the same subgroup if
+    the corresponding tuples of ``PartialInjection`` coincide, up to a relabeling of the vertices which
     fixes the base vertex (vertex 0). That is: if the partial injections defining the second
     argument are obtained by conjugating the partial injections defining the first argument
     by a permutation which fixes 0.
-    In verbose mode: details are given as to why the graphs do not represent the same subgroup or, if they
+    In ``verbose`` mode: details are given as to why the graphs do not represent the same subgroup or, if they
     do, which permutation fixing 0 maps one to the other.
-    In certificate mode: if the subgroups are the same, the output is (True,sigma)
-    where sigma is a conjugating permutation; otherwise the output is (False,None)
+    In ``certificate`` mode: if the subgroups are the same, the output is ``(True,sigma)``
+    where ``sigma`` is a conjugating permutation; otherwise the output is ``(False,None)``.
 
     INPUT:
 
-    - ``G`` -- a DiGraph
-    - ``H`` -- a DiGraph
-    - ``certificate`` -- a boolean
-    - ``verbose``-- a boolean
+    - ``G`` -- ``DiGraph``
 
-    OUTPUT: If ``certificate`` is set to False:
+    - ``H`` -- ``DiGraph``
+
+    - ``certificate`` -- boolean
+
+    - ``verbose`` -- boolean
+
+    OUTPUT: If ``certificate`` is set to ``False``:
 
     - a boolean
 
-    If ``certificate`` is set to True:
+    If ``certificate`` is set to ``True``:
 
-    - a tuple of the form (False,None) or (True,sigma) where sigma is the conjugating
-    permutation
+    - a tuple of the form ``(False,None)`` or ``(True,sigma)`` where ``sigma`` is the conjugating permutation
 
     EXAMPLES ::
 
@@ -714,19 +719,21 @@ def are_equal_as_rooted_unlabeled(G, H, certificate=False, verbose=False):
 
 def relabeling(G, R):
     r"""
-    Relabels this DiGraph using the given permutation.
+    Relabels this ``DiGraph`` using the given permutation.
     
-    ``G`` is expected to a DiGraph with vertices labeled 0..n-1. ``R`` is expected to be a permutation
-    of 0..n-1. (No verification is made of that fact.) The output DiGraph is obtained from ``G`` by
-    relabeling the vertices of G using the permutation R. 
+    ``G`` is expected to a ``DiGraph`` with vertices labeled `0,\dots,n-1`. ``R`` is expected to be a permutation
+    of `0,\dots,n-1`. (No verification is made of that fact.) The output ``DiGraph`` is obtained from ``G`` by
+    relabeling the vertices of ``G`` using the permutation ``R``. 
             
     INPUT:
 
-        - ``G`` -- DiGraph
+        - ``G`` -- ``DiGraph``
+
+        - ``R`` -- List
 
     OUTPUT: 
 
-        - DiGraph
+        - ``DiGraph``
 
     EXAMPLES::
     
@@ -744,21 +751,23 @@ def relabeling(G, R):
 
 def exchange_labels(G,i,j):
     r"""
-    Exchanges the given vertex names in this DiGraph.
+    Exchanges the given vertex names in this ``DiGraph``.
     
-    ``G`` is expected to be a DiGraph with vertices `0..n-1`, and ``i``, ``j``
-    are expected to be vertices of `G`. Produces an isomorphic DiGraph, where the names of the vertices
+    ``G`` is expected to be a ``DiGraph`` with vertices `0,\dots,n-1`, and ``i``, ``j``
+    are expected to be vertices of `G`. Outputs an isomorphic ``DiGraph``, where the names of the vertices
     `i` and `j` have been exchanged.
     
     INPUT:
 
-        - ``G`` -- DiGraph
+        - ``G`` -- ``DiGraph``
+        
         - ``i`` -- integer
+        
         - ``j`` -- integer
 
     OUTPUT: 
 
-        - DiGraph
+        - ``DiGraph``
 
     EXAMPLES::
     
@@ -779,19 +788,19 @@ def exchange_labels(G,i,j):
 
 def normalize_vertex_names(G):
     r"""
-    Rename the vertices of this DiGraph so they are of the form `[0..n-1]`.
+    Rename the vertices of this ``DiGraph`` so they are of the form `[0..n-1]`.
     
-    ``G`` is expected to be a DiGraph with vertex set a set of integers (or at least
-    sortable elements). The output DiGraph is isomorphic to `G`, with vertices labeled
-    `0..n-1`, where the new vertex names respect the original order on vertex identifiers.
+    ``G`` is expected to be a ``DiGraph`` with vertex set a set of integers (or at least
+    sortable elements). The output ``DiGraph`` is isomorphic to `G`, with vertices labeled
+    `[0..n-1]`, where the new vertex names respect the original order on vertex identifiers.
             
     INPUT:
 
-        - ``G`` -- DiGraph
+        - ``G`` -- ``DiGraph``
 
     OUTPUT: 
 
-        - DiGraph
+        - ``DiGraph``
 
     EXAMPLES::
     
@@ -820,21 +829,22 @@ def normalize_vertex_names(G):
 
 def spanning_tree_and_paths(G,root=0):
     r"""
-    Return a spanning tree `T` of this DiGraph, a list of the leaves of `T`, and shortest paths in `T`, from the root to each vertex.
+    Return a spanning tree `T` of this ``DiGraph``, a list of the leaves of `T`, and shortest paths in `T`, from the root to each vertex.
     
-    ``G`` is expected to be a DiGraph with numerical edge labels. Computes a spanning tree `T`
-    (also a DiGraph) by breadth first search starting at vertex ``root`` --, along with a list of the non-root
-    of `T`, and a dictionary associating with each vertex `v` the word labeling the geodesic path in `T`
+    ``G`` is expected to be a ``DiGraph`` with numerical edge labels. Computes a spanning tree `T`
+    (also a ``DiGraph``) by `\textit{breadth first search}` starting at vertex ``root`` --, along with a list of the non-root
+    leaves of `T`, and a dictionary associating with each vertex `v` the word labeling the geodesic path in `T`
     from ``root`` to `v`.
     
     INPUT:
 
-        - ``G`` -- DiGraph
+        - ``G`` -- ``DiGraph``
+
         - ``root`` -- a vertex of ``G``
 
     OUTPUT: 
 
-        - DiGraph
+        - a triple consisting of a ``DiGraph``, a list and a dictionary
 
     EXAMPLES::
     
@@ -911,20 +921,20 @@ def spanning_tree_and_paths(G,root=0):
 
 def pruning(G):
     r"""
-    Prune a DiGraph, by iteratively removing degree 1 vertices other than the base vertex (vertex 0).
+    Prune a ``DiGraph``, by iteratively removing degree 1 vertices other than the base vertex (vertex 0).
     
-    ``G`` is expected to be DiGraph G with numerical edge labels, with vertex set of
-    the form `[0..n]`. The output is another DiGraph, obtained from `G` by iteratively
+    ``G`` is expected to be a ``DiGraph`` with numerical edge labels, with vertex set of
+    the form `[0..n]`. The output is another ``DiGraph``, obtained from `G` by iteratively
     removing the degree 1 vertices other than vertex 0 -- and relabeling the vertices other than 0
     so that the vertex set is of the form `[0..m]`.
     
     INPUT:
 
-        - ``G`` -- DiGraph
+        - ``G`` -- ``DiGraph``
 
     OUTPUT: 
 
-        - DiGraph
+        - ``DiGraph``
 
     EXAMPLES ::
     
@@ -958,11 +968,11 @@ def pruning(G):
         
 def cyclic_reduction(G,trace=False):
     r"""
-    Return the cyclic reduction of the DiGraph G.
+    Return the cyclic reduction of this ``DiGraph``.
     
-    ``G`` is expected to be DiGraph with numerical edge labels and vertex set of the form `[0..n]`.
+    ``G`` is expected to be ``DiGraph`` with numerical edge labels and vertex set of the form `[0..n]`.
     The cyclic reduction is obtained by iteratively deleting vertices of degree 1 (including the
-    base vertex -- that is the difference with the ``pruning`` method). Its vertex set is
+    base vertex -- that is the difference with the ``prune`` method). Its vertex set is
     normalized to be of the form `[0..m]`. Note that the vertex labeled `0` in the cyclic
     reduction need not be the same as in the ``G`` (but it will be the same if the base vertex
     of `G` belongs to the cyclic reduction). If ``trace`` is set to ``True``, the output includes,
@@ -971,17 +981,17 @@ def cyclic_reduction(G,trace=False):
     
     INPUT:
     
-    - ``G``-- digraph; the vertex set is assumed to be 0..n and the edge labels are
-      numerical.
+    - ``G``-- ``DiGraph``
+    
     - ``trace``-- boolean
       
     OUTPUT: if ``trace`` is set to ``False``:
     
-    - a Digraph
+    - ``Digraph``
     
     else:
     
-    - a pair `(GG, w)` of a DiGraph and a Word.
+    - a pair ``(GG, w)`` of a ``DiGraph`` and a ``Word``.
     
     EXAMPLES::
     
@@ -1033,22 +1043,24 @@ def fibered_product(G1,G2):
     r"""
     Compute the fibered product (aka direct product) of two edge-labeled graphs.
     
-    ``G1`` and ``G2`` are assumed to be DiGraphs, with edges labeled by positive integers.
-    Their fibered product is the DiGraph whose vertex set is the Cartesian product
-    `G1.vertices() \times G2.vertices()` and whose edges are as follows:
-    there is an `i`-labeled edge from `(u1,u2)` to `(v1,v2)` if and only if `G1` has an
-    `i`-labeled edge from `u1` to `v1` and `G2` has an `i`-labeled edge from `u2` to `v2`.
+    ``G1`` and ``G2`` are assumed to be of class ``DiGraph``, with edges labeled by positive integers.
+    Their fibered product is the ``DiGraph`` whose vertex set is the Cartesian product of the sets of
+    vertices of ``G1`` and ``G2`` and whose edges are as follows:
+    there is an `a`-labeled edge from `(u_1,u_2)` to `(v_1,v_2)` if and only if ``G1`` has an
+    `a`-labeled edge from `u_1` to `v_1` and ``G2`` has an `a`-labeled edge from `u_2` to `v_2`.
     
     INPUT:
 
-        - ``G1`` -- DiGraph
-        - ``G2`` -- DiGraph
+        - ``G1`` -- ``DiGraph``
+
+        - ``G2`` -- ``DiGraph``
 
     OUTPUT: 
 
-        - DiGraph
+        - ``DiGraph``
 
     EXAMPLES ::
+    
         sage: from stallings_graphs.about_automata import fibered_product
         sage: V1 = range(3)
         sage: E1 = [(i,j,abs(i-j)) for i in V1 for j in V1]
@@ -1089,24 +1101,25 @@ def fibered_product(G1,G2):
 
 def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz'):
     r"""
-    Return a DiGraph ready for visualization, with good looking edge labels.
+    Return a ``DiGraph`` ready for visualization, with good-looking edge labels.
     
-    ``G`` is expected to be a DiGraph with numerical edge labels. The value of
+    ``G`` is expected to be a ``DiGraph`` with numerical edge labels. The value of
     ``alphabet_type`` decides whether these labels will appear as `a_1,...,a_r`
-    (``alphabet_type='123'``) or as `a,b,c,...,z` (``alphabet_type='abc'``)`.
-    ``visu_tool`` determines the appropriate format to deal with
-    the ``plot`` method for graphs (``visu_tool='plot'``) or for Sébastien Labbé's
+    (``alphabet_type='123'``) or as `a,b,c,...,z` (``alphabet_type='abc'``)`. The argument
+    ``visu_tool`` prepares the usage of the ``plot`` method for graphs (``visu_tool='plot'``) or of Sébastien Labbé's
     ``TikzPicture`` method (``visu_tool='tikz'``). 
         
     INPUT:
 
-        - ``G`` -- DiGraph
-        - ``alphabet_type`` -- string, which can be either `abc` or `123`
-        - ``visu_tool`` -- string, which can be either `plot` or `tikz`
+        - ``G`` -- ``DiGraph``
+
+        - ``alphabet_type`` -- string, which can be either ``'abc'`` or ``'123'``
+
+        - ``visu_tool`` -- string, which can be either ``'plot'`` or ``'tikz'``
 
     OUTPUT: 
 
-        - DiGraph
+        - ``DiGraph``
 
     EXAMPLES::
     
@@ -1157,20 +1170,21 @@ def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz'):
 
 def show_rooted_graph(G,base_vertex=0):
     r"""
-    Show this rooted graph, emphasizing its base vertex, using the ``plot`` method.
+    Show this rooted ``DiGraph``, emphasizing its base vertex, using the ``graph.plot`` method.
     
-    ``G`` is expected to be a DiGraph with at least one vertex, with a distinguished
+    ``G`` is expected to be a ``DiGraph`` with at least one vertex, with a distinguished
     ``base_vertex``. The ``graph.plot`` function is used to show ``G``.
-    The declared base_vertex is colored green, the others are colored white.
+    The declared ``base_vertex`` is colored green, the other vertices are colored white.
         
     INPUT:
 
-        - ``G`` -- DiGraph
+        - ``G`` -- ``DiGraph``
+
         - ``base_vertex`` -- an object which is a vertex of ``G``
 
     OUTPUT: 
 
-        - A graphics object
+        - A ``graphics`` object
 
     EXAMPLES ::
     

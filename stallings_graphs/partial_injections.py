@@ -1,19 +1,24 @@
 # -*- coding: utf-8 -*-
 r"""
-Partial injections
+The class ``PartialInjection`` is meant to represent partial injections on a set of the form `[0..(n-1)]`.
 
-Intended to be partial injections maps on a finite set of the form [0..n-1]
-
-This file contains the definition of the class PartialInjection and methods for this class.
+The representation of a ``PartialInjection`` is the list of images of `0,\dots,n-1`, in that order, with ``None`` in places where the partial injection is not defined.
 
 Methods implemented in this file:
-definition of a PartialInjection from its list of images
-random instance
-size -- the length of list_of_images
-domain size -- the number of entries different from None
-inverse_partial_injection
-is_permutation
-orbit_decomposition
+
+- definition of a ``PartialInjection`` from its list of images
+
+- random instance
+
+- ``size`` -- the length of the list of images (that is, the integer `n` mentioned above)
+
+- ``domain_size`` -- the number of entries different from ``None``
+
+- ``inverse_partial_injection``
+
+- ``is_permutation``
+
+- ``orbit_decomposition``
 
 
 
@@ -48,13 +53,13 @@ from partial_injections_misc import *
 
 class PartialInjection(SageObject):
     r"""
-    Define the class PartialInjection.
+    Define the class ``PartialInjection``.
     
-    The representation of a PartialInjection is a list of length n, whose entries are either elements of
-    range(n) without any repetition, or None (the list of images of the elements of range(n)). The integer n is
-    seen as the size of the PartialInjection.
+    The representation of a ``PartialInjection`` is a list of length `n`, whose entries are either elements of
+    `range(n)` without any repetition, or ``None`` (the list of images of the elements of ``range(n)``). The integer `n` is
+    seen as the size of the ``PartialInjection``.
     
-    A PartialInjection can be created from
+    A ``PartialInjection`` can be created from
     
     - a list (its list of images)
     
@@ -80,10 +85,10 @@ class PartialInjection(SageObject):
 
     def __init__(self, list_of_images, check=False):
         r"""
-        Creates a PartialInjection by specifying the list of images of [0..n-1].
+        Create a ``PartialInjection`` by specifying the list of images of `[0..n-1]`.
         
         This list ``list_of_images``, if it has length `n`, is expected to have entries that are either
-        elements of [0..n-1], without any repetition, or None. This property is verified
+        elements of `[0..n-1]`, without any repetition, or ``None``. This property is verified
         in ``__init__`` if ``check`` is set to ``True``.
         The empty list is acceptable: it represents the (unique) map from the empty
         set into itself.
@@ -97,7 +102,7 @@ class PartialInjection(SageObject):
 
         OUTPUT:
 
-        - an object of class PartialInjection.
+        - an object of class ``PartialInjection``
 
         EXAMPLES::
             
@@ -128,14 +133,14 @@ class PartialInjection(SageObject):
     
     def __repr__(self):
         r"""
-        Return a description of this PartialInjection.
+        Return a description of this ``PartialInjection``.
         
         The description consists of its size and the size of its domain (that is:
-        the number of entries different from None).
+        the number of entries different from ``None``).
         
         INPUT:
 
-        - ``self`` -- an object of the class PartialInjection.
+        - ``self`` -- an object of class ``PartialInjection``.
 
         OUTPUT:
 
@@ -156,21 +161,20 @@ class PartialInjection(SageObject):
     
     def __eq__(self, other):
         r"""
-        Return whether these two PartialInjections are equal.
+        Return whether these two ``PartialInjection`` objects are equal.
         
-        ``other`` is expected to be, like ``self``, an objection of class PartialInjection. This is verified
-        by the method. An error message is given if that is not the case. Two PartialInjections are equal when
-        their list_of_images are equal
-        ``other``
+        ``other`` is expected to be, like ``self``, an object of class ``PartialInjection``, a ``ValueError``is raised
+        if that is not the case. Two ``PartialInjection``objects are equal when their ``list_of_images`` are equal
 
         INPUT:
 
-        - ``self`` -- a PartialInjection
-        - ``other`` -- a PartialInjection
+        - ``self`` -- ``PartialInjection``
+
+        - ``other`` -- `PartialInjection``
         
         OUTPUT:
 
-        - a boolean
+        - boolean
         
         EXAMPLES ::
             
@@ -205,19 +209,20 @@ class PartialInjection(SageObject):
 
     def size(self):
         r"""
-        Return the size of this PartialInjection.
+        Return the size of this ``PartialInjection``.
         
-        The size of a PartialInjection is the length of the list that represents it.
+        The size of a ``PartialInjection`` is the length of the list that represents it.
     
         INPUT:
 
-        - ``self`` -- a PartialInjection
+        - ``self`` -- ``PartialInjection``
         
         OUTPUT:
 
-        - an integer
+        - integer
         
         EXAMPLES::
+        
             sage: from stallings_graphs import PartialInjection
             sage: L = [0,3,None,2,4,None]
             sage: p = PartialInjection(L)
@@ -230,20 +235,21 @@ class PartialInjection(SageObject):
     
     def domain_size(self):
         r"""
-        Return the size of the domain of this PartialInjection.
+        Return the size of the domain of this ``PartialInjection``.
         
         Computes the size of the domain of this partial injection. If it has size `n`, its domain size
-        is the number of elements of `range(n)` with an image, that is, `n` minus the number of 'None'.
+        is the number of elements of `range(n)` with an image, that is, `n - \ell`, where `\ell` is the number of ``None``.
         
         INPUT:
 
-        - ``self`` -- a PartialInjection
+        - ``self`` -- ``PartialInjection``
         
         OUTPUT:
 
-        - an integer
+        - integer
         
         EXAMPLES::
+        
             sage: from stallings_graphs import PartialInjection
             sage: L = [0,3,None,2,4,None]
             sage: p = PartialInjection(L)
@@ -257,17 +263,18 @@ class PartialInjection(SageObject):
 
     def inverse_partial_injection(self):
         r"""
-        Return the inverse of a partial injection.
+        Return the inverse of a ``PartialInjection``.
     
         INPUT:
 
-        - ``self`` -- a PartialInjection
+        - ``self`` -- ``PartialInjection``
         
         OUTPUT:
 
-        - a PartialInjection
+        - a ``PartialInjection``
         
         EXAMPLES::
+        
             sage: from stallings_graphs import PartialInjection
             sage: p = PartialInjection([6, None, 5, 0, 11, 2, None, 3, 9, 1, 7, 10])
             sage: q = p.inverse_partial_injection()
@@ -285,13 +292,13 @@ class PartialInjection(SageObject):
 
     def is_permutation(self):
         r"""
-        Return whether whether a partial injection is a permutation.
+        Return whether whether a ``PartialInjection`` is a permutation.
         
         A partial injection is a permutation if and only if its domain size is equal to its size.
 
         INPUT:
 
-        - ``self`` -- a PartialInjection
+        - ``self`` -- ``PartialInjection``
         
         OUTPUT:
 
@@ -315,18 +322,18 @@ class PartialInjection(SageObject):
     
     def orbit_decomposition(self):
         r"""
-        Return the orbit decomposition of a partial injection.
+        Return the orbit decomposition of a ``PartialInjection``.
         
-        A partial injection admits a unique decomposition into its 'maximal orbits': a list of sequences
+        A partial injection admits a unique decomposition into its `\textit{maximal orbits}`: a list of sequences
         and a list of cycles. The particular case of a permutation is that where each orbit is a cycle.
             
         INPUT:
 
-        - ``self`` -- a PartialInjection
+        - ``self`` -- ``PartialInjection``
         
         OUTPUT:
 
-        - an List of Lists
+        - List of Lists
         
         EXAMPLES::
             
@@ -363,24 +370,25 @@ class PartialInjection(SageObject):
     @staticmethod
     def random_instance(size,statistics=False):
         r"""
-        Returns a randomly chosen PartialInjection of this size.
+        Returns a randomly chosen ``PartialInjection`` of given ``size``.
         
         ``size`` is expected to be a positive integer. If ``statistics`` is set to ``True``,
         the method also returns the number of orbits of the partial injection that are sequences.
-        This number is expected to be `\sqrt n`, with standard deviation `o(\sqrt n)`, where `n = size`.
+        This number is expected to be asymptotically equivalent to `\sqrt n`, with standard deviation `o(\sqrt n)`, where `n` is equal to ``size``.
     
         INPUT:
 
         - ``size`` -- integer
-        - ``statistics`` -- a boolean, default value False
 
-        OUTPUT: if verbose = False
+        - ``statistics`` -- boolean
 
-        - an object of the class FinitelyGeneratedSubgroup
+        OUTPUT: if ``statistics = False``:
+
+        - an object of the class ``PartialInjection``
         
-        otherwise
+        otherwise:
         
-        - a tuple of an integer and an object of the class FinitelyGeneratedSubgroup
+        - a pair of an integer and an object of class ``PartialInjection``
 
         EXAMPLES::
         
@@ -398,9 +406,10 @@ class PartialInjection(SageObject):
         ALGORITHM:
         
             Tha algorithm implemented here is that in [Bassino, Nicaud, Weil. Random generation of finitely
-            generated subgroups of a free group, International Journal of Algebra and Computation 18 (2008) 1-31]
-            It performs in linear time (except for a preprocessing which is cached).
+            generated subgroups of a free group, International Journal of Algebra and Computation 18 (2008) 1-31].
+            It performs in linear time, except for a preprocessing which is cached.
         """
+        
     # first: produce two lists, namely the list of sizes of cycle
     # components and the list of sizes of stick components
         n0 = size

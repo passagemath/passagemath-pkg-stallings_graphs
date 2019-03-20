@@ -1,6 +1,6 @@
 .. nodoctest
 
-Ancillary functions about Partial Injections
+Ancillary functions about partial injections
 ============================================
 
 .. automodule:: stallings_graphs.partial_injections_misc
