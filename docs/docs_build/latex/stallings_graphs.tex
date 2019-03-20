@@ -67,7 +67,7 @@
 
 
 \title{stallings\_graphs Documentation}
-\date{Mar 19, 2019}
+\date{Mar 20, 2019}
 \release{0.1}
 \author{Pascal Weil}
 \newcommand{\sphinxlogo}{\vbox{}}
@@ -1277,9 +1277,7 @@ EXAMPLES:
 
 \section{Ancillary functions about words}
 \label{\detokenize{about_words:module-stallings_graphs.about_words}}\label{\detokenize{about_words:ancillary-functions-about-words}}\label{\detokenize{about_words::doc}}\index{stallings\_graphs.about\_words (module)}
-Methods used by the class FinitelyGeneratedSubgroup.
-
-These methods deal with words in the context of group theory.
+The methods for the class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} use a number of ancillary functions. These are the functions which deal with words (actually, objects of class \sphinxcode{\sphinxupquote{Word}}) in the context of group theory.
 
 A word is a string of characters from either a numerical or an alphabetical set
 of letters: \sphinxcode{\sphinxupquote{alphabet\_type='123'}} or \sphinxcode{\sphinxupquote{'abc'}}
@@ -1287,21 +1285,31 @@ of letters: \sphinxcode{\sphinxupquote{alphabet\_type='123'}} or \sphinxcode{\sp
 \sphinxcode{\sphinxupquote{alphabet\_type='123'}}: The positive letters form an interval \([1,r]\). Their inverses (aka
 negative letters) are the corresponding negative integers. The symmetrized
 alphabet is the union of positive and negative letters (zero is NOT a letter).
-The rank of a word is the maximal absolute value of a letter occurring in the word.
-When represented in a (say LaTeX) file (.tex, .pdf), the letters are written
-\$a\_i\$.
+The \(\textit{rank}\) of a word is the maximal absolute value of a letter occurring in the word.
+When represented in a (say LaTeX) file (\sphinxcode{\sphinxupquote{.tex}}, \sphinxcode{\sphinxupquote{.pdf}}), the letters are written
+\(a_i\).
 
-\sphinxcode{\sphinxupquote{alphabet\_type='abc'}}: positive letters are lower case (at most 26 letters, \sphinxcode{\sphinxupquote{a:z}})
-and their inverses are the corresponding upper case letters (\sphinxcode{\sphinxupquote{A:Z}}).
+\sphinxcode{\sphinxupquote{alphabet\_type='abc'}}: positive letters are lower case (at most 26 letters, \(a\):\(z\))
+and their inverses are the corresponding upper case letters (\(A\):\(Z\)).
 
-Contains functions to
-- translate a word or a list of words from one \sphinxcode{\sphinxupquote{alphabet\_type}} to the other
-- test whether a word of alphabet\_type ‘123’ is (freely) reduced or
-cyclically reduced
-- freely reduce a word of alphabet\_type ‘123’
-- computes the cyclic reduction of a word of alphabet\_type ‘123’
-- produce a random word of alphabet\_type ‘123’ of given length on a
-given alphabet (given positive integer r)
+We have functions to:
+\begin{itemize}
+\item {} 
+translate a word or a list of words from one \sphinxcode{\sphinxupquote{alphabet\_type}} to the other
+
+\item {} 
+test whether a word of \sphinxcode{\sphinxupquote{alphabet\_type '123'}} is (freely) reduced or cyclically reduced
+
+\item {} 
+freely reduce a word of \sphinxcode{\sphinxupquote{alphabet\_type '123'}}
+
+\item {} 
+computes the cyclic reduction of a word of \sphinxcode{\sphinxupquote{alphabet\_type '123'}}
+
+\item {} 
+produce a random word of \sphinxcode{\sphinxupquote{alphabet\_type '123'}} of given length on an alphabet of given rank (given a positive integer \(r\)).
+
+\end{itemize}
 
 EXAMPLES:
 
@@ -1325,8 +1333,7 @@ EXAMPLES:
 AUTHOR:
 \begin{itemize}
 \item {} 
-Pascal WEIL (2018-06-09): initial version
-CNRS, Univ. Bordeaux, LaBRI \textless{}\sphinxhref{mailto:pascal.weil@cnrs.fr}{pascal.weil@cnrs.fr}\textgreater{}
+Pascal WEIL, CNRS, Univ. Bordeaux, LaBRI \textless{}\sphinxhref{mailto:pascal.weil@cnrs.fr}{pascal.weil@cnrs.fr}\textgreater{} (2018-06-09): initial version.
 
 \end{itemize}
 \index{alphabetic\_inverse() (in module stallings\_graphs.about\_words)}
@@ -1335,7 +1342,7 @@ CNRS, Univ. Bordeaux, LaBRI \textless{}\sphinxhref{mailto:pascal.weil@cnrs.fr}{p
 \phantomsection\label{\detokenize{about_words:stallings_graphs.about_words.alphabetic_inverse}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_words.}}\sphinxbfcode{\sphinxupquote{alphabetic\_inverse}}}{\emph{x}}{}
 Return the inverse of an alphabetic letter.
 
-\(x\) is expected to be a character in a:z or A:Z. Taking the inverse toggles between
+\(x\) is expected to be a character in \(a\):\(z\) or \(A\):\(Z\). Taking the inverse toggles between
 upper and lower case letters.
 
 INPUT:
@@ -1371,14 +1378,14 @@ EXAMPLES:
 \phantomsection\label{\detokenize{about_words:stallings_graphs.about_words.cyclic_reduction_of_a_word}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_words.}}\sphinxbfcode{\sphinxupquote{cyclic\_reduction\_of\_a\_word}}}{\emph{u}}{}
 Return the elements of the cyclically reduced decomposition of this word.
 
-\(u\) is expected to be a Word on a numerical alphabet. The cyclically reduced
-decomposition of \(u\) is the pair of Words \((v,w)\) such that \(v\) is cyclically reduced
+\(u\) is expected to be a \sphinxcode{\sphinxupquote{Word}} on a numerical alphabet. The cyclically reduced
+decomposition of \(u\) is the pair of Words \((v,w)\) such that \(v\) is cyclically reduced,
 and \(u = w^{-1}vw\).
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{w}} \textendash{} Word
+\sphinxcode{\sphinxupquote{w}} \textendash{} \sphinxcode{\sphinxupquote{Word}}
 
 \item {} 
 \sphinxcode{\sphinxupquote{check}} \textendash{} boolean
@@ -1388,7 +1395,7 @@ INPUT:
 OUTPUT:
 \begin{itemize}
 \item {} 
-Word
+pair of objects of class \sphinxcode{\sphinxupquote{Word}}
 
 \end{itemize}
 
@@ -1438,15 +1445,15 @@ EXAMPLES
 \phantomsection\label{\detokenize{about_words:stallings_graphs.about_words.free_group_reduction}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_words.}}\sphinxbfcode{\sphinxupquote{free\_group\_reduction}}}{\emph{w}, \emph{check=False}}{}
 Return the reduced word that is equivalent to this word.
 
-\(w\) is expected to be a Word on a numerical alphabet. The option \sphinxcode{\sphinxupquote{check = True}}
-verifies that it is the case. The reduced word equivalent to a word \(w\) is obtained
+\(w\) is expected to be a \sphinxcode{\sphinxupquote{Word}} on a numerical alphabet. The option \sphinxcode{\sphinxupquote{check = True}}
+verifies that this is the case. The reduced word equivalent to a word \(w\) is obtained
 from \(w\) by repeatedly deleting pairs of consecutive letters which are mutually
 inverse.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{w}} \textendash{} Word
+\sphinxcode{\sphinxupquote{w}} \textendash{} \sphinxcode{\sphinxupquote{Word}}
 
 \item {} 
 \sphinxcode{\sphinxupquote{check}} \textendash{} boolean
@@ -1456,7 +1463,7 @@ INPUT:
 OUTPUT:
 \begin{itemize}
 \item {} 
-Word
+\sphinxcode{\sphinxupquote{Word}}
 
 \end{itemize}
 
@@ -1483,17 +1490,17 @@ automaton.
 \phantomsection\label{\detokenize{about_words:stallings_graphs.about_words.group_inverse}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_words.}}\sphinxbfcode{\sphinxupquote{group\_inverse}}}{\emph{w}, \emph{alphabet\_type='123'}, \emph{check=False}}{}
 Return the (free group) inverse of a word.
 
-\(w\) is expected to be a Word on a numerical or letter alphabet, depending on the value
+\(w\) is expected to be a \sphinxcode{\sphinxupquote{Word}} on a numerical or letter alphabet, depending on the value
 of \sphinxcode{\sphinxupquote{alphabet\_type}}. Its inverse is obtained in reading \(w\) in reverse order and replacing
-each letter by its inverse. If \sphinxcode{\sphinxupquote{check}} is set to \sphinxcode{\sphinxupquote{True}}, is\_valid\_Word is run on \(w\).
+each letter by its inverse. If \sphinxcode{\sphinxupquote{check}} is set to \sphinxcode{\sphinxupquote{True}}, \sphinxcode{\sphinxupquote{is\_valid\_Word}} is run on \(w\).
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{w}} \textendash{} Word
+\sphinxcode{\sphinxupquote{w}} \textendash{} \sphinxcode{\sphinxupquote{Word}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} string, which must be either ‘abc’ or ‘123’
+\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} string, which must be either \sphinxcode{\sphinxupquote{'abc'}} or \sphinxcode{\sphinxupquote{'123'}}
 
 \end{itemize}
 
@@ -1575,14 +1582,14 @@ EXAMPLES:
 \phantomsection\label{\detokenize{about_words:stallings_graphs.about_words.is_cyclically_reduced}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_words.}}\sphinxbfcode{\sphinxupquote{is\_cyclically\_reduced}}}{\emph{w}, \emph{check=False}}{}
 Return whether this word is cyclically reduced.
 
-\(w\) is expected to be a Word on a numerical alphabet. The option \sphinxcode{\sphinxupquote{check}} verifies
+\(w\) is expected to be a \sphinxcode{\sphinxupquote{Word}} on a numerical alphabet. The option \sphinxcode{\sphinxupquote{check}} verifies
 that it is the case. A word is cyclically reduced if it is reduced and its first and
 last letters are not mutually inverse.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{w}} \textendash{} Word
+\sphinxcode{\sphinxupquote{w}} \textendash{} \sphinxcode{\sphinxupquote{Word}}
 
 \item {} 
 \sphinxcode{\sphinxupquote{check}} \textendash{} boolean
@@ -1595,18 +1602,22 @@ OUTPUT:
 boolean
 
 \end{itemize}
-\begin{description}
-\item[{EXAMPLES ::}] \leavevmode
-sage: from stallings\_graphs.about\_words import is\_cyclically\_reduced
-sage: w = Word({[}3,1,-2,-2,5,-3{]})
-sage: is\_cyclically\_reduced(w)
-False
 
-sage: u = Word({[}3,1,-2,-2,5,3{]})
-sage: is\_cyclically\_reduced(u)
-True
+EXAMPLES
 
-\end{description}
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}words} \PYG{k+kn}{import} \PYG{n}{is\PYGZus{}cyclically\PYGZus{}reduced}
+\PYG{g+gp}{sage: }\PYG{n}{w} \PYG{o}{=} \PYG{n}{Word}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{5}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{is\PYGZus{}cyclically\PYGZus{}reduced}\PYG{p}{(}\PYG{n}{w}\PYG{p}{)}
+\PYG{g+go}{False}
+
+\PYG{g+go}{::}
+
+\PYG{g+gp}{sage: }\PYG{n}{u} \PYG{o}{=} \PYG{n}{Word}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{5}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{is\PYGZus{}cyclically\PYGZus{}reduced}\PYG{p}{(}\PYG{n}{u}\PYG{p}{)}
+\PYG{g+go}{True}
+\end{sphinxVerbatim}
 
 \end{fulllineitems}
 
@@ -1616,14 +1627,14 @@ True
 \phantomsection\label{\detokenize{about_words:stallings_graphs.about_words.is_reduced}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_words.}}\sphinxbfcode{\sphinxupquote{is\_reduced}}}{\emph{w}, \emph{check=False}}{}
 Return whether this word is a reduced.
 
-\(w\) is expected to be a Word on a numerical alphabet. A word \(w\) is reduced (in the
+\(w\) is expected to be a \sphinxcode{\sphinxupquote{Word}} on a numerical alphabet. A word \(w\) is reduced (in the
 group-theoretic sense) if it does not contain consecutive letters which are
 mutually inverse. The option \sphinxcode{\sphinxupquote{check}} verifies whether \(w\) is a valid Word.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{w}} \textendash{} Word
+\sphinxcode{\sphinxupquote{w}} \textendash{} \sphinxcode{\sphinxupquote{Word}}
 
 \item {} 
 \sphinxcode{\sphinxupquote{check}} \textendash{} boolean
@@ -1636,18 +1647,22 @@ OUTPUT:
 boolean
 
 \end{itemize}
-\begin{description}
-\item[{EXAMPLES ::}] \leavevmode
-sage: from stallings\_graphs.about\_words import is\_reduced
-sage: w = Word({[}3,1,-2,-2,5,-3{]})
-sage: is\_reduced(w)
-True
 
-sage: u = Word({[}3,1,-2,2,5,-3{]})
-sage: is\_reduced(u)
-False
+EXAMPLES
 
-\end{description}
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}words} \PYG{k+kn}{import} \PYG{n}{is\PYGZus{}reduced}
+\PYG{g+gp}{sage: }\PYG{n}{w} \PYG{o}{=} \PYG{n}{Word}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{5}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{is\PYGZus{}reduced}\PYG{p}{(}\PYG{n}{w}\PYG{p}{)}
+\PYG{g+go}{True}
+
+\PYG{g+go}{::}
+
+\PYG{g+gp}{sage: }\PYG{n}{u} \PYG{o}{=} \PYG{n}{Word}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{5}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{is\PYGZus{}reduced}\PYG{p}{(}\PYG{n}{u}\PYG{p}{)}
+\PYG{g+go}{False}
+\end{sphinxVerbatim}
 
 \end{fulllineitems}
 
@@ -1655,18 +1670,18 @@ False
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_words:stallings_graphs.about_words.is_valid_Word}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_words.}}\sphinxbfcode{\sphinxupquote{is\_valid\_Word}}}{\emph{w}, \emph{alphabet\_type='123'}}{}
-Return whether a Word is valid, in the sense of having a consistent alphabet.
+Return whether a \sphinxcode{\sphinxupquote{Word}} is valid, in the sense of having a consistent alphabet.
 
-\(w\) is expected to be a Word. It is valid if all its letters are non-zero integers
-if \sphinxcode{\sphinxupquote{alphabet\_type='123'}}; or are in a:z+A:Z if \sphinxcode{\sphinxupquote{alphabet\_type='abc'}}.
+\(w\) is expected to be a \sphinxcode{\sphinxupquote{Word}}. It is \(\textit{valid}\) if all its letters are non-zero integers
+if \sphinxcode{\sphinxupquote{alphabet\_type='123'}}; or are in \(a\):\(z\) \(+\) \(A\):\(Z\) if \sphinxcode{\sphinxupquote{alphabet\_type='abc'}}.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{w}} \textendash{} Word
+\sphinxcode{\sphinxupquote{w}} \textendash{} \sphinxcode{\sphinxupquote{Word}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} string, which must be either ‘abc’ or ‘123’
+\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} string, which must be either \sphinxcode{\sphinxupquote{'abc'}} or \sphinxcode{\sphinxupquote{'123'}}
 
 \end{itemize}
 
@@ -1703,18 +1718,18 @@ EXAMPLES:
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_words:stallings_graphs.about_words.is_valid_list_of_Words}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_words.}}\sphinxbfcode{\sphinxupquote{is\_valid\_list\_of\_Words}}}{\emph{L}, \emph{alphabet\_type='123'}}{}
-Return whether a list of Words is valid, in the sense of the is\_valid\_Word method.
+Return whether a list of \sphinxcode{\sphinxupquote{Word{}`{}`s is valid, in the sense of {}`{}`is\_valid\_Word}}.
 
-\(L\) is expected to be a list of Words. It is valid if all its components satisfy
-is\_valid\_Word.
+\(L\) is expected to be a list of objects of class \sphinxcode{\sphinxupquote{Word}}. It is valid if all its components satisfy
+\sphinxcode{\sphinxupquote{is\_valid\_Word}}.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{L}} \textendash{} List
+\sphinxcode{\sphinxupquote{L}} \textendash{} \sphinxcode{\sphinxupquote{List}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} string, which must be either ‘abc’ or ‘123’
+\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} string, which must be either \sphinxcode{\sphinxupquote{'abc'}} or \sphinxcode{\sphinxupquote{'123'}}
 
 \end{itemize}
 
@@ -1758,7 +1773,7 @@ INPUT:
 OUTPUT:
 \begin{itemize}
 \item {} 
-the list of integers from \(-1`to `-r\)
+the list of integers from \(-1\) to \(-r\)
 
 \end{itemize}
 
@@ -1791,7 +1806,7 @@ INPUT:
 OUTPUT:
 \begin{itemize}
 \item {} 
-the list \(range(r)\)
+the list \sphinxcode{\sphinxupquote{range(r)}}
 
 \end{itemize}
 
@@ -1848,20 +1863,20 @@ EXAMPLES:
 Return a random letter in the symmetric alphabet of this size.
 
 \(r\) is expected to be a positive integer. The symmetric alphabet of size \(r\)
-is the set of non-zero integer between \(-r\) and \(r\). The probability distribution is
+is the set of non-zero integers between \(-r\) and \(r\). The probability distribution is
 uniform.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{r}} \textendash{} Integer
+\sphinxcode{\sphinxupquote{r}} \textendash{} integer
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-Integer
+integer
 
 \end{itemize}
 
@@ -1889,17 +1904,17 @@ inverse. The probability distribution is uniform.
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{n}} \textendash{} Integer
+\sphinxcode{\sphinxupquote{n}} \textendash{} integer
 
 \item {} 
-\sphinxcode{\sphinxupquote{r}} \textendash{} Integer
+\sphinxcode{\sphinxupquote{r}} \textendash{} integer
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-Word
+\sphinxcode{\sphinxupquote{Word}}
 
 \end{itemize}
 
@@ -1927,17 +1942,17 @@ reduced. The probability distribution is uniform.
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{n}} \textendash{} Integer
+\sphinxcode{\sphinxupquote{n}} \textendash{} integer
 
 \item {} 
-\sphinxcode{\sphinxupquote{r}} \textendash{} Integer
+\sphinxcode{\sphinxupquote{r}} \textendash{} integer
 
 \end{itemize}
 
 OUTPUT:
 \begin{itemize}
 \item {} 
-Word
+\sphinxcode{\sphinxupquote{Word}}
 
 \end{itemize}
 
@@ -1956,19 +1971,19 @@ EXAMPLES
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_words:stallings_graphs.about_words.rank}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_words.}}\sphinxbfcode{\sphinxupquote{rank}}}{\emph{w}, \emph{check=False}}{}
-Return the least rank of a free group containing this Word.
+Return the least rank of a free group containing this \sphinxcode{\sphinxupquote{Word}}.
 
-\(w\) is expected to be a Word on a numerical alphabet. The least rank of a free group
-containing \(w`is the max of the positive values of its letters. If ``check`\) is \sphinxcode{\sphinxupquote{True}},
+\(w\) is expected to be a \sphinxcode{\sphinxupquote{Word}} on a numerical alphabet. The least rank of a free group
+containing \(w\) is the max of the positive values of its letters. If \sphinxcode{\sphinxupquote{check}} is \sphinxcode{\sphinxupquote{True}},
 \sphinxcode{\sphinxupquote{is\_valid\_Word(w,alphabet\_type='123')}} is run.
 
 INPUT:
 \begin{itemize}
 \item {} 
-\sphinxcode{\sphinxupquote{w}} \textendash{} Word
+\sphinxcode{\sphinxupquote{w}} \textendash{} \sphinxcode{\sphinxupquote{Word}}
 
 \item {} 
-\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} string, which must be either ‘abc’ or ‘123’
+\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} string, which must be either \sphinxcode{\sphinxupquote{'abc'}} or \sphinxcode{\sphinxupquote{'123'}}
 
 \end{itemize}
 
@@ -2007,7 +2022,7 @@ INPUT:
 OUTPUT:
 \begin{itemize}
 \item {} 
-the list of integers from \(1\) to \(r\) and from \(-1`to `-r\)
+the list of integers from \(1\) to \(r\) and from \(-1\) to \(-r\)
 
 \end{itemize}
 
@@ -2026,10 +2041,10 @@ EXAMPLES:
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_words:stallings_graphs.about_words.translate_alphabetic_Word_to_numeric}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_words.}}\sphinxbfcode{\sphinxupquote{translate\_alphabetic\_Word\_to\_numeric}}}{\emph{w}}{}
-Return the numerical equivalent of a word of \(alphabet_type = 'abc'\).
+Return the numerical equivalent of a \sphinxcode{\sphinxupquote{Word}} of \sphinxcode{\sphinxupquote{alphabet\_type = 'abc'}}.
 
-\(w\) is expected to be a Word on alphabet a:z+A:Z. The output is a Word
-on alphabet \{+/-1, …, +/-26\}.
+\(w\) is expected to be a \sphinxcode{\sphinxupquote{Word}} on alphabet \(a\):\(z\) \(+\) \(A\):\(Z\). The output is a \sphinxcode{\sphinxupquote{Word}}
+on alphabet \(\{\pm 1, ..., \pm 26\}\).
 
 INPUT:
 \begin{itemize}
@@ -2060,10 +2075,10 @@ EXAMPLES:
 
 \begin{fulllineitems}
 \phantomsection\label{\detokenize{about_words:stallings_graphs.about_words.translate_character_to_numeric}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_words.}}\sphinxbfcode{\sphinxupquote{translate\_character\_to\_numeric}}}{\emph{x}}{}
-Return the numeric equivalent of a character in a:z or A:Z.
+Return the numeric equivalent of a character in \(a\):\(z\) or \(A\):\(Z\).
 
-\(x\) is expected to be a character in a:z or A:Z. The numeric equivalent is
-1-26 for a-z and the opposite for A:Z.
+\(x\) is expected to be a character in \(a\):\(z\) or \(A\):\(Z\). The numeric equivalent is
+1-26 for \(a\):\(z\) and the opposite for \(A\):\(Z\).
 
 INPUT:
 \begin{itemize}
@@ -2098,8 +2113,8 @@ EXAMPLES:
 \phantomsection\label{\detokenize{about_words:stallings_graphs.about_words.translate_numeric_Word_to_alphabetic}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_words.}}\sphinxbfcode{\sphinxupquote{translate\_numeric\_Word\_to\_alphabetic}}}{\emph{w}}{}
 Return the alphabetic equivalent of a numeric word.
 
-\(w\) is expected to be a Word on a numerical alphabet \{+/-1, …, +/-26\}. The output
-is a Word on alphabet a:z+A:Z.
+\(w\) is expected to be a \sphinxcode{\sphinxupquote{Word}} on a numerical alphabet \(\{\pm 1, \dots, \pm 26\}\). The output
+is a Word on alphabet  \(a\):\(z\) \(+\) \(A\):\(Z\).
 
 INPUT:
 \begin{itemize}

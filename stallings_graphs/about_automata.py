@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 r"""
-Methods used by the class FinitelyGeneratedSubgroup.
-
-These methods deal with automata in the context of group theory.
+The methods for the class ``FinitelyGeneratedSubgroup`` use a number of ancillary functions. These are the functions which deal with graphs and automata, in the context of group theory.
 
 A word is a string of characters from either a numerical or an alphabetical set
 of letters: ``alphabet_type='123'`` or ``'abc'``
@@ -10,32 +8,46 @@ of letters: ``alphabet_type='123'`` or ``'abc'``
 ``alphabet_type='123'``: The positive letters form an interval `[1,r]`. Their inverses (aka
 negative letters) are the corresponding negative integers. The symmetrized
 alphabet is the union of positive and negative letters (zero is NOT a letter).
-The rank of a word is the maximal absolute value of a letter occurring in the word.
-When represented in a (say LaTeX) file (.tex, .pdf), the letters are written
-$a_i$.
+The `\textit{rank}` of a word is the maximal absolute value of a letter occurring in the word.
+When represented in a (say LaTeX) file (``.tex``, ``.pdf``), the letters are written
+`a_i`.
 
-``alphabet_type='abc'``: positive letters are lower case (at most 26 letters, ``a:z``)
-and their inverses are the corresponding upper case letters (``A:Z``).
+``alphabet_type='abc'``: positive letters are lower case (at most 26 letters, `a`:`z`)
+and their inverses are the corresponding upper case letters (`A`:`Z`).
 
-Automata are DiGraphs whose labels are positive letters (always numerical).
-When they are represented in a (say LaTeX) file (.tex, .pdf),
-``alphabet_type='abc'`` leads to edge labels in (``a:z``) and ``alphabet_type='123'`` leads
-to edge labels of the form `a_i`.
+Automata are objects of class ``DiGraph`` whose edge labels are positive letters (always numerical).
+When automata are visualized, the value of ``alphabet_type`` determines how these edge labels will appear. In most cases, the vertex set of a ``DiGraph`` is a set of integers, usually of the form `[0..n]`.
 
-Contains functions to
-- computes the bouquet of a list of Words (of alphabet_type '123' or 'abc')
-- extracts from a DiGraph the list of transitions, determines whether it is
-deterministic and in that case, computes the transition functions
-- extracts from a folded DiGraph the corresponding tuples of partial injections
-- relabel vertices, permute the names of two vertices, normalize its vertex set (so it is [0..n])
-- computes the image of a word in a DiGraph (used for conjugacy)
+We have functions to:
+
+- compute the bouquet of a list of ``Word`` (of ``alphabet_type`` ``'123'`` or ``'abc'``)
+
+- extract from a ``DiGraph`` the list of its transitions (one for each letter labeling an edge)
+
+- determine whether a ``DiGraph`` is deterministic and in that case, compute the transition functions (one for each letter labeling an edge)
+
+- determine whether a ``DiGraph`` is folded and in that case, compute the corresponding tuple of partial injections (objects of class ``PartialInjection``)
+
+- relabel vertices
+
+- permute the names of two vertices
+
+- normalize its vertex set (so it is `[0..n]`)
+
+- compute the image of a word in a ``DiGraph``
+
 - compute a spanning tree
-- prune or cyclically reduce a DiGraph
-- computes the fibered product of two DiGraphs
-- modifies a rooted DiGraph to be visualized using TikzPicture with alphabet
-type '123' or 'abc'
-- shows a rooted DiGraph (using plot), with the root in a different color
-(interesting only for smallish graphs)
+
+- prune a ``DiGraph``
+
+- cyclically reduce a ``DiGraph``
+
+- compute the fibered product of two objects of class ``DiGraph``
+
+- prepare a rooted ``DiGraph`` to be visualized using ``TikzPicture`` with ``alphabet
+type`` ``'123'`` or ``'abc'``
+
+- show a rooted ``DiGraph`` (using ``graph.plot``), with the root in a different color
 
 EXAMPLES::
 

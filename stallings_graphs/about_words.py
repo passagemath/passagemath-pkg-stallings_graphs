@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 r"""
-Methods used by the class FinitelyGeneratedSubgroup.
-
-These methods deal with words in the context of group theory.
+The methods for the class ``FinitelyGeneratedSubgroup`` use a number of ancillary functions. These are the functions which deal with words (actually, objects of class ``Word``) in the context of group theory.
 
 A word is a string of characters from either a numerical or an alphabetical set
 of letters: ``alphabet_type='123'`` or ``'abc'``
@@ -10,21 +8,24 @@ of letters: ``alphabet_type='123'`` or ``'abc'``
 ``alphabet_type='123'``: The positive letters form an interval `[1,r]`. Their inverses (aka
 negative letters) are the corresponding negative integers. The symmetrized
 alphabet is the union of positive and negative letters (zero is NOT a letter).
-The rank of a word is the maximal absolute value of a letter occurring in the word.
-When represented in a (say LaTeX) file (.tex, .pdf), the letters are written
-$a_i$.
+The `\textit{rank}` of a word is the maximal absolute value of a letter occurring in the word.
+When represented in a (say LaTeX) file (``.tex``, ``.pdf``), the letters are written
+`a_i`.
 
-``alphabet_type='abc'``: positive letters are lower case (at most 26 letters, ``a:z``)
-and their inverses are the corresponding upper case letters (``A:Z``).
+``alphabet_type='abc'``: positive letters are lower case (at most 26 letters, `a`:`z`)
+and their inverses are the corresponding upper case letters (`A`:`Z`).
 
-Contains functions to
+We have functions to:
+
 - translate a word or a list of words from one ``alphabet_type`` to the other
-- test whether a word of alphabet_type '123' is (freely) reduced or
-cyclically reduced
-- freely reduce a word of alphabet_type '123'
-- computes the cyclic reduction of a word of alphabet_type '123'
-- produce a random word of alphabet_type '123' of given length on a
-given alphabet (given positive integer r)
+
+- test whether a word of ``alphabet_type '123'`` is (freely) reduced or cyclically reduced
+
+- freely reduce a word of ``alphabet_type '123'``
+
+- computes the cyclic reduction of a word of ``alphabet_type '123'``
+
+- produce a random word of ``alphabet_type '123'`` of given length on an alphabet of given rank (given a positive integer `r`).
 
 EXAMPLES::
 
@@ -45,8 +46,7 @@ EXAMPLES::
 
 AUTHOR:
 
-- Pascal WEIL (2018-06-09): initial version
-  CNRS, Univ. Bordeaux, LaBRI <pascal.weil@cnrs.fr>
+- Pascal WEIL, CNRS, Univ. Bordeaux, LaBRI <pascal.weil@cnrs.fr> (2018-06-09): initial version.
 
 """
 
@@ -72,7 +72,7 @@ def positive_letters(r):
 
     OUTPUT:
 
-        - the list `range(r)`
+        - the list ``range(r)``
         
     EXAMPLES::
 
@@ -95,7 +95,7 @@ def negative_letters(r):
 
     OUTPUT:
 
-        - the list of integers from `-1`to `-r`
+        - the list of integers from `-1` to `-r`
         
     EXAMPLES::
 
@@ -118,7 +118,7 @@ def symmetric_alphabet(r):
 
     OUTPUT:
 
-        - the list of integers from `1` to `r` and from `-1`to `-r`
+        - the list of integers from `1` to `r` and from `-1` to `-r`
         
     EXAMPLES::
 
@@ -186,10 +186,10 @@ def positive_value(i):
 
 def translate_character_to_numeric(x):
     r"""
-    Return the numeric equivalent of a character in a:z or A:Z.
+    Return the numeric equivalent of a character in `a`:`z` or `A`:`Z`.
     
-    `x` is expected to be a character in a:z or A:Z. The numeric equivalent is
-    1-26 for a-z and the opposite for A:Z.
+    `x` is expected to be a character in `a`:`z` or `A`:`Z`. The numeric equivalent is
+    1-26 for `a`:`z` and the opposite for `A`:`Z`.
     
     INPUT:
 
@@ -251,7 +251,7 @@ def alphabetic_inverse(x):
     r"""
     Return the inverse of an alphabetic letter.
     
-    `x` is expected to be a character in a:z or A:Z. Taking the inverse toggles between
+    `x` is expected to be a character in `a`:`z` or `A`:`Z`. Taking the inverse toggles between
     upper and lower case letters.
     
     INPUT:
@@ -277,10 +277,10 @@ def alphabetic_inverse(x):
 
 def translate_alphabetic_Word_to_numeric(w):
     r"""
-    Return the numerical equivalent of a word of `alphabet_type = 'abc'`.
+    Return the numerical equivalent of a ``Word`` of ``alphabet_type = 'abc'``.
     
-    `w` is expected to be a Word on alphabet a:z+A:Z. The output is a Word
-    on alphabet {+/-1, ..., +/-26}.
+    `w` is expected to be a ``Word`` on alphabet `a`:`z` `+` `A`:`Z`. The output is a ``Word``
+    on alphabet `\{\pm 1, ..., \pm 26\}`.
     
     INPUT:
 
@@ -306,8 +306,8 @@ def translate_numeric_Word_to_alphabetic(w):
     r"""
     Return the alphabetic equivalent of a numeric word.
     
-    `w` is expected to be a Word on a numerical alphabet {+/-1, ..., +/-26}. The output
-    is a Word on alphabet a:z+A:Z.
+    `w` is expected to be a ``Word`` on a numerical alphabet `\{\pm 1, \dots, \pm 26\}`. The output
+    is a ``Word`` on alphabet  `a`:`z` `+` `A`:`Z`.
     
     INPUT:
 
@@ -332,15 +332,15 @@ def translate_numeric_Word_to_alphabetic(w):
 
 def is_valid_Word(w, alphabet_type='123'):
     r"""
-    Return whether a Word is valid, in the sense of having a consistent alphabet.
+    Return whether a ``Word`` is valid, in the sense of having a consistent alphabet.
     
-    `w` is expected to be a Word. It is valid if all its letters are non-zero integers
-    if ``alphabet_type='123'``; or are in a:z+A:Z if ``alphabet_type='abc'``.
+    `w` is expected to be a ``Word``. It is `\textit{valid}` if all its letters are non-zero integers
+    if ``alphabet_type='123'``; or are in `a`:`z` `+` `A`:`Z` if ``alphabet_type='abc'``.
     
     INPUT:
 
-        - ``w`` -- Word
-        - ``alphabet_type`` -- string, which must be either 'abc' or '123'
+        - ``w`` -- ``Word``
+        - ``alphabet_type`` -- string, which must be either ``'abc'`` or ``'123'``
 
     OUTPUT:
 
@@ -376,15 +376,16 @@ def is_valid_Word(w, alphabet_type='123'):
 
 def is_valid_list_of_Words(L,alphabet_type='123'):
     r"""
-    Return whether a list of Words is valid, in the sense of the is_valid_Word method.
+    Return whether a list of ``Word``s is valid, in the sense of ``is_valid_Word``.
     
-    `L` is expected to be a list of Words. It is valid if all its components satisfy
-    is_valid_Word.
+    `L` is expected to be a list of objects of class ``Word``. It is valid if all its components satisfy
+    ``is_valid_Word``.
     
     INPUT:
 
-        - ``L`` -- List
-        - ``alphabet_type`` -- string, which must be either 'abc' or '123'
+        - ``L`` -- ``List``
+
+        - ``alphabet_type`` -- string, which must be either ``'abc'`` or ``'123'``
 
     OUTPUT:
 
@@ -408,16 +409,16 @@ def is_valid_list_of_Words(L,alphabet_type='123'):
 
 def rank(w,check=False):
     r"""
-    Return the least rank of a free group containing this Word.
+    Return the least rank of a free group containing this ``Word``.
     
-    `w` is expected to be a Word on a numerical alphabet. The least rank of a free group
-    containing `w`is the max of the positive values of its letters. If ``check`` is ``True``,
+    `w` is expected to be a ``Word`` on a numerical alphabet. The least rank of a free group
+    containing `w` is the max of the positive values of its letters. If ``check`` is ``True``,
     ``is_valid_Word(w,alphabet_type='123')`` is run.
     
     INPUT:
 
-        - ``w`` -- Word
-        - ``alphabet_type`` -- string, which must be either 'abc' or '123'
+        - ``w`` -- ``Word``
+        - ``alphabet_type`` -- string, which must be either ``'abc'`` or ``'123'``
 
     OUTPUT:
 
@@ -446,14 +447,14 @@ def group_inverse(w,alphabet_type='123',check=False):
     r"""
     Return the (free group) inverse of a word.
     
-    `w` is expected to be a Word on a numerical or letter alphabet, depending on the value
+    `w` is expected to be a ``Word`` on a numerical or letter alphabet, depending on the value
     of ``alphabet_type``. Its inverse is obtained in reading `w` in reverse order and replacing
-    each letter by its inverse. If ``check`` is set to ``True``, is_valid_Word is run on `w`.
+    each letter by its inverse. If ``check`` is set to ``True``, ``is_valid_Word`` is run on `w`.
     
     INPUT:
 
-        - ``w`` -- Word
-        - ``alphabet_type`` -- string, which must be either 'abc' or '123'
+        - ``w`` -- ``Word``
+        - ``alphabet_type`` -- string, which must be either ``'abc'`` or ``'123'``
 
     OUTPUT:
 
@@ -504,13 +505,13 @@ def is_reduced(w,check=False):
     r"""
     Return whether this word is a reduced.
     
-    `w` is expected to be a Word on a numerical alphabet. A word `w` is reduced (in the
+    `w` is expected to be a ``Word`` on a numerical alphabet. A word `w` is reduced (in the
     group-theoretic sense) if it does not contain consecutive letters which are
     mutually inverse. The option ``check`` verifies whether `w` is a valid Word.
     
     INPUT:
 
-        - ``w`` -- Word
+        - ``w`` -- ``Word``
         - ``check`` -- boolean
 
     OUTPUT:
@@ -518,6 +519,7 @@ def is_reduced(w,check=False):
         - boolean
                 
     EXAMPLES ::
+    
         sage: from stallings_graphs.about_words import is_reduced
         sage: w = Word([3,1,-2,-2,5,-3])
         sage: is_reduced(w)
@@ -543,19 +545,19 @@ def free_group_reduction(w,check=False):
     r"""
     Return the reduced word that is equivalent to this word.
     
-    `w` is expected to be a Word on a numerical alphabet. The option ``check = True``
-    verifies that it is the case. The reduced word equivalent to a word `w` is obtained
+    `w` is expected to be a ``Word`` on a numerical alphabet. The option ``check = True``
+    verifies that this is the case. The reduced word equivalent to a word `w` is obtained
     from `w` by repeatedly deleting pairs of consecutive letters which are mutually
     inverse.
     
     INPUT:
 
-        - ``w`` -- Word
+        - ``w`` -- ``Word``
         - ``check`` -- boolean
 
     OUTPUT:
 
-        - Word
+        - ``Word``
                 
     EXAMPLES ::
     
@@ -591,13 +593,13 @@ def is_cyclically_reduced(w,check=False):
     r"""
     Return whether this word is cyclically reduced.
     
-    `w` is expected to be a Word on a numerical alphabet. The option ``check`` verifies
+    `w` is expected to be a ``Word`` on a numerical alphabet. The option ``check`` verifies
     that it is the case. A word is cyclically reduced if it is reduced and its first and
     last letters are not mutually inverse.
     
     INPUT:
 
-        - ``w`` -- Word
+        - ``w`` -- ``Word``
         - ``check`` -- boolean
 
     OUTPUT:
@@ -605,6 +607,7 @@ def is_cyclically_reduced(w,check=False):
         - boolean
                 
     EXAMPLES ::
+    
         sage: from stallings_graphs.about_words import is_cyclically_reduced
         sage: w = Word([3,1,-2,-2,5,-3])
         sage: is_cyclically_reduced(w)
@@ -630,18 +633,18 @@ def cyclic_reduction_of_a_word(u):
     r"""
     Return the elements of the cyclically reduced decomposition of this word.
     
-    `u` is expected to be a Word on a numerical alphabet. The cyclically reduced
-    decomposition of `u` is the pair of Words `(v,w)` such that `v` is cyclically reduced
+    `u` is expected to be a ``Word`` on a numerical alphabet. The cyclically reduced
+    decomposition of `u` is the pair of Words `(v,w)` such that `v` is cyclically reduced,
     and `u = w^{-1}vw`.
 
     INPUT:
 
-        - ``w`` -- Word
+        - ``w`` -- ``Word``
         - ``check`` -- boolean
 
     OUTPUT:
 
-        - Word
+        - pair of objects of class ``Word``
                 
     EXAMPLES ::
 
@@ -693,16 +696,16 @@ def random_letter(r):
     Return a random letter in the symmetric alphabet of this size.
     
     `r` is expected to be a positive integer. The symmetric alphabet of size `r`
-    is the set of non-zero integer between `-r` and `r`. The probability distribution is
+    is the set of non-zero integers between `-r` and `r`. The probability distribution is
     uniform.
     
     INPUT:
 
-        - ``r`` -- Integer
+        - ``r`` -- integer
 
     OUTPUT:
 
-        - Integer
+        - integer
                 
     EXAMPLES ::
     
@@ -724,12 +727,12 @@ def random_word(n,r):
     
     INPUT:
 
-        - ``n`` -- Integer
-        - ``r`` -- Integer
+        - ``n`` -- integer
+        - ``r`` -- integer
 
     OUTPUT:
 
-        - Word
+        - ``Word``
                 
     EXAMPLES ::
     
@@ -753,12 +756,12 @@ def random_reduced_word(n,r):
     
     INPUT:
 
-        - ``n`` -- Integer
-        - ``r`` -- Integer
+        - ``n`` -- integer
+        - ``r`` -- integer
 
     OUTPUT:
 
-        - Word
+        - ``Word``
                 
     EXAMPLES ::
     
