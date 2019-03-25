@@ -67,7 +67,7 @@
 
 
 \title{stallings\_graphs Documentation}
-\date{Mar 20, 2019}
+\date{Mar 24, 2019}
 \release{0.1}
 \author{Pascal Weil}
 \newcommand{\sphinxlogo}{\vbox{}}
@@ -81,9 +81,9 @@
 \phantomsection\label{\detokenize{index::doc}}
 
 
-This is the reference manual for \sphinxhref{http://www.labri.fr/perso/weil/}{Pascal Weil}’s  {\color{red}\bfseries{}{}`stallings\_graphs{}`\_} Research Code extension to the \sphinxhref{http://sagemath.org/}{Sage} mathematical software system.  Sage is free open source math software that supports research and teaching in algebra, geometry, number theory, cryptography, and related areas.
+This is the reference manual for \sphinxhref{http://www.labri.fr/perso/weil/}{Pascal Weil}’s  \sphinxcode{\sphinxupquote{stallings\_graphs}} Research Code extension to the \sphinxhref{http://sagemath.org/}{Sage} mathematical software system.  Sage is free open source math software that supports research and teaching in algebra, geometry, number theory, cryptography, and related areas.
 
-{\color{red}\bfseries{}{}`stallings\_graphs{}`\_} Research Code implements tools to experiment with finitely generated subgroups of infinite groups in Sage, via a set of new Python classes. Many of the modules correspond to research code written for published articles (random generation, decision for various properties, etc). It is meant to be reused and reusable (full documentation including doctests).
+\sphinxcode{\sphinxupquote{stallings\_graphs}} Research Code implements tools to experiment with finitely generated subgroups of infinite groups in Sage, via a set of new Python classes. Many of the modules correspond to research code written for published articles (random generation, decision for various properties, etc). It is meant to be reused and reusable (full documentation including doctests).
 Comments are welcome.
 
 {[}BNW02008{]}
@@ -92,7 +92,7 @@ To install this module, you do:
 
 \fvset{hllines={, ,}}%
 \begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
-\PYG{n}{sage} \PYG{o}{\PYGZhy{}}\PYG{n}{pip} \PYG{n}{install} \PYG{n}{http}\PYG{p}{:}\PYG{o}{/}\PYG{o}{/}\PYG{n}{www}\PYG{o}{.}\PYG{n}{labri}\PYG{o}{.}\PYG{n}{fr}\PYG{o}{/}\PYG{n}{perso}\PYG{o}{/}\PYG{n}{weil}\PYG{o}{/}\PYG{n}{stallings\PYGZus{}graphs}\PYG{o}{\PYGZhy{}}\PYG{l+m+mf}{0.1}\PYG{o}{.}\PYG{n}{tar}\PYG{o}{.}\PYG{n}{gz}
+\PYG{n}{sage} \PYG{o}{\PYGZhy{}}\PYG{n}{pip} \PYG{n}{install} \PYG{n}{http}\PYG{p}{:}\PYG{o}{/}\PYG{o}{/}\PYG{n}{www}\PYG{o}{.}\PYG{n}{labri}\PYG{o}{.}\PYG{n}{fr}\PYG{o}{/}\PYG{n}{perso}\PYG{o}{/}\PYG{n}{weil}\PYG{o}{/}\PYG{n}{software}\PYG{o}{/}\PYG{n}{stallings\PYGZus{}graphs}\PYG{o}{\PYGZhy{}}\PYG{l+m+mf}{0.1}\PYG{o}{.}\PYG{n}{tar}\PYG{o}{.}\PYG{n}{gz}
 \end{sphinxVerbatim}
 
 and eventually:
@@ -110,7 +110,7 @@ To use this module, you need to import it:
 \end{sphinxVerbatim}
 
 This reference manual contains many examples that illustrate the usage of
-{\color{red}\bfseries{}{}`stallings\_graphs{}`\_}. The examples are all tested with each release of {\color{red}\bfseries{}{}`stallings\_graphs{}`\_}, and
+\sphinxcode{\sphinxupquote{stallings\_graphs}}. The examples are all tested with each release of \sphinxcode{\sphinxupquote{stallings\_graphs}}, and
 should produce exactly the same output as in this manual, except for line
 breaks.
 
@@ -256,14 +256,14 @@ a list of objects of the class \sphinxcode{\sphinxupquote{PartialInjection}}, al
 or
 \begin{itemize}
 \item {} 
-a list of \sphinxcode{\sphinxupquote{Words}} on a symmetrical alphabet: either \(a:z\) / \(A:Z\) (upper case is the inverse of lower case), so-called \sphinxcode{\sphinxupquote{alphabet\_type='abc'}} ; or \([-r..-1,1..r]\), so-called \sphinxcode{\sphinxupquote{alphabet\_type='123'}}.
+a list of \sphinxcode{\sphinxupquote{Words}} on a symmetrical alphabet: either \(a\):\(z\) / \(A\):\(Z\) (upper case is the inverse of lower case), so-called \sphinxcode{\sphinxupquote{alphabet\_type='abc'}} ; or \([-r..-1,1..r]\), so-called \sphinxcode{\sphinxupquote{alphabet\_type='123'}}.
 
 \end{itemize}
 
 or
 \begin{itemize}
 \item {} 
-a labeled \sphinxcode{\sphinxupquote{DiGraph}} with vertex set \([0..(n-1)]\) and edge labels in a positive alphabet (\(a:z\) if \sphinxcode{\sphinxupquote{alphabet\_type='abc'}} or \([1..r]\) if \sphinxcode{\sphinxupquote{alphabet\_type='123'}}). The \sphinxcode{\sphinxupquote{DiGraph}} is considered to be rooted at vertex 0.
+a labeled \sphinxcode{\sphinxupquote{DiGraph}} with vertex set \([0..(n-1)]\) and edge labels in a positive alphabet (\(a\):\(z\) if \sphinxcode{\sphinxupquote{alphabet\_type='abc'}} or \([1..r]\) if \sphinxcode{\sphinxupquote{alphabet\_type='123'}}). The \sphinxcode{\sphinxupquote{DiGraph}} is considered to be rooted at vertex 0.
 
 \end{itemize}
 
@@ -638,7 +638,7 @@ No exception will be raised if the input is not of the expected type.
 Return the \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} specified by a set of generators.
 
 \sphinxcode{\sphinxupquote{generators}} is expected to be a list of valid \sphinxcode{\sphinxupquote{Word}} objects, either numerical (on alphabet
-\([1..r]\) and inverse letters \([-r..-1]\)) or alphabetical (\(a:z\) / \(A:Z\)).
+\([1..r]\) and inverse letters \([-r..-1]\)) or alphabetical (\(a\):\(z\) / \(A\):\(Z\)).
 The \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} produced represents the subgroup generated by these words.
 It is computed by operating a free group reduction on the elements of generators, computing the
 bouquet of these words and then creating the \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} specified by the bouquet.
@@ -792,7 +792,7 @@ EXAMPLES
 \index{is\_conjugated\_to() (stallings\_graphs.finitely\_generated\_subgroup.FinitelyGeneratedSubgroup method)}
 
 \begin{fulllineitems}
-\phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_conjugated_to}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{is\_conjugated\_to}}}{\emph{other}, \emph{conjugator=False}}{}
+\phantomsection\label{\detokenize{finitely_generated_subgroup:stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_conjugated_to}}\pysiglinewithargsret{\sphinxbfcode{\sphinxupquote{is\_conjugated\_to}}}{\emph{other}, \emph{conjugator=False}, \emph{alphabet\_type='123'}}{}
 Return whether self and other are conjugated.
 
 If \sphinxcode{\sphinxupquote{conjugator}} is set to \sphinxcode{\sphinxupquote{True}}, the output will also include a conjugator (\sphinxcode{\sphinxupquote{None}} if
@@ -806,6 +806,9 @@ INPUT:
 
 \item {} 
 \sphinxcode{\sphinxupquote{conjugator}}\textendash{} boolean
+
+\item {} 
+\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} a string which can be either \sphinxcode{\sphinxupquote{'abc'}} or \sphinxcode{\sphinxupquote{'123'}}
 
 \end{itemize}
 
@@ -833,9 +836,9 @@ EXAMPLES:
 
 \PYG{g+go}{::}
 
-\PYG{g+gp}{sage: }\PYG{n}{b}\PYG{p}{,}\PYG{n}{w} \PYG{o}{=} \PYG{n}{H}\PYG{o}{.}\PYG{n}{is\PYGZus{}conjugated\PYGZus{}to}\PYG{p}{(}\PYG{n}{K}\PYG{p}{,}\PYG{n}{conjugator}\PYG{o}{=}\PYG{n+nb+bp}{True}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{b}\PYG{p}{,}\PYG{n}{w} \PYG{o}{=} \PYG{n}{H}\PYG{o}{.}\PYG{n}{is\PYGZus{}conjugated\PYGZus{}to}\PYG{p}{(}\PYG{n}{K}\PYG{p}{,}\PYG{n}{conjugator}\PYG{o}{=}\PYG{n+nb+bp}{True}\PYG{p}{,}\PYG{n}{alphabet\PYGZus{}type} \PYG{o}{=} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abc}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{)}
 \PYG{g+gp}{sage: }\PYG{n}{w}
-\PYG{g+go}{word: 13}
+\PYG{g+go}{word: ac}
 \end{sphinxVerbatim}
 
 \end{fulllineitems}
@@ -849,7 +852,7 @@ Return whether this subgroup is malnormal.
 The first argument is assumed to be an object of class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}}.
 The second argument determines whether words are to be represented numerically or
 alphabetically. This makes a difference only if \sphinxcode{\sphinxupquote{witness}} is set to \sphinxcode{\sphinxupquote{True}}. In that
-case, the output includes witness words \((s,t)\) such that \(s\) belongs to the intersection
+case, the output includes witness words \(s,t\) such that \(s\) belongs to the intersection
 of \(H\) and \(t^{-1} H t\).
 
 INPUT:
@@ -875,7 +878,7 @@ a boolean
 if \sphinxcode{\sphinxupquote{witness}} is set to \sphinxcode{\sphinxupquote{True}}
 \begin{itemize}
 \item {} 
-a tuple of the form \sphinxcode{\sphinxupquote{(True, None)}} if this subgroup is malnormal, and of the form \sphinxcode{\sphinxupquote{(False,(s,t))}} if it is not, where \(s\) and \(t\) are of the class \sphinxcode{\sphinxupquote{Word}}.
+a tuple of the form \sphinxcode{\sphinxupquote{(True, None, None)}} if this subgroup is malnormal, and of the form \sphinxcode{\sphinxupquote{(False,s,t)}} if it is not, where \(s\) and \(t\) are of the class \sphinxcode{\sphinxupquote{Word}}.
 
 \end{itemize}
 
@@ -933,8 +936,11 @@ EXAMPLES
 \PYG{g+gp}{sage: }\PYG{n}{L} \PYG{o}{=} \PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{aba}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abb}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{aBababA}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{]}
 \PYG{g+gp}{sage: }\PYG{n}{H} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{o}{.}\PYG{n}{from\PYGZus{}generators}\PYG{p}{(}\PYG{n}{L}\PYG{p}{,} \PYG{n}{alphabet\PYGZus{}type}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abc}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{)}
 \PYG{g+gp}{sage: }\PYG{n}{H}\PYG{o}{.}\PYG{n}{is\PYGZus{}malnormal}\PYG{p}{(}\PYG{n}{alphabet\PYGZus{}type}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abc}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,} \PYG{n}{witness}\PYG{o}{=}\PYG{n+nb+bp}{True}\PYG{p}{)}
-\PYG{g+go}{(False, (word: aba, word: aB))}
+\PYG{g+go}{(False, word: aba, word: aB)}
 \end{sphinxVerbatim}
+
+TODO :        
+The algorithm is quadratic and that is rather inefficient for large instances. One would probably gain significant time if, after verifying non malnormality, one could explore the (non-diagonal) connnected components starting with the smaller ones.
 
 \end{fulllineitems}
 
