@@ -38,6 +38,8 @@ We have functions to:
 
 - compute a spanning tree
 
+- compute a basis specified by a spanning tree
+
 - prune a ``DiGraph``
 
 - cyclically reduce a ``DiGraph``
@@ -850,7 +852,6 @@ def spanning_tree_and_paths(G,root=0):
     
         sage: from stallings_graphs import FinitelyGeneratedSubgroup
         sage: from stallings_graphs.about_automata import spanning_tree_and_paths
-        sage: from stallings_graphs.about_automata import spanning_tree_and_paths
         sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
         sage: H = FinitelyGeneratedSubgroup.from_generators(L)
         sage: G = H.stallings_graph()
@@ -913,6 +914,132 @@ def spanning_tree_and_paths(G,root=0):
         if is_leaf:
             list_of_leaves.append(v)
     return DiGraph(visited_edges,multiedges = True), list_of_leaves, path_in_tree
+
+def basis_from_spanning_tree(G, T, D, root=0):
+    r"""
+    Return the basis (of the space of loops of ``G``at the ``root`` vertex) specified by the spanning tree ``T``.
+
+    ``G`` is expected to be a folded ``DiGraph`` with numerical edge labels. ``T`` (also a ``DiGraph``)
+    is expected to be a spanning tree of ``G``. ``D`` is expected to be a dictionary associating with each
+    vertex `v` of ``G`` (and ``T``) the word labeling the geodesic path in ``T``
+    from ``root`` to `v`. The output basis is a list of objects of class ``Word`` on a numerical alphabet, one
+    for each edge of ``G`` that is not in ``T``.
+    
+    INPUT:
+
+        - ``G`` -- ``DiGraph``
+
+        - ``T`` -- ``DiGraph``
+        
+        - ``D`` -- dictionary (the keys are the vertices of ``G`` and the values are of class ``Word``)
+
+        - ``root`` -- a vertex of ``G``
+
+    OUTPUT: 
+
+        - a list of objects of class ``Word`` (numerical)
+
+    EXAMPLES::
+    
+        sage: from stallings_graphs.about_automata import bouquet, spanning_tree_and_paths, basis_from_spanning_tree
+        sage: from stallings_graphs.about_folding import NT_fold
+        sage: generators = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
+        sage: G = NT_fold(bouquet(generators))
+        sage: T,L,D = spanning_tree_and_paths(G)
+        sage: basis_from_spanning_tree(G,T,D)
+        [word: -3,1,2,-1,-3, word: -2,-1,2,1,-2,-1, word: -1,3,3,-2,-1]
+
+        ::
+
+        sage: basis_from_spanning_tree(T,T,D)
+        []
+
+    """
+    basis = []
+    edge_set = set(G.edges()).difference(set(T.edges()))
+    for e in G.edges():
+        if e not in T.edges():
+            w = D[e[0]] + Word([e[2]]) + group_inverse(D[e[1]])
+            basis.append(w)
+    return basis
+
+def express_Word_in_basis_from_spanning_tree(G, T, w, root=0, alphabet_type = 'abc'):
+    r"""
+    Return the valuea word the basis (of the space of loops of ``G``at the ``root`` vertex) specified by the spanning tree ``T``.
+
+    ``G`` is expected to be a folded ``DiGraph`` with numerical edge labels. ``T`` (also a ``DiGraph``) is expected to be
+    a spanning tree of ``G``. ``w`` is expected to be a Word labeling a loop at ``root`` in ``G``. The output is a 
+    numerical Word which is the translation of ``w`` in the alphabet of the basis defined by ``T``.
+    
+    INPUT:
+
+        - ``G`` -- ``DiGraph``
+
+        - ``T`` -- ``DiGraph``
+        
+        - ``w`` -- ``Word``
+        
+        - ``root`` -- a vertex of ``G``
+
+        - ``alphabet_type`` -- string, which can be either ``'abc'`` or ``'123'``
+
+    OUTPUT: 
+
+        - ``Word``
+
+    EXAMPLES::
+    
+        sage: from stallings_graphs.about_automata import bouquet, spanning_tree_and_paths, basis_from_spanning_tree, express_Word_in_basis_from_spanning_tree
+        sage: from stallings_graphs.about_folding import NT_fold
+        sage: generators = ['abaa','ababb','ababab']
+        sage: G = NT_fold(bouquet(generators,alphabet_type = 'abc'))
+        sage: T,L,D = spanning_tree_and_paths(G)
+        sage: basis_from_spanning_tree(G,T,D)
+        [word: 1211, word: -1,2,2, word: -2,1,2]
+
+        ::
+
+        sage: w = Word('AbaabAABABab')
+        sage: express_Word_in_basis_from_spanning_tree(G,T,w)
+        word: 2,3,3,-1,3
+
+
+    """
+    if alphabet_type == 'abc':
+        u = translate_alphabetic_Word_to_numeric(w)
+    else:
+        u = w
+    PI = DiGraph_to_list_of_PartialInjection(G)
+    PIinv = [p.inverse_partial_injection() for p in PI]
+    translated = []
+    basis_list = []
+    for e in G.edges():
+        if e not in T.edges():
+            basis_list.append(e)
+    current_state = root
+    for a in u:
+        if a > 0:
+            mapping = PI[a-1]
+            next_state = mapping._list_of_images[current_state]
+            current_transition = (current_state,next_state,a)
+            if current_transition in basis_list:
+                next_letter = 1 + basis_list.index(current_transition)
+                translated.append(next_letter)
+        elif a < 0:
+            mapping = PIinv[-a-1]            
+            next_state = mapping._list_of_images[current_state]
+            current_transition = (next_state,current_state,-a)
+            if current_transition in basis_list:
+                next_letter = 1 + basis_list.index(current_transition)
+                translated.append(-next_letter)
+        elif a == 0:
+            raise ValueError('the 3rd argument is not a proper numerical Word (contains a non acceptable character')
+        current_state = next_state
+    if current_state != root:
+        raise ValueError('the 3rd argument does not label a loop at the root')
+    return Word(translated)
+
+
 
 
 ################################

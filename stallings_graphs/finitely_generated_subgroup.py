@@ -836,7 +836,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
             sage: H = FinitelyGeneratedSubgroup.from_generators(L)
             sage: H.basis()
-            [word: -3,1,2,-1,-3, word: -1,3,3,-2,-1, word: -2,-1,2,1,-2,-1]
+            [word: -3,1,2,-1,-3, word: -2,-1,2,1,-2,-1, word: -1,3,3,-2,-1]
             
             ::
             
@@ -847,20 +847,16 @@ class FinitelyGeneratedSubgroup(SageObject):
             ::
             
             sage: H = FinitelyGeneratedSubgroup.from_generators(['a'],alphabet_type = 'abc')
-            sage: H.basis()
-            [word: 1]
+            sage: H.basis(alphabet_type = 'abc')
+            [word: a]
             
         """
         G = self.stallings_graph()
         T,L,D = spanning_tree_and_paths(G)
-        basis = []
-        edge_set = set(G.edges()).difference(set(T.edges()))
-        for e in edge_set:
-            w = D[e[0]] + Word([e[2]]) + group_inverse(D[e[1]])
-            if alphabet_type == 'abc':
-                w = translate_numeric_Word_to_alphabetic(w)
-            basis.append(w)
-        return basis
+        B = basis_from_spanning_tree(G, T, D)
+        if alphabet_type == 'abc':
+            B = [translate_numeric_Word_to_alphabetic(w) for w in B]
+        return B
     
     def intersection(self, K):
         r"""
@@ -898,7 +894,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: K = FinitelyGeneratedSubgroup.from_generators(M, alphabet_type = 'abc')
             sage: S = H.intersection(K)
             sage: S.basis()
-            [word: 12, word: 2121, word: -1,2,-1,-1, word: 2,1,-2,1,-2,-2]
+            [word: 2121, word: 2,1,-2,1,-2,-2, word: 12, word: -1,2,-1,-1]
     
         """
         r = max(self.ambient_group_rank(),K.ambient_group_rank())

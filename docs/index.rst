@@ -48,6 +48,7 @@ Finitely generated subgroups of free groups
    about_words
    about_automata
    about_folding
+   about_TC_morphisms
 
 
 Partial injections

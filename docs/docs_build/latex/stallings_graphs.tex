@@ -67,7 +67,7 @@
 
 
 \title{stallings\_graphs Documentation}
-\date{Mar 24, 2019}
+\date{Apr 04, 2019}
 \release{0.1}
 \author{Pascal Weil}
 \newcommand{\sphinxlogo}{\vbox{}}
@@ -346,7 +346,7 @@ EXAMPLES:
 \PYG{g+gp}{sage: }\PYG{n}{L} \PYG{o}{=} \PYG{p}{[}\PYG{p}{[}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{,}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{]}\PYG{p}{,}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{p}{]}
 \PYG{g+gp}{sage: }\PYG{n}{H} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{o}{.}\PYG{n}{from\PYGZus{}generators}\PYG{p}{(}\PYG{n}{L}\PYG{p}{)}
 \PYG{g+gp}{sage: }\PYG{n}{H}\PYG{o}{.}\PYG{n}{basis}\PYG{p}{(}\PYG{p}{)}
-\PYG{g+go}{[word: \PYGZhy{}3,1,2,\PYGZhy{}1,\PYGZhy{}3, word: \PYGZhy{}1,3,3,\PYGZhy{}2,\PYGZhy{}1, word: \PYGZhy{}2,\PYGZhy{}1,2,1,\PYGZhy{}2,\PYGZhy{}1]}
+\PYG{g+go}{[word: \PYGZhy{}3,1,2,\PYGZhy{}1,\PYGZhy{}3, word: \PYGZhy{}2,\PYGZhy{}1,2,1,\PYGZhy{}2,\PYGZhy{}1, word: \PYGZhy{}1,3,3,\PYGZhy{}2,\PYGZhy{}1]}
 
 \PYG{g+go}{::}
 
@@ -357,8 +357,8 @@ EXAMPLES:
 \PYG{g+go}{::}
 
 \PYG{g+gp}{sage: }\PYG{n}{H} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{o}{.}\PYG{n}{from\PYGZus{}generators}\PYG{p}{(}\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{a}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{]}\PYG{p}{,}\PYG{n}{alphabet\PYGZus{}type} \PYG{o}{=} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abc}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{)}
-\PYG{g+gp}{sage: }\PYG{n}{H}\PYG{o}{.}\PYG{n}{basis}\PYG{p}{(}\PYG{p}{)}
-\PYG{g+go}{[word: 1]}
+\PYG{g+gp}{sage: }\PYG{n}{H}\PYG{o}{.}\PYG{n}{basis}\PYG{p}{(}\PYG{n}{alphabet\PYGZus{}type} \PYG{o}{=} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abc}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{)}
+\PYG{g+go}{[word: a]}
 \end{sphinxVerbatim}
 
 \end{fulllineitems}
@@ -784,7 +784,7 @@ EXAMPLES
 \PYG{g+gp}{sage: }\PYG{n}{K} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{o}{.}\PYG{n}{from\PYGZus{}generators}\PYG{p}{(}\PYG{n}{M}\PYG{p}{,} \PYG{n}{alphabet\PYGZus{}type} \PYG{o}{=} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abc}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{)}
 \PYG{g+gp}{sage: }\PYG{n}{S} \PYG{o}{=} \PYG{n}{H}\PYG{o}{.}\PYG{n}{intersection}\PYG{p}{(}\PYG{n}{K}\PYG{p}{)}
 \PYG{g+gp}{sage: }\PYG{n}{S}\PYG{o}{.}\PYG{n}{basis}\PYG{p}{(}\PYG{p}{)}
-\PYG{g+go}{[word: 12, word: 2121, word: \PYGZhy{}1,2,\PYGZhy{}1,\PYGZhy{}1, word: 2,1,\PYGZhy{}2,1,\PYGZhy{}2,\PYGZhy{}2]}
+\PYG{g+go}{[word: 2121, word: 2,1,\PYGZhy{}2,1,\PYGZhy{}2,\PYGZhy{}2, word: 12, word: \PYGZhy{}1,2,\PYGZhy{}1,\PYGZhy{}1]}
 \end{sphinxVerbatim}
 
 \end{fulllineitems}
@@ -2236,6 +2236,9 @@ compute the image of a word in a \sphinxcode{\sphinxupquote{DiGraph}}
 compute a spanning tree
 
 \item {} 
+compute a basis specified by a spanning tree
+
+\item {} 
 prune a \sphinxcode{\sphinxupquote{DiGraph}}
 
 \item {} 
@@ -2431,6 +2434,61 @@ labeled graph isomorphism.
 
 \end{fulllineitems}
 
+\index{basis\_from\_spanning\_tree() (in module stallings\_graphs.about\_automata)}
+
+\begin{fulllineitems}
+\phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.basis_from_spanning_tree}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{basis\_from\_spanning\_tree}}}{\emph{G}, \emph{T}, \emph{D}, \emph{root=0}}{}
+Return the basis (of the space of loops of \sphinxcode{\sphinxupquote{G{}`{}`at the {}`{}`root}} vertex) specified by the spanning tree \sphinxcode{\sphinxupquote{T}}.
+
+\sphinxcode{\sphinxupquote{G}} is expected to be a folded \sphinxcode{\sphinxupquote{DiGraph}} with numerical edge labels. \sphinxcode{\sphinxupquote{T}} (also a \sphinxcode{\sphinxupquote{DiGraph}})
+is expected to be a spanning tree of \sphinxcode{\sphinxupquote{G}}. \sphinxcode{\sphinxupquote{D}} is expected to be a dictionary associating with each
+vertex \(v\) of \sphinxcode{\sphinxupquote{G}} (and \sphinxcode{\sphinxupquote{T}}) the word labeling the geodesic path in \sphinxcode{\sphinxupquote{T}}
+from \sphinxcode{\sphinxupquote{root}} to \(v\). The output basis is a list of objects of class \sphinxcode{\sphinxupquote{Word}} on a numerical alphabet, one
+for each edge of \sphinxcode{\sphinxupquote{G}} that is not in \sphinxcode{\sphinxupquote{T}}.
+
+INPUT:
+\begin{itemize}
+\item {} 
+\sphinxcode{\sphinxupquote{G}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
+
+\item {} 
+\sphinxcode{\sphinxupquote{T}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
+
+\item {} 
+\sphinxcode{\sphinxupquote{D}} \textendash{} dictionary (the keys are the vertices of \sphinxcode{\sphinxupquote{G}} and the values are of class \sphinxcode{\sphinxupquote{Word}})
+
+\item {} 
+\sphinxcode{\sphinxupquote{root}} \textendash{} a vertex of \sphinxcode{\sphinxupquote{G}}
+
+\end{itemize}
+
+OUTPUT:
+\begin{itemize}
+\item {} 
+a list of objects of class \sphinxcode{\sphinxupquote{Word}} (numerical)
+
+\end{itemize}
+
+EXAMPLES:
+
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}automata} \PYG{k+kn}{import} \PYG{n}{bouquet}\PYG{p}{,} \PYG{n}{spanning\PYGZus{}tree\PYGZus{}and\PYGZus{}paths}\PYG{p}{,} \PYG{n}{basis\PYGZus{}from\PYGZus{}spanning\PYGZus{}tree}
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}folding} \PYG{k+kn}{import} \PYG{n}{NT\PYGZus{}fold}
+\PYG{g+gp}{sage: }\PYG{n}{generators} \PYG{o}{=} \PYG{p}{[}\PYG{p}{[}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{,}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{]}\PYG{p}{,}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{p}{]}
+\PYG{g+gp}{sage: }\PYG{n}{G} \PYG{o}{=} \PYG{n}{NT\PYGZus{}fold}\PYG{p}{(}\PYG{n}{bouquet}\PYG{p}{(}\PYG{n}{generators}\PYG{p}{)}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{T}\PYG{p}{,}\PYG{n}{L}\PYG{p}{,}\PYG{n}{D} \PYG{o}{=} \PYG{n}{spanning\PYGZus{}tree\PYGZus{}and\PYGZus{}paths}\PYG{p}{(}\PYG{n}{G}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{basis\PYGZus{}from\PYGZus{}spanning\PYGZus{}tree}\PYG{p}{(}\PYG{n}{G}\PYG{p}{,}\PYG{n}{T}\PYG{p}{,}\PYG{n}{D}\PYG{p}{)}
+\PYG{g+go}{[word: \PYGZhy{}3,1,2,\PYGZhy{}1,\PYGZhy{}3, word: \PYGZhy{}2,\PYGZhy{}1,2,1,\PYGZhy{}2,\PYGZhy{}1, word: \PYGZhy{}1,3,3,\PYGZhy{}2,\PYGZhy{}1]}
+
+\PYG{g+go}{::}
+
+\PYG{g+gp}{sage: }\PYG{n}{basis\PYGZus{}from\PYGZus{}spanning\PYGZus{}tree}\PYG{p}{(}\PYG{n}{T}\PYG{p}{,}\PYG{n}{T}\PYG{p}{,}\PYG{n}{D}\PYG{p}{)}
+\PYG{g+go}{[]}
+\end{sphinxVerbatim}
+
+\end{fulllineitems}
+
 \index{bouquet() (in module stallings\_graphs.about\_automata)}
 
 \begin{fulllineitems}
@@ -2583,6 +2641,63 @@ EXAMPLES:
 \PYG{g+gp}{sage: }\PYG{n}{G} \PYG{o}{=} \PYG{n}{exchange\PYGZus{}labels}\PYG{p}{(}\PYG{n}{G}\PYG{p}{,}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{)}
 \PYG{g+gp}{sage: }\PYG{n}{G}
 \PYG{g+go}{Looped multi\PYGZhy{}digraph on 5 vertices}
+\end{sphinxVerbatim}
+
+\end{fulllineitems}
+
+\index{express\_Word\_in\_basis\_from\_spanning\_tree() (in module stallings\_graphs.about\_automata)}
+
+\begin{fulllineitems}
+\phantomsection\label{\detokenize{about_automata:stallings_graphs.about_automata.express_Word_in_basis_from_spanning_tree}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_automata.}}\sphinxbfcode{\sphinxupquote{express\_Word\_in\_basis\_from\_spanning\_tree}}}{\emph{G}, \emph{T}, \emph{w}, \emph{root=0}, \emph{alphabet\_type='abc'}}{}
+Return the valuea word the basis (of the space of loops of \sphinxcode{\sphinxupquote{G{}`{}`at the {}`{}`root}} vertex) specified by the spanning tree \sphinxcode{\sphinxupquote{T}}.
+
+\sphinxcode{\sphinxupquote{G}} is expected to be a folded \sphinxcode{\sphinxupquote{DiGraph}} with numerical edge labels. \sphinxcode{\sphinxupquote{T}} (also a \sphinxcode{\sphinxupquote{DiGraph}}) is expected to be
+a spanning tree of \sphinxcode{\sphinxupquote{G}}. \sphinxcode{\sphinxupquote{w}} is expected to be a Word labeling a loop at \sphinxcode{\sphinxupquote{root}} in \sphinxcode{\sphinxupquote{G}}. The output is a 
+numerical Word which is the translation of \sphinxcode{\sphinxupquote{w}} in the alphabet of the basis defined by \sphinxcode{\sphinxupquote{T}}.
+
+INPUT:
+\begin{itemize}
+\item {} 
+\sphinxcode{\sphinxupquote{G}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
+
+\item {} 
+\sphinxcode{\sphinxupquote{T}} \textendash{} \sphinxcode{\sphinxupquote{DiGraph}}
+
+\item {} 
+\sphinxcode{\sphinxupquote{w}} \textendash{} \sphinxcode{\sphinxupquote{Word}}
+
+\item {} 
+\sphinxcode{\sphinxupquote{root}} \textendash{} a vertex of \sphinxcode{\sphinxupquote{G}}
+
+\item {} 
+\sphinxcode{\sphinxupquote{alphabet\_type}} \textendash{} string, which can be either \sphinxcode{\sphinxupquote{'abc'}} or \sphinxcode{\sphinxupquote{'123'}}
+
+\end{itemize}
+
+OUTPUT:
+\begin{itemize}
+\item {} 
+\sphinxcode{\sphinxupquote{Word}}
+
+\end{itemize}
+
+EXAMPLES:
+
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}automata} \PYG{k+kn}{import} \PYG{n}{bouquet}\PYG{p}{,} \PYG{n}{spanning\PYGZus{}tree\PYGZus{}and\PYGZus{}paths}\PYG{p}{,} \PYG{n}{basis\PYGZus{}from\PYGZus{}spanning\PYGZus{}tree}\PYG{p}{,} \PYG{n}{express\PYGZus{}Word\PYGZus{}in\PYGZus{}basis\PYGZus{}from\PYGZus{}spanning\PYGZus{}tree}
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}folding} \PYG{k+kn}{import} \PYG{n}{NT\PYGZus{}fold}
+\PYG{g+gp}{sage: }\PYG{n}{generators} \PYG{o}{=} \PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abaa}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{ababb}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{ababab}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{]}
+\PYG{g+gp}{sage: }\PYG{n}{G} \PYG{o}{=} \PYG{n}{NT\PYGZus{}fold}\PYG{p}{(}\PYG{n}{bouquet}\PYG{p}{(}\PYG{n}{generators}\PYG{p}{,}\PYG{n}{alphabet\PYGZus{}type} \PYG{o}{=} \PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{abc}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{)}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{T}\PYG{p}{,}\PYG{n}{L}\PYG{p}{,}\PYG{n}{D} \PYG{o}{=} \PYG{n}{spanning\PYGZus{}tree\PYGZus{}and\PYGZus{}paths}\PYG{p}{(}\PYG{n}{G}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{basis\PYGZus{}from\PYGZus{}spanning\PYGZus{}tree}\PYG{p}{(}\PYG{n}{G}\PYG{p}{,}\PYG{n}{T}\PYG{p}{,}\PYG{n}{D}\PYG{p}{)}
+\PYG{g+go}{[word: 1211, word: \PYGZhy{}1,2,2, word: \PYGZhy{}2,1,2]}
+
+\PYG{g+go}{::}
+
+\PYG{g+gp}{sage: }\PYG{n}{w} \PYG{o}{=} \PYG{n}{Word}\PYG{p}{(}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{AbaabAABABab}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{)}
+\PYG{g+gp}{sage: }\PYG{n}{express\PYGZus{}Word\PYGZus{}in\PYGZus{}basis\PYGZus{}from\PYGZus{}spanning\PYGZus{}tree}\PYG{p}{(}\PYG{n}{G}\PYG{p}{,}\PYG{n}{T}\PYG{p}{,}\PYG{n}{w}\PYG{p}{)}
+\PYG{g+go}{word: 2,3,3,\PYGZhy{}1,3}
 \end{sphinxVerbatim}
 
 \end{fulllineitems}
@@ -3100,7 +3215,6 @@ EXAMPLES:
 \begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
 \PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs} \PYG{k+kn}{import} \PYG{n}{FinitelyGeneratedSubgroup}
 \PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}automata} \PYG{k+kn}{import} \PYG{n}{spanning\PYGZus{}tree\PYGZus{}and\PYGZus{}paths}
-\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}automata} \PYG{k+kn}{import} \PYG{n}{spanning\PYGZus{}tree\PYGZus{}and\PYGZus{}paths}
 \PYG{g+gp}{sage: }\PYG{n}{L} \PYG{o}{=} \PYG{p}{[}\PYG{p}{[}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{,}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{]}\PYG{p}{,}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{p}{]}
 \PYG{g+gp}{sage: }\PYG{n}{H} \PYG{o}{=} \PYG{n}{FinitelyGeneratedSubgroup}\PYG{o}{.}\PYG{n}{from\PYGZus{}generators}\PYG{p}{(}\PYG{n}{L}\PYG{p}{)}
 \PYG{g+gp}{sage: }\PYG{n}{G} \PYG{o}{=} \PYG{n}{H}\PYG{o}{.}\PYG{n}{stallings\PYGZus{}graph}\PYG{p}{(}\PYG{p}{)}
@@ -3530,6 +3644,190 @@ EXAMPLES
 
 \PYG{g+gp}{sage: }\PYG{n}{NT\PYGZus{}is\PYGZus{}vertex\PYGZus{}unfolded}\PYG{p}{(}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{n}{NT\PYGZus{}vertices}\PYG{p}{,}\PYG{n}{NT\PYGZus{}edge\PYGZus{}structure}\PYG{p}{)}
 \PYG{g+go}{False}
+\end{sphinxVerbatim}
+
+\end{fulllineitems}
+
+
+
+\section{Connecting with the \sphinxstyleliteralintitle{\sphinxupquote{train\_track}} package}
+\label{\detokenize{about_TC_morphisms:module-stallings_graphs.about_TC_morphisms}}\label{\detokenize{about_TC_morphisms:connecting-with-the-train-track-package}}\label{\detokenize{about_TC_morphisms::doc}}\index{stallings\_graphs.about\_TC\_morphisms (module)}
+The methods for the class \sphinxcode{\sphinxupquote{FinitelyGeneratedSubgroup}} use a number of ancillary functions. These are the functions which deal with morphisms between ambient free groups.
+
+More precisely, morphisms and automorphisms are handled by Thierry Coulbois’s \sphinxcode{\sphinxupquote{train\_track}} package. Here we provide mutual translations between objects of class \sphinxcode{\sphinxupquote{Word}}, as used in \sphinxcode{\sphinxupquote{stallings\_graphs}}, and words as used in the \sphinxcode{\sphinxupquote{train\_track}} package. Specifically, we stick to words on a numerical alphabet (\sphinxcode{\sphinxupquote{alphabet\_type='123'}}) and to the \sphinxcode{\sphinxupquote{train\_track}} format \sphinxcode{\sphinxupquote{type='x0'}}.
+
+The translation is as follows: if \(i\) is a positive integer, the corresponding letter is \sphinxcode{\sphinxupquote{xj}} with \(j = i-1\); if \(i\) is a negative integer, the corresponding letter is \sphinxcode{\sphinxupquote{Xj}} with \(j = -i-1\).
+
+We have functions to:
+\begin{itemize}
+\item {} 
+translate a character, or a word, from one of the formats to the other
+
+\end{itemize}
+
+EXAMPLES:
+
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}TC\PYGZus{}morphisms} \PYG{k+kn}{import} \PYG{n}{translate\PYGZus{}numeric\PYGZus{}Word\PYGZus{}to\PYGZus{}x0\PYGZus{}word}
+\PYG{g+gp}{sage: }\PYG{n}{translate\PYGZus{}numeric\PYGZus{}Word\PYGZus{}to\PYGZus{}x0\PYGZus{}word}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{7}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{)}
+\PYG{g+go}{[\PYGZsq{}x6\PYGZsq{}, \PYGZsq{}x0\PYGZsq{}, \PYGZsq{}X1\PYGZsq{}, \PYGZsq{}x2\PYGZsq{}, \PYGZsq{}X2\PYGZsq{}]}
+
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}TC\PYGZus{}morphisms} \PYG{k+kn}{import} \PYG{n}{translate\PYGZus{}x0\PYGZus{}word\PYGZus{}to\PYGZus{}numeric\PYGZus{}Word}
+\PYG{g+gp}{sage: }\PYG{n}{translate\PYGZus{}x0\PYGZus{}word\PYGZus{}to\PYGZus{}numeric\PYGZus{}Word}\PYG{p}{(}\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{x1}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{X0}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{x2}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{X1}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{]}\PYG{p}{)}
+\PYG{g+go}{word: 2,\PYGZhy{}1,3,\PYGZhy{}2}
+\end{sphinxVerbatim}
+
+AUTHOR:
+\begin{itemize}
+\item {} 
+Pascal WEIL, CNRS, Univ. Bordeaux, LaBRI \textless{}\sphinxhref{mailto:pascal.weil@cnrs.fr}{pascal.weil@cnrs.fr}\textgreater{} (2019-04-04): initial version.
+
+\end{itemize}
+\index{translate\_numeric\_Word\_to\_x0\_word() (in module stallings\_graphs.about\_TC\_morphisms)}
+
+\begin{fulllineitems}
+\phantomsection\label{\detokenize{about_TC_morphisms:stallings_graphs.about_TC_morphisms.translate_numeric_Word_to_x0_word}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_TC\_morphisms.}}\sphinxbfcode{\sphinxupquote{translate\_numeric\_Word\_to\_x0\_word}}}{\emph{w}}{}
+Return the corresponding word in Thierry Coulbois’s \sphinxcode{\sphinxupquote{x0}} format.
+
+\sphinxcode{\sphinxupquote{w}} is expected to be a \sphinxcode{\sphinxupquote{Word}} on a numerical alphabet.
+
+INPUT:
+\begin{itemize}
+\item {} 
+\sphinxcode{\sphinxupquote{w}} \textendash{} Word
+
+\end{itemize}
+
+OUTPUT:
+\begin{itemize}
+\item {} 
+list
+
+\end{itemize}
+
+EXAMPLES:
+
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}TC\PYGZus{}morphisms} \PYG{k+kn}{import} \PYG{n}{translate\PYGZus{}numeric\PYGZus{}Word\PYGZus{}to\PYGZus{}x0\PYGZus{}word}
+\PYG{g+gp}{sage: }\PYG{n}{translate\PYGZus{}numeric\PYGZus{}Word\PYGZus{}to\PYGZus{}x0\PYGZus{}word}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mi}{7}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{,}\PYG{l+m+mi}{3}\PYG{p}{,}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{)}
+\PYG{g+go}{[\PYGZsq{}x6\PYGZsq{}, \PYGZsq{}x0\PYGZsq{}, \PYGZsq{}X1\PYGZsq{}, \PYGZsq{}x2\PYGZsq{}, \PYGZsq{}X2\PYGZsq{}]}
+\end{sphinxVerbatim}
+
+\end{fulllineitems}
+
+\index{translate\_numeric\_to\_x0\_character() (in module stallings\_graphs.about\_TC\_morphisms)}
+
+\begin{fulllineitems}
+\phantomsection\label{\detokenize{about_TC_morphisms:stallings_graphs.about_TC_morphisms.translate_numeric_to_x0_character}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_TC\_morphisms.}}\sphinxbfcode{\sphinxupquote{translate\_numeric\_to\_x0\_character}}}{\emph{i}}{}
+Return the corresponding character in Thierry Coulbois’s \sphinxcode{\sphinxupquote{x0}} format.
+
+\sphinxcode{\sphinxupquote{i}} is expected to be a non-zero integer. An exception is raised if that is not the case.
+
+INPUT:
+\begin{itemize}
+\item {} 
+\sphinxcode{\sphinxupquote{i}} \textendash{} integer
+
+\end{itemize}
+
+OUTPUT:
+\begin{itemize}
+\item {} 
+string
+
+\end{itemize}
+
+EXAMPLES:
+
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}TC\PYGZus{}morphisms} \PYG{k+kn}{import} \PYG{n}{translate\PYGZus{}numeric\PYGZus{}to\PYGZus{}x0\PYGZus{}character}
+\PYG{g+gp}{sage: }\PYG{n}{translate\PYGZus{}numeric\PYGZus{}to\PYGZus{}x0\PYGZus{}character}\PYG{p}{(}\PYG{l+m+mi}{7}\PYG{p}{)}
+\PYG{g+go}{\PYGZsq{}x6\PYGZsq{}}
+
+\PYG{g+go}{::}
+
+\PYG{g+gp}{sage: }\PYG{n}{translate\PYGZus{}numeric\PYGZus{}to\PYGZus{}x0\PYGZus{}character}\PYG{p}{(}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{7}\PYG{p}{)}
+\PYG{g+go}{\PYGZsq{}X6\PYGZsq{}}
+\end{sphinxVerbatim}
+
+\end{fulllineitems}
+
+\index{translate\_x0\_character\_to\_numeric() (in module stallings\_graphs.about\_TC\_morphisms)}
+
+\begin{fulllineitems}
+\phantomsection\label{\detokenize{about_TC_morphisms:stallings_graphs.about_TC_morphisms.translate_x0_character_to_numeric}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_TC\_morphisms.}}\sphinxbfcode{\sphinxupquote{translate\_x0\_character\_to\_numeric}}}{\emph{letter}}{}
+Return the corresponding numeric.
+
+\sphinxcode{\sphinxupquote{letter}} is expected to be a string of the form \sphinxcode{\sphinxupquote{xj}} or \sphinxcode{\sphinxupquote{Xj}}, where \sphinxcode{\sphinxupquote{j}} is a non-negative integer
+in decimal expansion.
+
+INPUT:
+\begin{itemize}
+\item {} 
+\sphinxcode{\sphinxupquote{letter}} \textendash{} string
+
+\end{itemize}
+
+OUTPUT:
+\begin{itemize}
+\item {} 
+integer
+
+\end{itemize}
+
+EXAMPLES:
+
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}TC\PYGZus{}morphisms} \PYG{k+kn}{import} \PYG{n}{translate\PYGZus{}x0\PYGZus{}character\PYGZus{}to\PYGZus{}numeric}
+\PYG{g+gp}{sage: }\PYG{n}{translate\PYGZus{}x0\PYGZus{}character\PYGZus{}to\PYGZus{}numeric}\PYG{p}{(}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{x100}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{)}
+\PYG{g+go}{101}
+
+\PYG{g+go}{::}
+
+\PYG{g+gp}{sage: }\PYG{n}{translate\PYGZus{}x0\PYGZus{}character\PYGZus{}to\PYGZus{}numeric}\PYG{p}{(}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{X100}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{)}
+\PYG{g+go}{\PYGZhy{}101}
+\end{sphinxVerbatim}
+
+\end{fulllineitems}
+
+\index{translate\_x0\_word\_to\_numeric\_Word() (in module stallings\_graphs.about\_TC\_morphisms)}
+
+\begin{fulllineitems}
+\phantomsection\label{\detokenize{about_TC_morphisms:stallings_graphs.about_TC_morphisms.translate_x0_word_to_numeric_Word}}\pysiglinewithargsret{\sphinxcode{\sphinxupquote{stallings\_graphs.about\_TC\_morphisms.}}\sphinxbfcode{\sphinxupquote{translate\_x0\_word\_to\_numeric\_Word}}}{\emph{u}}{}
+Return the corresponding numeric Word.
+
+\sphinxcode{\sphinxupquote{u}} is expected to be a list of strings of the form \sphinxcode{\sphinxupquote{xj}} or \sphinxcode{\sphinxupquote{Xj}}, where \sphinxcode{\sphinxupquote{j}} is a non-negative integer in decimal expansion.
+
+INPUT:
+\begin{itemize}
+\item {} 
+\sphinxcode{\sphinxupquote{u}} \textendash{} list
+
+\end{itemize}
+
+OUTPUT:
+\begin{itemize}
+\item {} 
+\sphinxcode{\sphinxupquote{Word}}
+
+\end{itemize}
+
+EXAMPLES:
+
+\fvset{hllines={, ,}}%
+\begin{sphinxVerbatim}[commandchars=\\\{\},formatcom=\footnotesize]
+\PYG{g+gp}{sage: }\PYG{k+kn}{from} \PYG{n+nn}{stallings\PYGZus{}graphs.about\PYGZus{}TC\PYGZus{}morphisms} \PYG{k+kn}{import} \PYG{n}{translate\PYGZus{}x0\PYGZus{}word\PYGZus{}to\PYGZus{}numeric\PYGZus{}Word}
+\PYG{g+gp}{sage: }\PYG{n}{translate\PYGZus{}x0\PYGZus{}word\PYGZus{}to\PYGZus{}numeric\PYGZus{}Word}\PYG{p}{(}\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{x1}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{X0}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{x2}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{,}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{X1}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{]}\PYG{p}{)}
+\PYG{g+go}{word: 2,\PYGZhy{}1,3,\PYGZhy{}2}
+
+\PYG{g+go}{::}
+
+\PYG{g+gp}{sage: }\PYG{n}{translate\PYGZus{}x0\PYGZus{}word\PYGZus{}to\PYGZus{}numeric\PYGZus{}Word}\PYG{p}{(}\PYG{p}{[}\PYG{p}{]}\PYG{p}{)}
+\PYG{g+go}{word:}
 \end{sphinxVerbatim}
 
 \end{fulllineitems}
@@ -4009,6 +4307,7 @@ group, International Journal of Algebra and Computation 18 (2008) 1-31.
 \bigletter{s}
 \item {\sphinxstyleindexentry{stallings\_graphs.about\_automata}}\sphinxstyleindexpageref{about_automata:\detokenize{module-stallings_graphs.about_automata}}
 \item {\sphinxstyleindexentry{stallings\_graphs.about\_folding}}\sphinxstyleindexpageref{about_folding:\detokenize{module-stallings_graphs.about_folding}}
+\item {\sphinxstyleindexentry{stallings\_graphs.about\_TC\_morphisms}}\sphinxstyleindexpageref{about_TC_morphisms:\detokenize{module-stallings_graphs.about_TC_morphisms}}
 \item {\sphinxstyleindexentry{stallings\_graphs.about\_words}}\sphinxstyleindexpageref{about_words:\detokenize{module-stallings_graphs.about_words}}
 \item {\sphinxstyleindexentry{stallings\_graphs.finitely\_generated\_subgroup}}\sphinxstyleindexpageref{finitely_generated_subgroup:\detokenize{module-stallings_graphs.finitely_generated_subgroup}}
 \item {\sphinxstyleindexentry{stallings\_graphs.partial\_injections}}\sphinxstyleindexpageref{partial_injections:\detokenize{module-stallings_graphs.partial_injections}}
