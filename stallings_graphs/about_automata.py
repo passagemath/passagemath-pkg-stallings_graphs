@@ -36,10 +36,6 @@ We have functions to:
 
 - compute the image of a word in a ``DiGraph``
 
-- compute a spanning tree
-
-- compute a basis specified by a spanning tree
-
 - prune a ``DiGraph``
 
 - cyclically reduce a ``DiGraph``
@@ -579,11 +575,11 @@ def are_equal_as_rooted_unlabeled(G, H, certificate=False, verbose=False):
         rH = 0
     if rG != rH:
         if verbose:
-            print 'the ambient free groups of the arguments are different.'        
+            print('the ambient free groups of the arguments are different.')        
         return (False,None) if (certificate == True) else False
     if len(G.vertices()) != len(H.vertices()):
         if verbose:
-            print 'the Stallings graphs of the subgroups have different sizes.'
+            print('the Stallings graphs of the subgroups have different sizes.')
         return (False,None) if (certificate == True) else False
     #
     # Now self and other are FinitelyGeneratedSubgroup, with the same ambient_group_rank
@@ -609,7 +605,7 @@ def are_equal_as_rooted_unlabeled(G, H, certificate=False, verbose=False):
     #
     if (c_lengths1 != c_lengths2) or (s_lengths1 != s_lengths2):
         if verbose:
-            print 'the orbit profiles of the partial injections are different.'
+            print('the orbit profiles of the partial injections are different.')
         return (False,None) if (certificate == True) else False
     #
     # now try to build a permutation sigma, fixing 0 (the base vertex),
@@ -665,22 +661,22 @@ def are_equal_as_rooted_unlabeled(G, H, certificate=False, verbose=False):
             if type1[i][x] == 'seq':
                 if type2[i][sigma[x]] == 'cyc':
                     if verbose:
-                        print 'ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.'
+                        print('ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.')
                     return (False,None) if (certificate == True) else False
                 if len(s_list1[i][orbit1[i][x]]) != len(s_list2[i][orbit2[i][sigma[x]]]):
                     if verbose:
-                        print 'ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.'
+                        print('ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.')
                     return (False,None) if (certificate == True) else False
                 if location1[i][x] != location2[i][sigma[x]]:
                     if verbose:
-                        print 'ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.'
+                        print('ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.')
                     return (False,None) if (certificate == True) else False
                 # now these causes for failure are eliminated
                 for y in range(len(s_list1[i][orbit1[i][x]])):
                     if sigma[s_list1[i][orbit1[i][x]][y]] != None:
                         if sigma[s_list1[i][orbit1[i][x]][y]] != s_list2[i][orbit2[i][sigma[x]]][y]:
                             if verbose:
-                                print 'ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.'
+                                print('ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.')
                             return (False,None) if (certificate == True) else False
                     else:
                         sigma[s_list1[i][orbit1[i][x]][y]] = s_list2[i][orbit2[i][sigma[x]]][y]
@@ -689,11 +685,11 @@ def are_equal_as_rooted_unlabeled(G, H, certificate=False, verbose=False):
             if type1[i][x] == 'cyc':
                 if type2[i][sigma[x]] == 'seq':
                     if verbose:
-                        print 'ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.'
+                        print('ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.')
                     return (False,None) if (certificate == True) else False
                 if len(c_list1[i][orbit1[i][x]]) != len(c_list2[i][orbit2[i][sigma[x]]]):
                     if verbose:
-                        print 'ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.'
+                        print('ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.')
                     return (False,None) if (certificate == True) else False
                 if location1[i][x] > location2[i][sigma[x]]:
                     cycle3 = [c_list2[i][orbit2[i][sigma[x]]][z] for z in range(location2[i][sigma[x]] - location1[i][x], len(c_list1[i][orbit1[i][x]]) + location2[i][sigma[x]] - location1[i][x])]
@@ -703,14 +699,14 @@ def are_equal_as_rooted_unlabeled(G, H, certificate=False, verbose=False):
                     if sigma[c_list1[i][orbit1[i][x]][y]] != None:
                         if sigma[c_list1[i][orbit1[i][x]][y]] != cycle3[y]:
                             if verbose:
-                                print 'ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.'
+                                print('ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.')
                             return (False,None) if (certificate == True) else False
                     else:
                         sigma[c_list1[i][orbit1[i][x]][y]] = cycle3[y]
                         new_domain.add(c_list1[i][orbit1[i][x]][y])
 #
     if verbose:
-        print 'The permutation {} conjugates H1 to H2.'.format(sigma)
+        print('The permutation {} conjugates H1 to H2.'.format(sigma))
     return (True,sigma) if (certificate == True) else True
 
 
@@ -823,224 +819,6 @@ def normalize_vertex_names(G):
 
 
 
-##################################################
-### Finding a spanning tree, rooted at vertex 0
-### along with the words labeling the paths in the
-### tree to each vertex
-##################################################
-
-def spanning_tree_and_paths(G,root=0):
-    r"""
-    Return a spanning tree `T` of this ``DiGraph``, a list of the leaves of `T`, and shortest paths in `T`, from the root to each vertex.
-    
-    ``G`` is expected to be a ``DiGraph`` with numerical edge labels. Computes a spanning tree `T`
-    (also a ``DiGraph``) by `\textit{breadth first search}` starting at vertex ``root`` --, along with a list of the non-root
-    leaves of `T`, and a dictionary associating with each vertex `v` the word labeling the geodesic path in `T`
-    from ``root`` to `v`.
-    
-    INPUT:
-
-        - ``G`` -- ``DiGraph``
-
-        - ``root`` -- a vertex of ``G``
-
-    OUTPUT: 
-
-        - a triple consisting of a ``DiGraph``, a list and a dictionary
-
-    EXAMPLES::
-    
-        sage: from stallings_graphs import FinitelyGeneratedSubgroup
-        sage: from stallings_graphs.about_automata import spanning_tree_and_paths
-        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
-        sage: H = FinitelyGeneratedSubgroup.from_generators(L)
-        sage: G = H.stallings_graph()
-        sage: T,list_of_leaves,path_in_tree = spanning_tree_and_paths(G)
-        sage: T
-        Multi-digraph on 12 vertices
-        
-        ::
-        
-        sage: list_of_leaves
-        [2, 10, 3, 6, 5]
-        
-        ::
-        
-        sage: path_in_tree
-        {0: word: ,
-         1: word: 3,
-         2: word: 31,
-         3: word: -3,1,
-         4: word: -3,
-         5: word: 1,2,-1,
-         6: word: -2,-1,
-         7: word: -2,
-         8: word: 1,
-         9: word: 12,
-         10: word: -1,3,
-         11: word: -1}
-        
-    """
-    to_be_handled = []
-    to_be_handled.append(root)
-    visited_vertices = set()
-    visited_edges = []
-    list_of_leaves = []
-    path_in_tree = {}
-    path_in_tree[root] = Word()
-    while to_be_handled:
-        v = to_be_handled[0]
-        to_be_handled[:1] = []
-        visited_vertices.add(v)
-        is_leaf = True
-        if v == root:
-            is_leaf = False
-        for w in G.neighbors_out(v):
-            if w != v and w not in visited_vertices:
-                visited_vertices.add(w)
-                to_be_handled.append(w)
-                x = G.edge_label(v,w)[0]
-                visited_edges.append((v,w,x))
-                path_in_tree[w] = path_in_tree[v] + Word([x])
-                is_leaf = False
-        for w in G.neighbors_in(v):
-            if w != v and w not in visited_vertices:
-                visited_vertices.add(w)
-                to_be_handled.append(w)
-                x = G.edge_label(w,v)[0]
-                visited_edges.append((w,v,x))
-                path_in_tree[w] = path_in_tree[v] + Word([inverse_letter(x)])
-                is_leaf = False
-        if is_leaf:
-            list_of_leaves.append(v)
-    return DiGraph(visited_edges,multiedges = True), list_of_leaves, path_in_tree
-
-def basis_from_spanning_tree(G, T, D, root=0):
-    r"""
-    Return the basis (of the space of loops of ``G``at the ``root`` vertex) specified by the spanning tree ``T``.
-
-    ``G`` is expected to be a folded ``DiGraph`` with numerical edge labels. ``T`` (also a ``DiGraph``)
-    is expected to be a spanning tree of ``G``. ``D`` is expected to be a dictionary associating with each
-    vertex `v` of ``G`` (and ``T``) the word labeling the geodesic path in ``T``
-    from ``root`` to `v`. The output basis is a list of objects of class ``Word`` on a numerical alphabet, one
-    for each edge of ``G`` that is not in ``T``.
-    
-    INPUT:
-
-        - ``G`` -- ``DiGraph``
-
-        - ``T`` -- ``DiGraph``
-        
-        - ``D`` -- dictionary (the keys are the vertices of ``G`` and the values are of class ``Word``)
-
-        - ``root`` -- a vertex of ``G``
-
-    OUTPUT: 
-
-        - a list of objects of class ``Word`` (numerical)
-
-    EXAMPLES::
-    
-        sage: from stallings_graphs.about_automata import bouquet, spanning_tree_and_paths, basis_from_spanning_tree
-        sage: from stallings_graphs.about_folding import NT_fold
-        sage: generators = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
-        sage: G = NT_fold(bouquet(generators))
-        sage: T,L,D = spanning_tree_and_paths(G)
-        sage: basis_from_spanning_tree(G,T,D)
-        [word: -3,1,2,-1,-3, word: -2,-1,2,1,-2,-1, word: -1,3,3,-2,-1]
-
-        ::
-
-        sage: basis_from_spanning_tree(T,T,D)
-        []
-
-    """
-    basis = []
-    edge_set = set(G.edges()).difference(set(T.edges()))
-    for e in G.edges():
-        if e not in T.edges():
-            w = D[e[0]] + Word([e[2]]) + group_inverse(D[e[1]])
-            basis.append(w)
-    return basis
-
-def express_Word_in_basis_from_spanning_tree(G, T, w, root=0, alphabet_type = 'abc'):
-    r"""
-    Return the valuea word the basis (of the space of loops of ``G``at the ``root`` vertex) specified by the spanning tree ``T``.
-
-    ``G`` is expected to be a folded ``DiGraph`` with numerical edge labels. ``T`` (also a ``DiGraph``) is expected to be
-    a spanning tree of ``G``. ``w`` is expected to be a Word labeling a loop at ``root`` in ``G``. The output is a 
-    numerical Word which is the translation of ``w`` in the alphabet of the basis defined by ``T``.
-    
-    INPUT:
-
-        - ``G`` -- ``DiGraph``
-
-        - ``T`` -- ``DiGraph``
-        
-        - ``w`` -- ``Word``
-        
-        - ``root`` -- a vertex of ``G``
-
-        - ``alphabet_type`` -- string, which can be either ``'abc'`` or ``'123'``
-
-    OUTPUT: 
-
-        - ``Word``
-
-    EXAMPLES::
-    
-        sage: from stallings_graphs.about_automata import bouquet, spanning_tree_and_paths, basis_from_spanning_tree, express_Word_in_basis_from_spanning_tree
-        sage: from stallings_graphs.about_folding import NT_fold
-        sage: generators = ['abaa','ababb','ababab']
-        sage: G = NT_fold(bouquet(generators,alphabet_type = 'abc'))
-        sage: T,L,D = spanning_tree_and_paths(G)
-        sage: basis_from_spanning_tree(G,T,D)
-        [word: 1211, word: -1,2,2, word: -2,1,2]
-
-        ::
-
-        sage: w = Word('AbaabAABABab')
-        sage: express_Word_in_basis_from_spanning_tree(G,T,w)
-        word: 2,3,3,-1,3
-
-
-    """
-    if alphabet_type == 'abc':
-        u = translate_alphabetic_Word_to_numeric(w)
-    else:
-        u = w
-    PI = DiGraph_to_list_of_PartialInjection(G)
-    PIinv = [p.inverse_partial_injection() for p in PI]
-    translated = []
-    basis_list = []
-    for e in G.edges():
-        if e not in T.edges():
-            basis_list.append(e)
-    current_state = root
-    for a in u:
-        if a > 0:
-            mapping = PI[a-1]
-            next_state = mapping._list_of_images[current_state]
-            current_transition = (current_state,next_state,a)
-            if current_transition in basis_list:
-                next_letter = 1 + basis_list.index(current_transition)
-                translated.append(next_letter)
-        elif a < 0:
-            mapping = PIinv[-a-1]            
-            next_state = mapping._list_of_images[current_state]
-            current_transition = (next_state,current_state,-a)
-            if current_transition in basis_list:
-                next_letter = 1 + basis_list.index(current_transition)
-                translated.append(-next_letter)
-        elif a == 0:
-            raise ValueError('the 3rd argument is not a proper numerical Word (contains a non acceptable character')
-        current_state = next_state
-    if current_state != root:
-        raise ValueError('the 3rd argument does not label a loop at the root')
-    return Word(translated)
-
-
-
 
 ################################
 ### pruning, cyclically reducing
@@ -1080,6 +858,7 @@ def pruning(G):
         Looped multi-digraph on 3 vertices
     
     """
+    from stallings_graphs.about_bases import spanning_tree_and_paths
     T,list_of_leaves,D = spanning_tree_and_paths(G, root = 0)
     if len(G.vertices()) > 1:
         while list_of_leaves:

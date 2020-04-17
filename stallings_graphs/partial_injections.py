@@ -202,7 +202,7 @@ class PartialInjection(SageObject):
         """
         b = isinstance(other, PartialInjection)
         if not b:
-            print 'the second argument is not a PartialInjection'
+            print('the second argument is not a PartialInjection')
             return False
         return (self._list_of_images == other._list_of_images)
 

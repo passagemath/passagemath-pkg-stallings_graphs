@@ -93,6 +93,7 @@ from sage.misc.latex import LatexExpr
 from partial_injections import PartialInjection
 from about_words import *
 from about_automata import *
+from about_bases import *
 from about_folding import *
 # remplacer * par le nom des fonctions utilisées
 
@@ -684,17 +685,17 @@ class FinitelyGeneratedSubgroup(SageObject):
         b1 = all(is_valid_partial_injection(p._list_of_images) for p in self._partial_injections)
         if verbose:
             if not b1:
-                print 'not all given partial injections are truly partial injections'
+                print('not all given partial injections are truly partial injections')
             else:
-                print 'all given partial injections are okay'
+                print('all given partial injections are okay')
         if b1:        
             G = self.stallings_graph()
             b1 = b1 and G.is_connected()
             if verbose:
                 if not b1:
-                    print 'the resulting graph is not connected'
+                    print('the resulting graph is not connected')
                 else:
-                    print 'the graph is connected'
+                    print('the graph is connected')
         if b1:
             b2 = True
             for v in G.vertices():
@@ -704,9 +705,9 @@ class FinitelyGeneratedSubgroup(SageObject):
             b1 = b1 and b2
             if verbose:
                 if not b1:
-                    print 'vertex {} has degree less than 2'.format(v_exceptional)
+                    print('vertex {} has degree less than 2'.format(v_exceptional))
                 else:
-                    print 'all vertices other than the base vertex (#0) have degree at least 2'
+                    print('all vertices other than the base vertex (#0) have degree at least 2')
         return b1
     
     
@@ -766,7 +767,7 @@ class FinitelyGeneratedSubgroup(SageObject):
         """
         b = isinstance(other, FinitelyGeneratedSubgroup)
         if not b:
-            print 'the second argument is not a FinitelyGeneratedSubgroup'
+            print('the second argument is not a FinitelyGeneratedSubgroup')
             return False
         else:
             G = self.stallings_graph()

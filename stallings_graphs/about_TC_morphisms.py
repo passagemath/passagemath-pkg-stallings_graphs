@@ -19,13 +19,18 @@ We inherit the methods from ``train_track``, to compose morphisms, to check whet
 
 EXAMPLES::
 
-    sage: from stallings_graphs.about_TC_morphisms import translate_numeric_Word_to_x0_word
-    sage: translate_numeric_Word_to_x0_word([7,1,-2,3,-3])
-    ['x6', 'x0', 'X1', 'x2', 'X2']
+    sage: from stallings_graphs.about_TC_morphisms import FGendomorphism
+    sage: L = ['ab','a']
+    sage: phi = FGendomorphism(L,alphabet_type='abc')
+    sage: phi
+    Morphism from Free Group on generators {x0, x1} to Free Group on generators {x0, x1}: x0->x0*x1,x1->x0
     
-    sage: from stallings_graphs.about_TC_morphisms import translate_x0_word_to_numeric_Word
-    sage: translate_x0_word_to_numeric_Word(['x1','X0','x2','X1'])
-    word: 2,-1,3,-2
+    ::
+    
+    sage: from stallings_graphs.about_TC_morphisms import image_of_Word_by_endomorphism
+    sage: w = 'abAbA'
+    sage: image_of_Word_by_endomorphism(phi, w, alphabet_type='abc')
+    word: abaBBA
 
 
 AUTHOR:
@@ -50,11 +55,11 @@ def translate_numeric_to_x0_character(i):
     
     INPUT:
 
-        - ``i`` -- integer
+    - ``i`` -- integer
 
     OUTPUT: 
 
-        - string
+    - string
 
     EXAMPLES::
     
@@ -66,7 +71,6 @@ def translate_numeric_to_x0_character(i):
 
         sage: translate_numeric_to_x0_character(-7)
         'X6'
-
 
     """
     if i > 0:
@@ -86,11 +90,11 @@ def translate_x0_character_to_numeric(letter):
     
     INPUT:
 
-        - ``letter`` -- string
+    - ``letter`` -- string
 
     OUTPUT: 
 
-        - integer
+    - integer
 
     EXAMPLES::
     
@@ -114,7 +118,7 @@ def translate_x0_character_to_numeric(letter):
         raise ValueError('the argument is not a proper letter')
 
 
-def translate_numeric_Word_to_x0_word(w):
+def translate_numeric_Word_to_x0_list(w):
     r"""
     Return the corresponding word in Thierry Coulbois's ``x0`` format.
 
@@ -122,16 +126,16 @@ def translate_numeric_Word_to_x0_word(w):
     
     INPUT:
 
-        - ``w`` -- Word
+    - ``w`` -- Word
 
     OUTPUT: 
 
-        - list
+    - list
 
     EXAMPLES::
     
-        sage: from stallings_graphs.about_TC_morphisms import translate_numeric_Word_to_x0_word
-        sage: translate_numeric_Word_to_x0_word([7,1,-2,3,-3])
+        sage: from stallings_graphs.about_TC_morphisms import translate_numeric_Word_to_x0_list
+        sage: translate_numeric_Word_to_x0_list([7,1,-2,3,-3])
         ['x6', 'x0', 'X1', 'x2', 'X2']
 
 
@@ -146,27 +150,34 @@ def translate_x0_word_to_numeric_Word(u):
     r"""
     Return the corresponding numeric Word.
 
-    ``u`` is expected to be a list of strings of the form ``xj`` or ``Xj``, where ``j`` is a non-negative integer in decimal expansion.
+    ``u`` is expected to be a Free Group element in the sense of the ``train_track'' package, written with
+    letters of the form ``xj`` or ``Xj``, where ``j`` is a non-negative integer in decimal expansion.
     
     INPUT:
 
-        - ``u`` -- list
+    - ``u`` -- element of type ``train_track.free_group.FreeGroup_class_with_category.element_class'' (the free group elements in the ``train_track'' package)
 
     OUTPUT: 
 
-        - ``Word``
+    - ``Word``
 
     EXAMPLES::
     
+        sage: from train_track import FreeGroupMorphism
+        sage: D = {'x0':['x0','x1'],'x1':['X0']}
+        sage: phi = FreeGroupMorphism(D)
+        sage: print(phi)
+        x0->x0*x1,x1->x0^-1
+        sage: w = phi(['X0','x1','x0'])
         sage: from stallings_graphs.about_TC_morphisms import translate_x0_word_to_numeric_Word
-        sage: translate_x0_word_to_numeric_Word(['x1','X0','x2','X1'])
-        word: 2,-1,3,-2
+        sage: translate_x0_word_to_numeric_Word(w)
+        word: -2,-1,2
 
         ::
 
-        sage: translate_x0_word_to_numeric_Word([])
+        sage: w = phi([])
+        sage: translate_x0_word_to_numeric_Word(w)
         word:
-
 
     """
     if len(u) == 0:
@@ -192,13 +203,12 @@ def FGendomorphism(L, alphabet_type='abc'):
     
     INPUT:
     
-        - ``L`` -- list of objects of class Word
-        
-        - ``alphabet_type`` -- string, which is either ``'123'`` or ``'abc'``
+    - ``L`` -- list of objects of class Word    
+    - ``alphabet_type`` -- string, which is either ``'123'`` or ``'abc'``
         
     OUTPUT:
     
-        - ``FreeGroupMorphism``
+    - ``FreeGroupMorphism``
         
     EXAMPLES::
     
@@ -210,6 +220,7 @@ def FGendomorphism(L, alphabet_type='abc'):
     
     """
     from train_track import FreeGroupMorphism
+    from stallings_graphs.about_words import translate_alphabetic_Word_to_numeric
     if alphabet_type == 'abc':
         numerical_list = [translate_alphabetic_Word_to_numeric(w) for w in L]
     elif alphabet_type == '123':
@@ -217,7 +228,7 @@ def FGendomorphism(L, alphabet_type='abc'):
     else:
         raise ValueError('the "alphabet_type" argument is neither "123" nor "abc".')
     #
-    translated_list = [translate_numeric_Word_to_x0_word(w) for w in numerical_list]
+    translated_list = [translate_numeric_Word_to_x0_list(w) for w in numerical_list]
     prepare_phi = {}
     for i in range(len(L)):
         prepare_phi['x%s' % i] = translated_list[i]
@@ -228,16 +239,37 @@ def image_of_Word_by_endomorphism(phi, w, alphabet_type='abc'):
     r"""
     Return the image of the second argument by the first.
 
+    INPUT:
+    
+    - ``phi`` -- ``FreeGroupMorphism``    
+    - ``w`` -- a ``Word'' on a numeric or letter alphabet, depending on the value of ``alphabet_type''
+    - ``alphabet_type`` -- string, which is either ``'123'`` or ``'abc'``
+        
+    OUTPUT:
+    
+    - ``Word``
+        
+    EXAMPLES::
+    
+        sage: from stallings_graphs.about_TC_morphisms import image_of_Word_by_endomorphism 
+        sage: from stallings_graphs.about_TC_morphisms import FGendomorphism
+        sage: L = ['ab','a']
+        sage: phi = FGendomorphism(L,alphabet_type='abc')
+        sage: w = 'abAbA'
+        sage: image_of_Word_by_endomorphism(phi, w, alphabet_type='abc')
+        word: abaBBA
+    
     """
     
+    from stallings_graphs.about_words import translate_alphabetic_Word_to_numeric, translate_numeric_Word_to_alphabetic
     if alphabet_type == 'abc':
         numerical_word = translate_alphabetic_Word_to_numeric(w)
     elif alphabet_type == '123':
         numerical_word = w
     else:
-        raise ValueError('the "alphabet_type" argument is neither "123" nor "abc".')
+        raise ValueError('the "alphabet_type" argument must be either "123" or "abc" (and is not).')
     #
-    translated_word = translate_numeric_Word_to_x0_word(numerical_word)
+    translated_word = translate_numeric_Word_to_x0_list(numerical_word)
     image_to_be_translated = phi(translated_word)
     image = translate_x0_word_to_numeric_Word(image_to_be_translated)
     if alphabet_type == 'abc':

@@ -4,8 +4,8 @@
 PACKAGE = stallings_graphs
 
 # change to your sage command if needed
-# SAGE = sage
-SAGE = /Applications/SageMath-8.6.app/sage
+SAGEROOT = /Applications/SageMath-9.0.app
+SAGE = $(SAGEROOT)/sage
 
 all: install test
 
@@ -15,12 +15,22 @@ install:
 install-with-internet:
 	$(SAGE) -pip install --upgrade -v .
 
-installdependencies:
+installdependencies-old:
 	$(SAGE) -i dot2tex
 	$(SAGE) -i openssl
 	$(SAGE) -f python2
 	$(SAGE) -i pyopenssl
 
+# additional XCode command line tool for MacOSX
+install-command-line-tools:
+	xcode-select --install   
+
+installdependencies:
+	$(SAGE) -i openssl
+	$(SAGE) -f python3
+	cd $(SAGE_ROOT) && make ssl
+	$(SAGE) -i dot2tex
+    
 uninstall:
 	$(SAGE) -pip uninstall .
 

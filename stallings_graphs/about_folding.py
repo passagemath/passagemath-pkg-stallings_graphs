@@ -322,9 +322,9 @@ def NT_fold(digr):
     NT_vertices,NT_edge_structure = NT_data_structures_initialization(digr)
     NT_unfolded = NT_initially_unfolded_construction(digr,NT_vertices,NT_edge_structure)
     while NT_unfolded:
-#        print 'NT_unfolded is', NT_unfolded
+#        print('NT_unfolded is', NT_unfolded)
         u = NT_unfolded.pop()
-#        print 'I popped {} from NT_unfolded'.format(u)
+#        print('I popped {} from NT_unfolded'.format(u))
         if NT_is_vertex_unfolded(u,NT_vertices,NT_edge_structure):            
             a = 1
             while len(NT_edge_structure[a][u][0]) < 2 and len(NT_edge_structure[a][u][1]) < 2:
@@ -335,16 +335,16 @@ def NT_fold(digr):
                 i = 1
             v1 = NT_edge_structure[a][u][i].pop()
             v2 = NT_edge_structure[a][u][i].pop()
-#            print 'it turns out I need to merge {} and {}'.format(v1,v2)
-#            print '{} is a root right now?'.format(v1),v1 == NT_vertices.find(v1)
-#            print '{} is a root right now?'.format(v2),v2 == NT_vertices.find(v2)
+#            print('it turns out I need to merge {} and {}'.format(v1,v2))
+#            print('{} is a root right now?'.format(v1),v1 == NT_vertices.find(v1))
+#            print('{} is a root right now?'.format(v2),v2 == NT_vertices.find(v2))
             NT_edge_structure[a][u][i].add(v1)
             NT_edge_structure[a][u][i].add(v2)
             NT_fold_edge(NT_vertices,NT_edge_structure,NT_unfolded,u,v1,v2)
  #       else:
- #           print 'I found a case where a registered unfolded vertex was in fact folded'
+ #           print('I found a case where a registered unfolded vertex was in fact folded')
     folded_vertices = NT_vertices.root_to_elements_dict().keys()
-  #  print 'folded_vertices is', folded_vertices
+  #  print('folded_vertices is', folded_vertices)
     folded_edges_temp = set()
     for a in NT_edge_structure.keys():
         for u in folded_vertices:
