@@ -49,7 +49,7 @@ from sage.structure.sage_object import SageObject
 from sage.misc.prandom import shuffle, randint
 from random import randrange
 import itertools
-from partial_injections_misc import *
+from stallings_graphs.partial_injections_misc import *
 
 class PartialInjection(SageObject):
     r"""
@@ -340,7 +340,7 @@ class PartialInjection(SageObject):
             sage: from stallings_graphs import PartialInjection
             sage: p = PartialInjection([6, None, 5, 0, 11, 2, None, 3, 9, 1, 7, 10])
             sage: p.orbit_decomposition()
-            ([[8, 9, 1], [4, 11, 10, 7, 3, 0, 6]], [[2, 5]])
+            ([[4, 11, 10, 7, 3, 0, 6], [8, 9, 1]], [[2, 5]])
         
         """
         p = self._list_of_images
@@ -450,7 +450,8 @@ class PartialInjection(SageObject):
             b = next(it)
     
     # Finally, randomly label the places in this partial injection
-        R = range(n0)
+        R = list(range(n0))
+#        R = [i for i in range(n0)]
         shuffle(R)
         rand_inj = [0 for _ in range(n0)]
         for i,a in enumerate(schema_of_rand_inj):
@@ -459,7 +460,7 @@ class PartialInjection(SageObject):
             else:
                 rand_inj[R[i]] = R[a]
         if statistics:
-            return len(sticks), rand_inj
+            return len(sticks), PartialInjection(rand_inj)
         else:
             return PartialInjection(rand_inj)
     

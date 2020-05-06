@@ -89,12 +89,12 @@ from sage.rings.integer_ring import ZZ
 from sage.graphs.digraph import DiGraph
 from sage.misc.cachefunc import cached_function
 from sage.misc.latex import LatexExpr
-#
-from partial_injections import PartialInjection
-from about_words import *
-from about_automata import *
-from about_bases import *
-from about_folding import *
+
+from stallings_graphs.partial_injections import PartialInjection
+from stallings_graphs.about_words import *
+from stallings_graphs.about_automata import *
+from stallings_graphs.about_bases import *
+from stallings_graphs.about_folding import *
 # remplacer * par le nom des fonctions utilisées
 
 
@@ -681,7 +681,7 @@ class FinitelyGeneratedSubgroup(SageObject):
 
         """
         
-        from partial_injections import is_valid_partial_injection
+        from stallings_graphs.partial_injections import is_valid_partial_injection
         b1 = all(is_valid_partial_injection(p._list_of_images) for p in self._partial_injections)
         if verbose:
             if not b1:
@@ -837,7 +837,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
             sage: H = FinitelyGeneratedSubgroup.from_generators(L)
             sage: H.basis()
-            [word: -3,1,2,-1,-3, word: -2,-1,2,1,-2,-1, word: -1,3,3,-2,-1]
+            [word: CabAC, word: BAbaBA, word: AccBA]
             
             ::
             
@@ -895,7 +895,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: K = FinitelyGeneratedSubgroup.from_generators(M, alphabet_type = 'abc')
             sage: S = H.intersection(K)
             sage: S.basis()
-            [word: 2121, word: 2,1,-2,1,-2,-2, word: 12, word: -1,2,-1,-1]
+            [word: baba, word: baBaBB, word: ab, word: AbAA]
     
         """
         r = max(self.ambient_group_rank(),K.ambient_group_rank())

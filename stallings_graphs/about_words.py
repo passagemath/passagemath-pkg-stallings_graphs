@@ -81,7 +81,7 @@ def positive_letters(r):
         [1, 2, 3, 4, 5, 6]
 
     """
-    return range(1,r + 1)
+    return list(range(1,r + 1))
 
 def negative_letters(r):
     r"""
@@ -104,7 +104,7 @@ def negative_letters(r):
         [-1, -2, -3, -4, -5, -6]
 
     """
-    return range(-1,-r-1,-1)
+    return list(range(-1,-r-1,-1))
 
 def symmetric_alphabet(r):
     r"""
@@ -240,9 +240,9 @@ def translate_numeric_to_character(x):
         'J'
     
     """
-    if x in range(-26,0):
+    if x in list(range(-26,0)):
         return chr(- x + 64)
-    elif x in range(1,27):
+    elif x in list(range(1,27)):
         return chr(x + 96)
     else:
         raise ValueError('the argument must be a non-zero integer between -26 and 26')
@@ -371,7 +371,7 @@ def is_valid_Word(w, alphabet_type='123'):
         return True
     if alphabet_type == '123':
         return all((x in ZZ and x != 0) for x in w)
-    L = range(65,91) + range(97,123)
+    L = list(range(65,91)) + list(range(97,123))
     return all(isinstance(x,str) for x in w) and all(ord(x) in L for x in w)
 
 def is_valid_list_of_Words(L,alphabet_type='123'):
@@ -429,6 +429,10 @@ def rank(w,check=False):
         sage: w = Word([3,1,-2,-2,5,-3])
         sage: rank(w)
         5
+        
+        sage: w = Word([])
+        sage: rank(w)
+        0
         
     """
     if check == True:

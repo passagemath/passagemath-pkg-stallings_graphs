@@ -71,9 +71,9 @@ from sage.graphs.digraph import DiGraph
 #from sage.sets.disjoint_set import DisjointSet
 from sage.misc.latex import LatexExpr
 #
-from partial_injections import PartialInjection
+from stallings_graphs.partial_injections import PartialInjection
 from stallings_graphs.partial_injections_misc import *
-from about_words import *
+from stallings_graphs.about_words import *
 
 
 def bouquet(list_of_Words, alphabet_type='123', check=False):
@@ -780,7 +780,7 @@ def exchange_labels(G,i,j):
         return G
     u = min(i,j)
     v = max(i,j)
-    R = range(u) + [v] + range(u + 1,v) + [u] + range(v + 1,len(G.vertices()))
+    R = list(range(u)) + [v] + list(range(u + 1,v)) + [u] + list(range(v + 1,len(G.vertices())))
     return relabeling(G,R)
     
 

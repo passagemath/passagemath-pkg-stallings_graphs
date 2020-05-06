@@ -188,7 +188,7 @@ def basis_from_spanning_tree(G, T, D, root=0,alphabet_type='abc'):
             w = D[e[0]] + Word([e[2]]) + group_inverse(D[e[1]])
             basis.append(w)
     if alphabet_type == 'abc':
-        from about_words import translate_numeric_Word_to_alphabetic
+        from stallings_graphs.about_words import translate_numeric_Word_to_alphabetic
         basis = [translate_numeric_Word_to_alphabetic(w) for w in basis]
     return basis
 
@@ -221,7 +221,7 @@ def tree_based_interpreter(w, G, T, root=0, alphabet_type = 'abc'):
         sage: G = NT_fold(bouquet(generators,alphabet_type = 'abc'))
         sage: T,L,D = spanning_tree_and_paths(G)
         sage: basis_from_spanning_tree(G,T,D)
-        [word: 1211, word: -1,2,2, word: -2,1,2]
+        [word: abaa, word: Abb, word: Bab]
 
         ::
 
@@ -297,7 +297,7 @@ def basis_interpreter(B, C, alphabet_type = 'abc', check = False):
         sage: G = NT_fold(bouquet(generators,alphabet_type = 'abc'))
         sage: T,L,D = spanning_tree_and_paths(G)
         sage: basis_from_spanning_tree(G,T,D)
-        [word: 1211, word: -1,2,2, word: -2,1,2]
+        [word: abaa, word: Abb, word: Bab]
 
         ::
 
@@ -370,7 +370,7 @@ def express_Word_in_basis_from_spanning_tree(G, T, w, root=0, alphabet_type = 'a
         sage: G = NT_fold(bouquet(generators,alphabet_type = 'abc'))
         sage: T,L,D = spanning_tree_and_paths(G)
         sage: basis_from_spanning_tree(G,T,D)
-        [word: 1211, word: -1,2,2, word: -2,1,2]
+        [word: abaa, word: Abb, word: Bab]
 
         ::
 

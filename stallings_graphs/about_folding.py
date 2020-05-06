@@ -37,8 +37,8 @@ from sage.sets.disjoint_set import DisjointSet
 #from sage.misc.latex import LatexExpr
 #
 #from partial_injections import PartialInjection
-from about_words import *
-from about_automata import *
+from stallings_graphs.about_words import *
+from stallings_graphs.about_automata import *
 
     
 def NT_data_structures_initialization(digr):

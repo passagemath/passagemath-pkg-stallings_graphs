@@ -55,9 +55,14 @@ def is_valid_partial_injection(L):
     """
     q = L[:]
     n = len(q)
-#    q = [p[i] for i in range(len(p))]
+    b1 = all((0 <= i) and (i < n) for i in q if not (i==None))
+    for i in range(n):
+        if q[i] == None:
+            q[i] = -1
+#
     q.sort()
-    return all((i < n) and (0 <= i) for i in q if not(i == None)) and all((q[i] == None) or not (q[i] == q[i+1]) for i in range(n-1))
+    b2 = all((q[i] == -1) or not (q[i] == q[i+1]) for i in range(n-1))
+    return b1 and b2
         
 @cached_function
 def number_of_partial_injections_list(n):
