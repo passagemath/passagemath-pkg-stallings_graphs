@@ -296,6 +296,16 @@ def translate_alphabetic_Word_to_numeric(w):
         sage: translate_alphabetic_Word_to_numeric(Word('aBBaAc'))
         word: 1,-2,-2,1,-1,3
         
+        ::
+        
+        sage: translate_alphabetic_Word_to_numeric(Word(''))
+        word:
+        
+        ::
+        
+        sage: translate_alphabetic_Word_to_numeric(Word([]))
+        word:
+        
     """
     if len(w) == 0:
         return Word([])

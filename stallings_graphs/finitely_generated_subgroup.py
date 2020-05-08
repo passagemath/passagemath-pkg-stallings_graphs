@@ -815,7 +815,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             from sage.rings.infinity import Infinity as oo
             return oo
 
-    def basis(self, alphabet_type = '123'):
+    def basis(self, alphabet_type = 'abc'):
         r"""
         Return a basis of this subgroup.
         
@@ -836,6 +836,11 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: from stallings_graphs import FinitelyGeneratedSubgroup
             sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
             sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+            sage: H.basis(alphabet_type = '123')
+            [word: -3,1,2,-1,-3, word: -2,-1,2,1,-2,-1, word: -1,3,3,-2,-1]
+            
+            ::
+            
             sage: H.basis()
             [word: CabAC, word: BAbaBA, word: AccBA]
             
@@ -848,15 +853,15 @@ class FinitelyGeneratedSubgroup(SageObject):
             ::
             
             sage: H = FinitelyGeneratedSubgroup.from_generators(['a'],alphabet_type = 'abc')
-            sage: H.basis(alphabet_type = 'abc')
+            sage: H.basis()
             [word: a]
             
         """
         G = self.stallings_graph()
         T,L,D = spanning_tree_and_paths(G)
-        B = basis_from_spanning_tree(G, T, D)
-        if alphabet_type == 'abc':
-            B = [translate_numeric_Word_to_alphabetic(w) for w in B]
+        B = basis_from_spanning_tree(G, T, D,alphabet_type=alphabet_type)
+#        if alphabet_type == 'abc':
+#            B = [translate_numeric_Word_to_alphabetic(w) for w in B]
         return B
     
     def intersection(self, K):
@@ -993,8 +998,8 @@ class FinitelyGeneratedSubgroup(SageObject):
         G = self.stallings_graph()
         GG = fibered_product(G,G)
         CC = GG.connected_components()
-        # Let baseCC be the connected component containing vertex (0,0) (isomorphic to G).
-        # The E number of edges of GG outside baseCC is len(GG.edges()) - len(G.edges())
+        # Let baseCC be the connected component containing vertex (0,0): it is isomorphic to G.
+        # The number E of edges of GG outside baseCC is len(GG.edges()) - len(G.edges())
         # and the corresponding number of vertices V is len(GG.vertices()) - len(G.vertices()).
         # The connected components of GG other than baseCC are all trees if and only if
         # V - E = number of (non-base) connected components.
@@ -1012,15 +1017,15 @@ class FinitelyGeneratedSubgroup(SageObject):
         look_for_non_trivial_CC = True
         i = 0
         while look_for_non_trivial_CC:
-            X = CC[i]
-            GGX = GG.subgraph(vertices=X)
-            if len(GGX.edges()) > len(X) - 1:
+            GGX = GG.subgraph(vertices=CC[i])
+            if len(GGX.edges()) > len(CC[i]) - 1:
                 look_for_non_trivial_CC = False
             else:
                 i += 1
+        X = CC[i]
         # now X is an interesting connected component
         T,L,P = spanning_tree_and_paths(GGX,root=X[0])
-        E = GGX.edges()
+        E = list(GGX.edges())
         F = T.edges()
         for e in F:
             E.remove(e)
@@ -1118,9 +1123,9 @@ class FinitelyGeneratedSubgroup(SageObject):
         ::
 
             sage: w = Word('abba')
-            sage: K = FinitelyGeneratedSubgroup.from_generators(['abb'], alphabet_type = 'abc')
+            sage: K = FinitelyGeneratedSubgroup.from_generators([w], alphabet_type = 'abc')
             sage: H.contains_subgroup(K)
-            False
+            True
 
         ::
 
@@ -1134,7 +1139,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             True
 
         """
-        B = other.basis()
+        B = other.basis(alphabet_type='123')
         return all(self.contains_element(b) for b in B)
 
     def conjugated_by(self, w, alphabet_type = '123'):

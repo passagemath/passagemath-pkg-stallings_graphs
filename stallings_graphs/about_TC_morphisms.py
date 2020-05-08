@@ -196,10 +196,11 @@ def translate_x0_word_to_numeric_Word(u):
 
 def FGendomorphism(L, alphabet_type='abc'):
     r"""
-    Return a ``FreeGroupMorphism`` in the sense of the ``train_track`` package, defined by the given list.
+    Return a ``FreeGroupMorphism`` in the sense of the ``train_track`` package, defined
+    by the given list.
     
-    ``L`` is expected to be a list of objects of class Word, on a numerical or letter alphabet according to the
-    value of ``alphabet_type``. The output is a ``FreeGroupMorphism``
+    ``L`` is expected to be a list of objects of class Word, on a numerical or letter alphabet
+    according to the value of ``alphabet_type``. The output is a ``FreeGroupMorphism``
     
     INPUT:
     
