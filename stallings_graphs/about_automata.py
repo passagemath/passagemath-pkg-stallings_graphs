@@ -109,7 +109,7 @@ def bouquet(list_of_Words, alphabet_type='123', check=False):
         Looped multi-digraph on 8 vertices
         
         ::
-        
+
         sage: GG = bouquet([[-1]])
         sage: GG
         Looped multi-digraph on 1 vertex
