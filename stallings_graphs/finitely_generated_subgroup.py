@@ -1285,14 +1285,134 @@ class FinitelyGeneratedSubgroup(SageObject):
                     return True
         return (False, None) if conjugator else False
 
+    def SW_is_free_factor_of_ambient(self, complement = True, alphabet_type = '123'):
+        r"""
+        Return whether ``self`` is a free factor of the ambient group and, if ``complement`` is
+        set to ``True``, gives either a statement about it not being a free factor, or if it is,
+        a basis of a complement of ``self`` (in numerical or in alphabetic form depending on
+        ``alphabet_type``).
 
+        INPUT:
+
+        - ``complement``-- boolean
+        - ``alphabet_type`` -- a string which can be either ``'abc'`` or ``'123'``
+
+        OUTPUT: 
+        
+        - a boolean if ``complement`` is ``False`` and a pair of a boolean and either a string
+        of a list of objects of type ``Word`` otherwise
+
+        EXAMPLES::
+
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup
+            sage: L1 = ['ac','bacd','ed']
+            sage: H1 = FinitelyGeneratedSubgroup.from_generators(L1, alphabet_type='abc')
+            sage: H1.SW_is_free_factor_of_ambient(complement = True, alphabet_type = 'abc')
+            (True, [word: baE, word: B])
+
+            ::
+
+            sage: L2 = ['acac','bacd','ed']
+            sage: H2 = FinitelyGeneratedSubgroup.from_generators(L2, alphabet_type='abc')
+            sage: H2.SW_is_free_factor_of_ambient(complement = True, alphabet_type='abc')
+            (False, 'the 1st argument is not a free factor of the second')
+
+            ::
+
+            sage: H = FinitelyGeneratedSubgroup.from_generators(['A','d'], alphabet_type='abc')
+            sage: H.SW_is_free_factor_of_ambient(complement = True, alphabet_type='abc')
+            (True, [word: b, word: c])
+        
+        ALGORITHM:
     
-
-                    
-
-
+            The algorithm implemented is from [P. Silva, P. Weil. On an algorithm to decide whether
+            a free group is a free factor of another, Theoretical Informatics and Applications 42
+            (2008) 395-414]. Be aware that the worst-case complexity is polynomial in the size of
+            the argument subgroup but exponential in the rank difference between that subgroup and
+            the ambient group.
+        """
+        from stallings_graphs.about_free_factors import SilvaWeil_free_factor_of_ambient
+        (valeur,base) = SilvaWeil_free_factor_of_ambient(self, maxletter = 0, complement = complement)
+        if complement == True and alphabet_type == 'abc' and valeur == True:
+            base = [translate_numeric_Word_to_alphabetic(w) for w in base]
+        return (valeur,base)
     
     
+    def SW_is_free_factor_of(self, other, complement = True, alphabet_type = '123'):
+        r"""
+        Return whether ``self`` is a free factor of ``other`` and, if ``complement`` is
+        set to ``True``, gives either a statement about it not being a free factor, or if it is,
+        a basis of a complement of ``self`` in ``other`` (in numerical or in alphabetic form
+        depending on ``alphabet_type``).
+        
+        ``other`` is expected to be a ``FinitelyGeneratedSubgroup``
 
+        INPUT:
+
+        - ``other`` -- ``FinitelyGeneratedSubgroup``
+        - ``complement``-- boolean
+        - ``alphabet_type`` -- a string which can be either ``'abc'`` or ``'123'``
+
+        OUTPUT: 
+        
+        - a boolean if ``complement`` is ``False`` and a pair of a boolean and either a string
+        of a list of objects of type ``Word`` otherwise
+
+        EXAMPLES::
+
+        sage: from stallings_graphs import FinitelyGeneratedSubgroup
+        sage: LH = [[2,-3,1,3,2,3,-2,-1,2,-3,-1], [3,1,1,1,-3,-1], [1,3,-2,-1,2,-1,2], [3,2,3,-1,2,-1]]
+        sage: LK = [[2,-3], [1,1], [1,3,-2,1,2,-3,-1], [3,2], [3,1,-3,-1], [1,3,2,-1], [1,3,3,-1], [1,3,1,-3]]
+        sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type='123')
+        sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type='123')
+        sage: H.SW_is_free_factor_of(K, complement = True)
+        (True, [word: 3,2,3,1,2,-1, word: 32, word: 3,1,3,-1, word: 11])
+        
+        ::
+        
+        sage: LH = [[-3,1,-2,-1,-1,-3,2,2,3], [-3,-1,-1,3,1,1,-3,-1,3,1,3,3], [-3,1,3,-1,-1,-3,1,1,1,3,-1,-1], [1,1,-3,1,3,1,1,-3,-1,3]]
+        sage: LK = [[1,1,2,-1,3], [1,1,3,-1], [-3,1,3,-1,-1], [-3,1,1,3], [-3,2,3], [1,3,3]]
+        sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type='123')
+        sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type='123')
+        sage: H.SW_is_free_factor_of(K, complement = True)
+        (False, 'the 1st argument is not a free factor of the second')
+        
+        ::
+        
+        sage: LH = [[3,1,-2,-1,-1,-3,2,2,3], [-3,-1,-1,3,1,1,-3,-1,3,1,3,3], [-3,1,3,-1,-1,-3,1,1,1,3,-1,-1], [1,1,-3,1,3,1,1,-3,-1,3]]
+        sage: LK = [[1,1,2,-1,3], [1,1,3,-1], [-3,1,3,-1,-1], [-3,1,1,3], [-3,2,3], [1,3,3]]
+        sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type='123')
+        sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type='123')
+        sage: H.SW_is_free_factor_of(K, complement = True)
+        (False, '1st argument not contained in 2nd')
+        
+        ::
+        
+        sage: H = FinitelyGeneratedSubgroup.from_generators(['bba','bAbaB'], alphabet_type='abc')
+        sage: K = FinitelyGeneratedSubgroup.from_generators(['a', 'bb', 'bAbaB'], alphabet_type='abc')
+        sage: H.SW_is_free_factor_of(K, complement = True, alphabet_type = 'abc')
+        (True, [word: BB])
+        
+        ::
+        
+        sage: H = FinitelyGeneratedSubgroup.from_generators(['a','B'], alphabet_type='abc')
+        sage: K = FinitelyGeneratedSubgroup.from_generators(['a','b','d'], alphabet_type='abc')
+        sage: H.SW_is_free_factor_of(K, complement = True, alphabet_type = 'abc')
+        (True, [word: d])
+        
+        ALGORITHM:
     
+            The algorithm implemented is from [P. Silva, P. Weil. On an algorithm to decide whether
+            a free group is a free factor of another, Theoretical Informatics and Applications 42
+            (2008) 395-414]. Be aware that the worst-case complexity is polynomial in the size of the
+            two argument subgroups, but exponential in the difference between their ranks.
+        """
+
+        from stallings_graphs.about_free_factors import SilvaWeil_free_factor_of
+        (valeur,base) = SilvaWeil_free_factor_of(self, other, complement = complement)
+        if complement == True and alphabet_type == 'abc' and valeur == True:
+            base = [translate_numeric_Word_to_alphabetic(w) for w in base]
+        return (valeur,base)
+
+
 

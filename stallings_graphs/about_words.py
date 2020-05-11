@@ -417,6 +417,39 @@ def is_valid_list_of_Words(L,alphabet_type='123'):
     return all(is_valid_Word(w, alphabet_type) for w in L)
         
 
+def positive_alphabetic_content(w,check=False):
+    r"""
+    Return the set of positive letters which occur, or their inverse occurs in `w`.
+    
+    `w` is expected to be a ``Word`` on a numerical alphabet. If ``check`` is ``True``,
+    ``is_valid_Word(w,alphabet_type='123')`` is run.
+    
+    INPUT:
+
+        - ``w`` -- ``Word``
+        - ``check`` -- Boolean
+
+    OUTPUT:
+
+        - list of positive integers
+                
+    EXAMPLES ::
+        sage: from stallings_graphs.about_words import positive_alphabetic_content
+        sage: w = Word([3,1,-2,-2,5,-3])
+        sage: positive_alphabetic_content(w)
+        {1, 2, 3, 5}
+        
+        sage: w = Word([])
+        sage: positive_alphabetic_content(w)
+        set()
+        
+    """
+    if check == True:
+        if not(is_valid_Word(w,alphabet_type='123')):
+            raise ValueError('the argument is not a valid (numerical) Word: probably contains 0, which is not a letter, or is of type "abc".')
+            
+    return set(positive_value(x) for x in w.letters())
+
 def rank(w,check=False):
     r"""
     Return the least rank of a free group containing this ``Word``.
@@ -451,7 +484,7 @@ def rank(w,check=False):
     if len(w) == 0:
         return 0
     else:
-        return max([positive_value(x) for x in w])
+        return max(positive_alphabetic_content(w))
 
 ##############################################
 ## group properties: inverting, reducing, etc.

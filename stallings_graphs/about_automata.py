@@ -108,6 +108,12 @@ def bouquet(list_of_Words, alphabet_type='123', check=False):
         sage: G
         Looped multi-digraph on 8 vertices
         
+        ::
+        
+        sage: GG = bouquet([[-1]])
+        sage: GG
+        Looped multi-digraph on 1 vertex
+        
     """
     if check:
         if not is_valid_list_of_Words(list_of_Words,alphabet_type):
@@ -121,7 +127,10 @@ def bouquet(list_of_Words, alphabet_type='123', check=False):
     for u in new_list_of_Words:
         new_edge_list = []
         if len(u) == 1:
-            new_edge_list.append([0,0,u[0]])
+            if u[0] > 0:
+                new_edge_list.append([0,0,u[0]])
+            else:
+                new_edge_list.append([0,0,inverse_letter(u[0])])
         elif len(u) > 1:
             if u[0] > 0:
                 new_edge_list.append([0,m + 1,u[0]])
@@ -212,6 +221,7 @@ def is_deterministic(digr):
         sage: is_deterministic(digr)
         False
     """
+#    all(all(len(x) == 1 for x in L if x != None) for L in transitions(digr).values())
     determin = True
     for L in transitions(digr).values():
         for x in L:
@@ -293,14 +303,15 @@ def is_folded(G):
 
 def DiGraph_to_list_of_PartialInjection(G):
     r"""
-    Return the list of partial injections (in fact: objects of class ``PartialInjection``) on the set of vertices of this graph.
+    Return the list of partial injections (in fact: objects of class ``PartialInjection``)
+    on the set of vertices of this graph.
     
-    ``G`` is expected to be a folded ``DiGraph`` (a ``ValueError`` is raised otherwise) with edge labels in `[1..r]` and 
-    vertex set `[0..n-1]` (`r` and `n` not given). Folded means that the graph
-    is deterministic and co-deterministic or, equivalently, that every edge label
-    defines a partial injection on the vertex set. The list returned has size `r`, and
-    represents the partial injections (from the class ``PartialInjection``) induced
-    by edge labels `1, 2, \dots, r`, respectively.
+    ``G`` is expected to be a folded ``DiGraph`` (a ``ValueError`` is raised otherwise)
+    with edge labels in `[1..r]` and vertex set equal to `[0..n-1]` (`r` and `n` not given).
+    Folded means that the graph is deterministic and co-deterministic or, equivalently,
+    that every edge label defines a partial injection on the vertex set. The list returned
+    has size `r`, and represents the partial injections (from the class ``PartialInjection``)
+    induced by edge labels `1, 2, \dots, r`, respectively.
     
     INPUT:
 
@@ -323,21 +334,32 @@ def DiGraph_to_list_of_PartialInjection(G):
         [A partial injection of size 10, whose domain has size 4,
          A partial injection of size 10, whose domain has size 5,
          A partial injection of size 10, whose domain has size 3]
+         
+        ::
+        
+        sage: L = [[3,1,-2,-1,-3],[-1,2,-1,-2,1,2],[3,2,-3,-3,1],[5]]
+        sage: G = bouquet(L)
+        sage: GG = NT_fold(G)
+        sage: DiGraph_to_list_of_PartialInjection(GG)
+        [A partial injection of size 10, whose domain has size 4,
+         A partial injection of size 10, whose domain has size 5,
+         A partial injection of size 10, whose domain has size 3,
+         A partial injection of size 10, whose domain has size 0,
+         A partial injection of size 10, whose domain has size 1]
     
     """
     if not is_folded(G):
         raise ValueError('the argument is not a folded DiGraph')
+    EL = set(G.edge_labels())
     if G.edges():
-        r = max(G.edge_labels())
+        r = max(EL)
     else:
         r = 0
-    n = len(G.vertices())
-    pinj = [[] for _ in range(r)]
-    for a in range(r):
-        pinj[a] = [None for _ in range(n)]
-    for (p,q,i) in G.edges():
-        pinj[i - 1][p] = q
-    pinj = [PartialInjection(x) for x in pinj]
+    NV = len(G.vertices())
+    pinj = [[None for _ in range(NV)] for _ in range(r)]
+    for a in EL:
+        pinj[a-1] = transition_function(G)[a]
+    pinj = [PartialInjection(pinj[x]) for x in range(r)]
     return pinj
 
 
@@ -863,11 +885,12 @@ def pruning(G):
     if len(G.vertices()) > 1:
         while list_of_leaves:
             v = list_of_leaves.pop()
-            if len(G.neighbors_in(v)) + len(G.neighbors_out(v)) == 1:
+#            if len(G.neighbors_in(v)) + len(G.neighbors_out(v)) == 1:
+            if G.in_degree(v) + G.out_degree(v) == 1:
                 w = T.neighbors(v)[0]
                 G.delete_vertex(v)
                 T.delete_vertex(v)
-                if w != 0 and len(G.neighbors_in(w)) + len(G.neighbors_out(w)) == 1:
+                if w != 0 and T.in_degree(w) + T.out_degree(w) == 1:
                     list_of_leaves.append(w)
     GG = normalize_vertex_names(G)
     return GG

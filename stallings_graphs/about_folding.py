@@ -343,7 +343,7 @@ def NT_fold(digr):
             NT_fold_edge(NT_vertices,NT_edge_structure,NT_unfolded,u,v1,v2)
  #       else:
  #           print('I found a case where a registered unfolded vertex was in fact folded')
-    folded_vertices = NT_vertices.root_to_elements_dict().keys()
+    folded_vertices = list(NT_vertices.root_to_elements_dict().keys())
   #  print('folded_vertices is', folded_vertices)
     folded_edges_temp = set()
     for a in NT_edge_structure.keys():
