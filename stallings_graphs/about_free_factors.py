@@ -159,7 +159,7 @@ def SilvaWeil_free_factor_of_ambient(H, maxletter = 0, complement = True):
                     newH = FinitelyGeneratedSubgroup.from_generators(newgens,alphabet_type = '123')
                     if newH.rank() == len(G.edges()) - len(G.vertices()) + 2:
                         if newH.stallings_graph_size() == 1:
-                            if complement == True:
+                            if complement:
                                 return (True,B+[w]+[Word([x]) for x in deficit])
                             else:
                                 return True
@@ -171,7 +171,7 @@ def SilvaWeil_free_factor_of_ambient(H, maxletter = 0, complement = True):
         current_list = current_list[:-1]
         if still_good:
             current_list = current_list + [(newG,B + [w]) for (newG,w) in temporary_list]
-    if complement == True:
+    if complement:
         return (False,'the 1st argument is not a free factor of the second')
     else:
         return False
@@ -217,12 +217,22 @@ def SilvaWeil_free_factor_of(H, K, complement = True):
         
         ::
         
+        sage: SilvaWeil_free_factor_of(H, K, complement = False)
+        True
+        
+        ::
+        
         sage: LH = [[-3,1,-2,-1,-1,-3,2,2,3], [-3,-1,-1,3,1,1,-3,-1,3,1,3,3], [-3,1,3,-1,-1,-3,1,1,1,3,-1,-1], [1,1,-3,1,3,1,1,-3,-1,3]]
         sage: LK = [[1,1,2,-1,3], [1,1,3,-1], [-3,1,3,-1,-1], [-3,1,1,3], [-3,2,3], [1,3,3]]
         sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type='123')
         sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type='123')
         sage: SilvaWeil_free_factor_of(H, K, complement = True)
         (False, 'the 1st argument is not a free factor of the second')
+        
+        ::
+        
+        sage: SilvaWeil_free_factor_of(H, K, complement = False)
+        False
         
         ::
         
@@ -235,6 +245,11 @@ def SilvaWeil_free_factor_of(H, K, complement = True):
         
         ::
         
+        sage: SilvaWeil_free_factor_of(H, K, complement = False)
+        False
+        
+        ::
+        
         sage: H = FinitelyGeneratedSubgroup.from_generators(['bba','bAbaB'], alphabet_type='abc')
         sage: K = FinitelyGeneratedSubgroup.from_generators(['a', 'bb', 'bAbaB'], alphabet_type='abc')
         sage: SilvaWeil_free_factor_of(H, K, complement = True)
@@ -242,10 +257,21 @@ def SilvaWeil_free_factor_of(H, K, complement = True):
         
         ::
         
+        sage: SilvaWeil_free_factor_of(H, K, complement = False)
+        True
+        
+        ::
+        
         sage: H = FinitelyGeneratedSubgroup.from_generators(['a','B'], alphabet_type='abc')
         sage: K = FinitelyGeneratedSubgroup.from_generators(['a','b','d'], alphabet_type='abc')
         sage: SilvaWeil_free_factor_of(H, K, complement = True)
         (True, [word: 4])
+        
+        ::
+        
+        sage: SilvaWeil_free_factor_of(H, K, complement = False)
+        True
+
         
     """
     basisK = K.basis(alphabet_type = '123')

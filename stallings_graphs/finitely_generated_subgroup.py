@@ -1332,10 +1332,13 @@ class FinitelyGeneratedSubgroup(SageObject):
             the ambient group.
         """
         from stallings_graphs.about_free_factors import SilvaWeil_free_factor_of_ambient
-        (valeur,base) = SilvaWeil_free_factor_of_ambient(self, maxletter = 0, complement = complement)
-        if complement == True and alphabet_type == 'abc' and valeur == True:
-            base = [translate_numeric_Word_to_alphabetic(w) for w in base]
-        return (valeur,base)
+        if complement:
+            (valeur,base) = SilvaWeil_free_factor_of_ambient(self, maxletter = 0, complement = True)
+            if alphabet_type == 'abc' and valeur == True:
+                base = [translate_numeric_Word_to_alphabetic(w) for w in base]
+            return (valeur,base)
+        else:
+            return SilvaWeil_free_factor_of_ambient(self, maxletter = 0, complement = False)
     
     
     def SW_is_free_factor_of(self, other, complement = True, alphabet_type = '123'):
@@ -1370,12 +1373,22 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         ::
         
+        sage: H.SW_is_free_factor_of(K, complement = False)
+        True
+        
+        ::
+        
         sage: LH = [[-3,1,-2,-1,-1,-3,2,2,3], [-3,-1,-1,3,1,1,-3,-1,3,1,3,3], [-3,1,3,-1,-1,-3,1,1,1,3,-1,-1], [1,1,-3,1,3,1,1,-3,-1,3]]
         sage: LK = [[1,1,2,-1,3], [1,1,3,-1], [-3,1,3,-1,-1], [-3,1,1,3], [-3,2,3], [1,3,3]]
         sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type='123')
         sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type='123')
         sage: H.SW_is_free_factor_of(K, complement = True)
         (False, 'the 1st argument is not a free factor of the second')
+        
+        ::
+        
+        sage: H.SW_is_free_factor_of(K, complement = False)
+        False
         
         ::
         
@@ -1388,6 +1401,11 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         ::
         
+        sage: H.SW_is_free_factor_of(K, complement = False)
+        False
+        
+        ::
+        
         sage: H = FinitelyGeneratedSubgroup.from_generators(['bba','bAbaB'], alphabet_type='abc')
         sage: K = FinitelyGeneratedSubgroup.from_generators(['a', 'bb', 'bAbaB'], alphabet_type='abc')
         sage: H.SW_is_free_factor_of(K, complement = True, alphabet_type = 'abc')
@@ -1395,10 +1413,21 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         ::
         
+        sage: H.SW_is_free_factor_of(K, complement = False, alphabet_type = 'abc')
+        True
+        
+        ::
+        
         sage: H = FinitelyGeneratedSubgroup.from_generators(['a','B'], alphabet_type='abc')
         sage: K = FinitelyGeneratedSubgroup.from_generators(['a','b','d'], alphabet_type='abc')
         sage: H.SW_is_free_factor_of(K, complement = True, alphabet_type = 'abc')
         (True, [word: d])
+        
+        ::
+        
+        sage: H.SW_is_free_factor_of(K, complement = False, alphabet_type = 'abc')
+        True
+
         
         ALGORITHM:
     
@@ -1409,10 +1438,12 @@ class FinitelyGeneratedSubgroup(SageObject):
         """
 
         from stallings_graphs.about_free_factors import SilvaWeil_free_factor_of
-        (valeur,base) = SilvaWeil_free_factor_of(self, other, complement = complement)
-        if complement == True and alphabet_type == 'abc' and valeur == True:
-            base = [translate_numeric_Word_to_alphabetic(w) for w in base]
-        return (valeur,base)
-
+        if complement:
+            (valeur,base) = SilvaWeil_free_factor_of(self, other, complement = True)
+            if alphabet_type == 'abc' and valeur == True:
+                base = [translate_numeric_Word_to_alphabetic(w) for w in base]
+            return (valeur,base)
+        else:
+            return SilvaWeil_free_factor_of_ambient(self, maxletter = 0, complement = False)
 
 
