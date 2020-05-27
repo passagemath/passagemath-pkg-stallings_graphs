@@ -603,10 +603,15 @@ def are_equal_as_rooted_unlabeled(G, H, certificate=False, verbose=False):
         if verbose:
             print('the Stallings graphs of the subgroups have different sizes.')
         return (False,None) if (certificate == True) else False
+    if len(G.edges()) != len(H.edges()):
+        if verbose:
+            print('the Stallings graphs of the subgroups have different numbers of edges.')
+        return (False,None) if (certificate == True) else False
     #
-    # Now self and other are FinitelyGeneratedSubgroup, with the same ambient_group_rank
-    # and the same stallings_graph_size. A common reason for not being identical subgroups
-    # is that the partial injections cannot be translated to one another because they
+    # Now self and other are FinitelyGeneratedSubgroup, with the same ambient_group_rank,
+    # the same stallings_graph_size and the same number of edges.
+    # A common reason for not being identical subgroups is that the partial 
+    # injections cannot be translated to one another because they
     # have different orbit profiles (lists of lengths of sequences and of cycles).       
     ambient_rank = rG
     size = len(G.vertices())

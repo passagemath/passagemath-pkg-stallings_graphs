@@ -1444,6 +1444,86 @@ class FinitelyGeneratedSubgroup(SageObject):
                 base = [translate_numeric_Word_to_alphabetic(w) for w in base]
             return (valeur,base)
         else:
-            return SilvaWeil_free_factor_of_ambient(self, maxletter = 0, complement = False)
+            return SilvaWeil_free_factor_of(self, other, complement = False)
+
+
+    def algebraic_extensions(self):
+        r"""
+        Return a dictionary listing the algebraic extensions of ``self``. The keys are integers
+        without any particular meaning, except key 0 corresponds to ``H``itself. The entries are
+        lists of an algebraic extension, sets of keys corresponding to parents and children
+        of this extension (not a Hasse diagram of the containment relation, but including such
+        a diagram), and a boolean indicating whether the extension is e-algebraic.
+        
+        INPUT:
+
+        - ``self`` -- an object of the class ``FinitelyGeneratedSubgroup``.
+
+        OUTPUT: 
+        
+        - a dictionary whose keys are integers and whose entries are lists of an object of
+        typ ``FinitelyGeneratedSubgroup``, two sets of keys, and a boolean
+
+        EXAMPLES::
+
+        sage: from stallings_graphs import FinitelyGeneratedSubgroup
+        sage: from stallings_graphs.about_free_factors import compute_algebraic_extensions
+        sage: testgens = ['aba','bab']
+        sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type='abc')
+        sage: testH.algebraic_extensions()
+        {0: [A subgroup of the free group of rank 2, whose Stallings graph has 5 vertices,
+          set(),
+          {1},
+          True],
+         1: [A subgroup of the free group of rank 2, whose Stallings graph has 1 vertices,
+          {0},
+          set(),
+          True]}
+
+        ::
+
+        sage: testgens = ['ab','cd']
+        sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type='abc')
+        sage: testH.algebraic_extensions()
+        {0: [A subgroup of the free group of rank 4, whose Stallings graph has 3 vertices,
+          set(),
+          set(),
+          True]}
+
+        ::
+
+        sage: testgens = ['ABBaaBABa','Baba','Abababba','AbabbABa','ABabAba']
+        sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type='abc')
+        sage: testH.algebraic_extensions()
+        {0: [A subgroup of the free group of rank 2, whose Stallings graph has 10 vertices,
+          set(),
+          {3, 6, 11},
+          True],
+         3: [A subgroup of the free group of rank 2, whose Stallings graph has 1 vertices,
+          {0, 6, 11},
+          set(),
+          True],
+         6: [A subgroup of the free group of rank 2, whose Stallings graph has 3 vertices,
+          {0, 11},
+          {3},
+          True],
+         11: [A subgroup of the free group of rank 2, whose Stallings graph has 8 vertices,
+          {0},
+          {3, 6},
+          True]}
+
+        """
+
+        original_basis = self.basis(alphabet_type='123')
+        from stallings_graphs.about_free_factors import compute_algebraic_extensions
+        semilattice_AE = compute_algebraic_extensions(self)
+        semilattice = {}
+        for key in semilattice_AE.keys():
+            newgenerators = original_basis + semilattice_AE[key][2]
+            newextension = FinitelyGeneratedSubgroup.from_generators(newgenerators, alphabet_type='123')
+            semilattice[key] = [newextension, semilattice_AE[key][0], semilattice_AE[key][1], semilattice_AE[key][4]]
+        return semilattice
+                                
+            
 
 
