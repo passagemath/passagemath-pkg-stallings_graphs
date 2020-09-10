@@ -8,7 +8,9 @@ This is the reference manual for `Pascal Weil <http://www.labri.fr/perso/weil/>`
 ``stallings_graphs`` Research Code implements tools to experiment with finitely generated subgroups of infinite groups in Sage, via a set of new Python classes. Many of the modules correspond to research code written for published articles (random generation, decision for various properties, etc). It is meant to be reused and reusable (full documentation including doctests).
 Comments are welcome.
 
-[BNW02008]_
+REFERENCES:
+
+.. [BNW2008] F. Bassino, C. Nicaud, P. Weil. Random generation of finitely generated subgroups of a free group, *International Journal of Algebra and Computation* **18** (2008) 1-31.
 
 To install this module, you do::
 

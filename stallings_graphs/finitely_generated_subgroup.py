@@ -277,9 +277,7 @@ class FinitelyGeneratedSubgroup(SageObject):
         whether they define a valid ``FinitelyGeneratedSubgroup``. If they do not, the tuple
         is tossed and another is drawn.
         
-        For a justification, see [BNW2008] F. Bassino, C. Nicaud, P. Weil. Random generation of
-        finitely generated subgroups of a free group, International Journal of Algebra and
-        Computation 18 (2008) 1-31.
+        For a justification, see [BNW2008]_.
         
 
         """
@@ -1244,7 +1242,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H.is_conjugated_to(K)
             True
             
-            ::
+        ::
             
             sage: b,w = H.is_conjugated_to(K,conjugator=True,alphabet_type = 'abc')
             sage: w
@@ -1299,8 +1297,7 @@ class FinitelyGeneratedSubgroup(SageObject):
 
         OUTPUT: 
         
-        - a boolean if ``complement`` is ``False`` and a pair of a boolean and either a string
-        of a list of objects of type ``Word`` otherwise
+        - a boolean if ``complement`` is ``False`` and a pair of a boolean and either a string of a list of objects of type ``Word`` otherwise
 
         EXAMPLES::
 
@@ -1310,14 +1307,14 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H1.SW_is_free_factor_of_ambient(complement = True, alphabet_type = 'abc')
             (True, [word: baE, word: B])
 
-            ::
+        ::
 
             sage: L2 = ['acac','bacd','ed']
             sage: H2 = FinitelyGeneratedSubgroup.from_generators(L2, alphabet_type='abc')
             sage: H2.SW_is_free_factor_of_ambient(complement = True, alphabet_type='abc')
             (False, 'the 1st argument is not a free factor of the second')
 
-            ::
+        ::
 
             sage: H = FinitelyGeneratedSubgroup.from_generators(['A','d'], alphabet_type='abc')
             sage: H.SW_is_free_factor_of_ambient(complement = True, alphabet_type='abc')
@@ -1358,75 +1355,74 @@ class FinitelyGeneratedSubgroup(SageObject):
 
         OUTPUT: 
         
-        - a boolean if ``complement`` is ``False`` and a pair of a boolean and either a string
-        of a list of objects of type ``Word`` otherwise
+        - a boolean if ``complement`` is ``False``, and a pair of a boolean and either a string or a list of objects of type ``Word`` otherwise
 
         EXAMPLES::
 
-        sage: from stallings_graphs import FinitelyGeneratedSubgroup
-        sage: LH = [[2,-3,1,3,2,3,-2,-1,2,-3,-1], [3,1,1,1,-3,-1], [1,3,-2,-1,2,-1,2], [3,2,3,-1,2,-1]]
-        sage: LK = [[2,-3], [1,1], [1,3,-2,1,2,-3,-1], [3,2], [3,1,-3,-1], [1,3,2,-1], [1,3,3,-1], [1,3,1,-3]]
-        sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type='123')
-        sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type='123')
-        sage: H.SW_is_free_factor_of(K, complement = True)
-        (True, [word: 3,2,3,1,2,-1, word: 32, word: 3,1,3,-1, word: 11])
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup
+            sage: LH = [[2,-3,1,3,2,3,-2,-1,2,-3,-1], [3,1,1,1,-3,-1], [1,3,-2,-1,2,-1,2], [3,2,3,-1,2,-1]]
+            sage: LK = [[2,-3], [1,1], [1,3,-2,1,2,-3,-1], [3,2], [3,1,-3,-1], [1,3,2,-1], [1,3,3,-1], [1,3,1,-3]]
+            sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type='123')
+            sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type='123')
+            sage: H.SW_is_free_factor_of(K, complement = True)
+            (True, [word: 3,2,3,1,2,-1, word: 32, word: 3,1,3,-1, word: 11])
         
         ::
         
-        sage: H.SW_is_free_factor_of(K, complement = False)
-        True
+            sage: H.SW_is_free_factor_of(K, complement = False)
+            True
         
         ::
         
-        sage: LH = [[-3,1,-2,-1,-1,-3,2,2,3], [-3,-1,-1,3,1,1,-3,-1,3,1,3,3], [-3,1,3,-1,-1,-3,1,1,1,3,-1,-1], [1,1,-3,1,3,1,1,-3,-1,3]]
-        sage: LK = [[1,1,2,-1,3], [1,1,3,-1], [-3,1,3,-1,-1], [-3,1,1,3], [-3,2,3], [1,3,3]]
-        sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type='123')
-        sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type='123')
-        sage: H.SW_is_free_factor_of(K, complement = True)
-        (False, 'the 1st argument is not a free factor of the second')
+            sage: LH = [[-3,1,-2,-1,-1,-3,2,2,3], [-3,-1,-1,3,1,1,-3,-1,3,1,3,3], [-3,1,3,-1,-1,-3,1,1,1,3,-1,-1], [1,1,-3,1,3,1,1,-3,-1,3]]
+            sage: LK = [[1,1,2,-1,3], [1,1,3,-1], [-3,1,3,-1,-1], [-3,1,1,3], [-3,2,3], [1,3,3]]
+            sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type='123')
+            sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type='123')
+            sage: H.SW_is_free_factor_of(K, complement = True)
+            (False, 'the 1st argument is not a free factor of the second')
         
         ::
         
-        sage: H.SW_is_free_factor_of(K, complement = False)
-        False
+            sage: H.SW_is_free_factor_of(K, complement = False)
+            False
         
         ::
         
-        sage: LH = [[3,1,-2,-1,-1,-3,2,2,3], [-3,-1,-1,3,1,1,-3,-1,3,1,3,3], [-3,1,3,-1,-1,-3,1,1,1,3,-1,-1], [1,1,-3,1,3,1,1,-3,-1,3]]
-        sage: LK = [[1,1,2,-1,3], [1,1,3,-1], [-3,1,3,-1,-1], [-3,1,1,3], [-3,2,3], [1,3,3]]
-        sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type='123')
-        sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type='123')
-        sage: H.SW_is_free_factor_of(K, complement = True)
-        (False, '1st argument not contained in 2nd')
+            sage: LH = [[3,1,-2,-1,-1,-3,2,2,3], [-3,-1,-1,3,1,1,-3,-1,3,1,3,3], [-3,1,3,-1,-1,-3,1,1,1,3,-1,-1], [1,1,-3,1,3,1,1,-3,-1,3]]
+            sage: LK = [[1,1,2,-1,3], [1,1,3,-1], [-3,1,3,-1,-1], [-3,1,1,3], [-3,2,3], [1,3,3]]
+            sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type='123')
+            sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type='123')
+            sage: H.SW_is_free_factor_of(K, complement = True)
+            (False, '1st argument not contained in 2nd')
         
         ::
         
-        sage: H.SW_is_free_factor_of(K, complement = False)
-        False
+            sage: H.SW_is_free_factor_of(K, complement = False)
+            False
         
         ::
         
-        sage: H = FinitelyGeneratedSubgroup.from_generators(['bba','bAbaB'], alphabet_type='abc')
-        sage: K = FinitelyGeneratedSubgroup.from_generators(['a', 'bb', 'bAbaB'], alphabet_type='abc')
-        sage: H.SW_is_free_factor_of(K, complement = True, alphabet_type = 'abc')
-        (True, [word: BB])
+            sage: H = FinitelyGeneratedSubgroup.from_generators(['bba','bAbaB'], alphabet_type='abc')
+            sage: K = FinitelyGeneratedSubgroup.from_generators(['a', 'bb', 'bAbaB'], alphabet_type='abc')
+            sage: H.SW_is_free_factor_of(K, complement = True, alphabet_type = 'abc')
+            (True, [word: BB])
         
         ::
         
-        sage: H.SW_is_free_factor_of(K, complement = False, alphabet_type = 'abc')
-        True
+            sage: H.SW_is_free_factor_of(K, complement = False, alphabet_type = 'abc')
+            True
         
         ::
         
-        sage: H = FinitelyGeneratedSubgroup.from_generators(['a','B'], alphabet_type='abc')
-        sage: K = FinitelyGeneratedSubgroup.from_generators(['a','b','d'], alphabet_type='abc')
-        sage: H.SW_is_free_factor_of(K, complement = True, alphabet_type = 'abc')
-        (True, [word: d])
+            sage: H = FinitelyGeneratedSubgroup.from_generators(['a','B'], alphabet_type='abc')
+            sage: K = FinitelyGeneratedSubgroup.from_generators(['a','b','d'], alphabet_type='abc')
+            sage: H.SW_is_free_factor_of(K, complement = True, alphabet_type = 'abc')
+            (True, [word: d])
         
         ::
         
-        sage: H.SW_is_free_factor_of(K, complement = False, alphabet_type = 'abc')
-        True
+            sage: H.SW_is_free_factor_of(K, complement = False, alphabet_type = 'abc')
+            True
 
         
         ALGORITHM:
@@ -1450,7 +1446,7 @@ class FinitelyGeneratedSubgroup(SageObject):
     def algebraic_extensions(self):
         r"""
         Return a dictionary listing the algebraic extensions of ``self``. The keys are integers
-        without any particular meaning, except key 0 corresponds to ``H``itself. The entries are
+        without any particular meaning, except key 0 corresponds to ``H`` itself. The entries are
         lists of an algebraic extension, sets of keys corresponding to parents and children
         of this extension (not a Hasse diagram of the containment relation, but including such
         a diagram), and a boolean indicating whether the extension is e-algebraic.
@@ -1461,56 +1457,56 @@ class FinitelyGeneratedSubgroup(SageObject):
 
         OUTPUT: 
         
-        - a dictionary whose keys are integers and whose entries are lists of an object of
-        typ ``FinitelyGeneratedSubgroup``, two sets of keys, and a boolean
+        - a dictionary whose keys are integers and whose entries are lists of an object of type
+          ``FinitelyGeneratedSubgroup``, two sets of keys, and a boolean
 
         EXAMPLES::
 
-        sage: from stallings_graphs import FinitelyGeneratedSubgroup
-        sage: from stallings_graphs.about_free_factors import compute_algebraic_extensions
-        sage: testgens = ['aba','bab']
-        sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type='abc')
-        sage: testH.algebraic_extensions()
-        {0: [A subgroup of the free group of rank 2, whose Stallings graph has 5 vertices,
-          set(),
-          {1},
-          True],
-         1: [A subgroup of the free group of rank 2, whose Stallings graph has 1 vertices,
-          {0},
-          set(),
-          True]}
+            sage: from stallings_graphs import FinitelyGeneratedSubgroup
+            sage: from stallings_graphs.about_free_factors import compute_algebraic_extensions
+            sage: testgens = ['aba','bab']
+            sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type='abc')
+            sage: testH.algebraic_extensions()
+            {0: [A subgroup of the free group of rank 2, whose Stallings graph has 5 vertices,
+              set(),
+              {1},
+              True],
+             1: [A subgroup of the free group of rank 2, whose Stallings graph has 1 vertices,
+              {0},
+              set(),
+              True]}
 
         ::
 
-        sage: testgens = ['ab','cd']
-        sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type='abc')
-        sage: testH.algebraic_extensions()
-        {0: [A subgroup of the free group of rank 4, whose Stallings graph has 3 vertices,
-          set(),
-          set(),
-          True]}
+            sage: testgens = ['ab','cd']
+            sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type='abc')
+            sage: testH.algebraic_extensions()
+            {0: [A subgroup of the free group of rank 4, whose Stallings graph has 3 vertices,
+              set(),
+              set(),
+              True]}
 
         ::
 
-        sage: testgens = ['ABBaaBABa','Baba','Abababba','AbabbABa','ABabAba']
-        sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type='abc')
-        sage: testH.algebraic_extensions()
-        {0: [A subgroup of the free group of rank 2, whose Stallings graph has 10 vertices,
-          set(),
-          {3, 6, 11},
-          True],
-         3: [A subgroup of the free group of rank 2, whose Stallings graph has 1 vertices,
-          {0, 6, 11},
-          set(),
-          True],
-         6: [A subgroup of the free group of rank 2, whose Stallings graph has 3 vertices,
-          {0, 11},
-          {3},
-          True],
-         11: [A subgroup of the free group of rank 2, whose Stallings graph has 8 vertices,
-          {0},
-          {3, 6},
-          True]}
+            sage: testgens = ['ABBaaBABa','Baba','Abababba','AbabbABa','ABabAba']
+            sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type='abc')
+            sage: testH.algebraic_extensions()
+            {0: [A subgroup of the free group of rank 2, whose Stallings graph has 10 vertices,
+              set(),
+              {3, 6, 11},
+              True],
+             3: [A subgroup of the free group of rank 2, whose Stallings graph has 1 vertices,
+              {0, 6, 11},
+              set(),
+              True],
+             6: [A subgroup of the free group of rank 2, whose Stallings graph has 3 vertices,
+              {0, 11},
+              {3},
+              True],
+             11: [A subgroup of the free group of rank 2, whose Stallings graph has 8 vertices,
+              {0},
+              {3, 6},
+              True]}
 
         """
 

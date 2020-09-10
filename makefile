@@ -43,10 +43,10 @@ test:
 coverage:
 	$(SAGE) -coverage $(PACKAGE)/*
 
-doc:
+doc:install
 	cd docs && $(SAGE) -sh -c "make html"
 
-doc-pdf:
+doc-pdf:install
 	cd docs && $(SAGE) -sh -c "make latexpdf"
 
 clean: clean-doc

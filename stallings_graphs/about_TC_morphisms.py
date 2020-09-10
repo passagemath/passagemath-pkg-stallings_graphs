@@ -150,12 +150,12 @@ def translate_x0_word_to_numeric_Word(u):
     r"""
     Return the corresponding numeric Word.
 
-    ``u`` is expected to be a Free Group element in the sense of the ``train_track'' package, written with
+    ``u`` is expected to be a Free Group element in the sense of the ``train_track`` package, written with
     letters of the form ``xj`` or ``Xj``, where ``j`` is a non-negative integer in decimal expansion.
     
     INPUT:
 
-    - ``u`` -- element of type ``train_track.free_group.FreeGroup_class_with_category.element_class'' (the free group elements in the ``train_track'' package)
+    - ``u`` -- element of type ``train_track.free_group.FreeGroup_class_with_category.element_class`` (the free group elements in the ``train_track`` package)
 
     OUTPUT: 
 
@@ -243,7 +243,7 @@ def image_of_Word_by_endomorphism(phi, w, alphabet_type='abc'):
     INPUT:
     
     - ``phi`` -- ``FreeGroupMorphism``    
-    - ``w`` -- a ``Word'' on a numeric or letter alphabet, depending on the value of ``alphabet_type''
+    - ``w`` -- a ``Word`` on a numeric or letter alphabet, depending on the value of ``alphabet_type``
     - ``alphabet_type`` -- string, which is either ``'123'`` or ``'abc'``
         
     OUTPUT:
