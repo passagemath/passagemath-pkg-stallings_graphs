@@ -1,0 +1,393 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>stallings_graphs.about_TC_morphisms &#8212; stallings_graphs 0.2 documentation</title>
+    <link rel="stylesheet" href="../../_static/alabaster.css" type="text/css" />
+    <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+    <script type="text/javascript" id="documentation_options" data-url_root="../../" src="../../_static/documentation_options.js"></script>
+    <script type="text/javascript" src="../../_static/jquery.js"></script>
+    <script type="text/javascript" src="../../_static/underscore.js"></script>
+    <script type="text/javascript" src="../../_static/doctools.js"></script>
+    <script type="text/javascript" src="../../_static/language_data.js"></script>
+    <script async="async" type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Source code for stallings_graphs.about_TC_morphisms</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">The methods for the class ``FinitelyGeneratedSubgroup`` use a number of ancillary functions. These are the functions which deal with morphisms between free groups.</span>
+
+<span class="sd">More precisely, morphisms and automorphisms are handled by Thierry Coulbois&#39;s ``train_track`` package. Here we provide mutual translations between objects of class ``Word``, as used in ``stallings_graphs``, and words as used in the ``train_track`` package. Specifically, we stick to words on a numerical alphabet (``alphabet_type=&#39;123&#39;``) and to the ``train_track`` format ``type=&#39;x0&#39;``.</span>
+
+<span class="sd">The translation is as follows: if `i` is a positive integer, the corresponding letter is ``xj`` with `j = i-1`; if `i` is a negative integer, the corresponding letter is ``Xj`` with `j = -i-1`.</span>
+
+
+<span class="sd">We have functions to:</span>
+
+<span class="sd">- translate a character, or a word, from one of the formats to the other</span>
+
+<span class="sd">- define a ``FGendomorphism``(this is a ``FreeGroupMorphism`` from ``train_track``), by giving the list of images of the ambient free group basis</span>
+
+<span class="sd">- compute the image of a word (alphabetic or numeric) by a ``FGendomorphism``</span>
+
+<span class="sd">We inherit the methods from ``train_track``, to compose morphisms, to check whether they are invertible and, if so, to compute their inverse.</span>
+
+<span class="sd">EXAMPLES::</span>
+
+<span class="sd">    sage: from stallings_graphs.about_TC_morphisms import FGendomorphism</span>
+<span class="sd">    sage: L = [&#39;ab&#39;,&#39;a&#39;]</span>
+<span class="sd">    sage: phi = FGendomorphism(L,alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">    sage: phi</span>
+<span class="sd">    Morphism from Free Group on generators {x0, x1} to Free Group on generators {x0, x1}: x0-&gt;x0*x1,x1-&gt;x0</span>
+<span class="sd">    </span>
+<span class="sd">::</span>
+<span class="sd">    </span>
+<span class="sd">    sage: from stallings_graphs.about_TC_morphisms import image_of_Word_by_endomorphism</span>
+<span class="sd">    sage: w = &#39;abAbA&#39;</span>
+<span class="sd">    sage: image_of_Word_by_endomorphism(phi, w, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">    word: abaBBA</span>
+
+
+<span class="sd">AUTHOR:</span>
+
+<span class="sd">- Pascal WEIL, CNRS, Univ. Bordeaux, LaBRI &lt;pascal.weil@cnrs.fr&gt; (2019-04-04): initial version.</span>
+
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="c1"># from sage.misc.prandom import randint</span>
+<span class="kn">from</span> <span class="nn">sage.combinat.words.word</span> <span class="kn">import</span> <span class="n">Word</span>
+<span class="c1">#from sage.graphs.digraph import DiGraph</span>
+<span class="c1">#from sage.sets.disjoint_set import DisjointSet</span>
+<span class="c1">#from sage.misc.latex import LatexExpr</span>
+<span class="c1">#</span>
+<span class="c1">#from partial_injections import PartialInjection</span>
+
+<div class="viewcode-block" id="translate_numeric_to_x0_character"><a class="viewcode-back" href="../../about_TC_morphisms.html#stallings_graphs.about_TC_morphisms.translate_numeric_to_x0_character">[docs]</a><span class="k">def</span> <span class="nf">translate_numeric_to_x0_character</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return the corresponding character in Thierry Coulbois&#39;s ``x0`` format.</span>
+
+<span class="sd">    ``i`` is expected to be a non-zero integer. An exception is raised if that is not the case.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">    - ``i`` -- integer</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">    - string</span>
+
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.about_TC_morphisms import translate_numeric_to_x0_character</span>
+<span class="sd">        sage: translate_numeric_to_x0_character(7)</span>
+<span class="sd">        &#39;x6&#39;</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: translate_numeric_to_x0_character(-7)</span>
+<span class="sd">        &#39;X6&#39;</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">&quot;x</span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">&quot;X</span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="o">-</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the argument is not a proper numerical character&#39;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="translate_x0_character_to_numeric"><a class="viewcode-back" href="../../about_TC_morphisms.html#stallings_graphs.about_TC_morphisms.translate_x0_character_to_numeric">[docs]</a><span class="k">def</span> <span class="nf">translate_x0_character_to_numeric</span><span class="p">(</span><span class="n">letter</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return the corresponding numeric.</span>
+
+<span class="sd">    ``letter`` is expected to be a string of the form ``xj`` or ``Xj``, where ``j`` is a non-negative integer</span>
+<span class="sd">    in decimal expansion.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">    - ``letter`` -- string</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">    - integer</span>
+
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.about_TC_morphisms import translate_x0_character_to_numeric</span>
+<span class="sd">        sage: translate_x0_character_to_numeric(&#39;x100&#39;)</span>
+<span class="sd">        101</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: translate_x0_character_to_numeric(&#39;X100&#39;)</span>
+<span class="sd">        -101</span>
+
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">letter</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+    <span class="k">if</span> <span class="n">letter</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;x&#39;</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">elif</span> <span class="n">letter</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;X&#39;</span><span class="p">:</span>
+        <span class="k">return</span> <span class="o">-</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the argument is not a proper letter&#39;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="translate_numeric_Word_to_x0_list"><a class="viewcode-back" href="../../about_TC_morphisms.html#stallings_graphs.about_TC_morphisms.translate_numeric_Word_to_x0_list">[docs]</a><span class="k">def</span> <span class="nf">translate_numeric_Word_to_x0_list</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return the corresponding word in Thierry Coulbois&#39;s ``x0`` format.</span>
+
+<span class="sd">    ``w`` is expected to be a ``Word`` on a numerical alphabet.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">    - ``w`` -- Word</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">    - list</span>
+
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.about_TC_morphisms import translate_numeric_Word_to_x0_list</span>
+<span class="sd">        sage: translate_numeric_Word_to_x0_list([7,1,-2,3,-3])</span>
+<span class="sd">        [&#39;x6&#39;, &#39;x0&#39;, &#39;X1&#39;, &#39;x2&#39;, &#39;X2&#39;]</span>
+
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="p">[</span><span class="n">translate_numeric_to_x0_character</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">w</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">u</span></div>
+
+
+<div class="viewcode-block" id="translate_x0_word_to_numeric_Word"><a class="viewcode-back" href="../../about_TC_morphisms.html#stallings_graphs.about_TC_morphisms.translate_x0_word_to_numeric_Word">[docs]</a><span class="k">def</span> <span class="nf">translate_x0_word_to_numeric_Word</span><span class="p">(</span><span class="n">u</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return the corresponding numeric Word.</span>
+
+<span class="sd">    ``u`` is expected to be a ``FreeGroup`` element in the sense of the ``train_track`` package, written with</span>
+<span class="sd">    letters of the form ``xj`` or ``Xj``, where ``j`` is a non-negative integer in decimal expansion.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">    - ``u`` -- element of type ``train_track.free_group.FreeGroup_class_with_category.element_class`` (the free group elements in the ``train_track`` package)</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">    - ``Word``</span>
+
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from train_track import FreeGroupMorphism</span>
+<span class="sd">        sage: D = {&#39;x0&#39;:[&#39;x0&#39;,&#39;x1&#39;],&#39;x1&#39;:[&#39;X0&#39;]}</span>
+<span class="sd">        sage: phi = FreeGroupMorphism(D)</span>
+<span class="sd">        sage: print(phi)</span>
+<span class="sd">        x0-&gt;x0*x1,x1-&gt;x0^-1</span>
+<span class="sd">        sage: w = phi([&#39;X0&#39;,&#39;x1&#39;,&#39;x0&#39;])</span>
+<span class="sd">        sage: from stallings_graphs.about_TC_morphisms import translate_x0_word_to_numeric_Word</span>
+<span class="sd">        sage: translate_x0_word_to_numeric_Word(w)</span>
+<span class="sd">        word: -2,-1,2</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: w = phi([])</span>
+<span class="sd">        sage: translate_x0_word_to_numeric_Word(w)</span>
+<span class="sd">        word:</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">Word</span><span class="p">([])</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">u</span><span class="o">.</span><span class="n">to_word</span><span class="p">()</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)):</span>
+        <span class="n">a</span><span class="p">,</span><span class="n">b</span> <span class="o">=</span> <span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span><span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">:]))</span>
+        <span class="k">if</span> <span class="n">a</span> <span class="o">==</span> <span class="s1">&#39;x&#39;</span><span class="p">:</span>
+            <span class="n">w</span> <span class="o">=</span> <span class="n">w</span> <span class="o">+</span> <span class="p">[</span><span class="n">b</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">a</span> <span class="o">==</span> <span class="s1">&#39;X&#39;</span><span class="p">:</span>
+            <span class="n">w</span> <span class="o">=</span> <span class="n">w</span> <span class="o">+</span> <span class="p">[</span><span class="o">-</span><span class="n">b</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;Something went wrong: the letters of this x0-word should be strings starting with &quot;x&quot; or &quot;X&quot;.&#39;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Word</span><span class="p">(</span><span class="n">w</span><span class="p">)</span></div>
+
+<div class="viewcode-block" id="FGendomorphism"><a class="viewcode-back" href="../../about_TC_morphisms.html#stallings_graphs.about_TC_morphisms.FGendomorphism">[docs]</a><span class="k">def</span> <span class="nf">FGendomorphism</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return a ``FreeGroupMorphism`` in the sense of the ``train_track`` package, defined</span>
+<span class="sd">    by the given list.</span>
+<span class="sd">    </span>
+<span class="sd">    ``L`` is expected to be a list of objects of class Word, on a numerical or letter alphabet</span>
+<span class="sd">    according to the value of ``alphabet_type``.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+<span class="sd">    </span>
+<span class="sd">    - ``L`` -- list of objects of class Word    </span>
+<span class="sd">    - ``alphabet_type`` -- string, which is either ``&#39;123&#39;`` or ``&#39;abc&#39;``</span>
+<span class="sd">        </span>
+<span class="sd">    OUTPUT:</span>
+<span class="sd">    </span>
+<span class="sd">    - ``FreeGroupMorphism``</span>
+<span class="sd">        </span>
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.about_TC_morphisms import FGendomorphism</span>
+<span class="sd">        sage: L = [&#39;ab&#39;,&#39;a&#39;]</span>
+<span class="sd">        sage: phi = FGendomorphism(L,alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: phi</span>
+<span class="sd">        Morphism from Free Group on generators {x0, x1} to Free Group on generators {x0, x1}: x0-&gt;x0*x1,x1-&gt;x0</span>
+<span class="sd">    </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="kn">from</span> <span class="nn">train_track</span> <span class="kn">import</span> <span class="n">FreeGroupMorphism</span>
+    <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">translate_alphabetic_Word_to_numeric</span>
+    <span class="k">if</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;abc&#39;</span><span class="p">:</span>
+        <span class="n">numerical_list</span> <span class="o">=</span> <span class="p">[</span><span class="n">translate_alphabetic_Word_to_numeric</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">L</span><span class="p">]</span>
+    <span class="k">elif</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;123&#39;</span><span class="p">:</span>
+        <span class="n">numerical_list</span> <span class="o">=</span> <span class="n">L</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the &quot;alphabet_type&quot; argument is neither &quot;123&quot; nor &quot;abc&quot;.&#39;</span><span class="p">)</span>
+    <span class="c1">#</span>
+    <span class="n">translated_list</span> <span class="o">=</span> <span class="p">[</span><span class="n">translate_numeric_Word_to_x0_list</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">numerical_list</span><span class="p">]</span>
+    <span class="n">prepare_phi</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">L</span><span class="p">)):</span>
+        <span class="n">prepare_phi</span><span class="p">[</span><span class="s1">&#39;x</span><span class="si">%s</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">translated_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="c1">#</span>
+    <span class="k">return</span> <span class="n">FreeGroupMorphism</span><span class="p">(</span><span class="n">prepare_phi</span><span class="p">)</span></div>
+
+<div class="viewcode-block" id="image_of_Word_by_endomorphism"><a class="viewcode-back" href="../../about_TC_morphisms.html#stallings_graphs.about_TC_morphisms.image_of_Word_by_endomorphism">[docs]</a><span class="k">def</span> <span class="nf">image_of_Word_by_endomorphism</span><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return the image of the second argument by the first.</span>
+
+<span class="sd">    INPUT:</span>
+<span class="sd">    </span>
+<span class="sd">    - ``phi`` -- ``FreeGroupMorphism``    </span>
+<span class="sd">    - ``w`` -- a ``Word`` on a numeric or letter alphabet, depending on the value of ``alphabet_type``</span>
+<span class="sd">    - ``alphabet_type`` -- string, which is either ``&#39;123&#39;`` or ``&#39;abc&#39;``</span>
+<span class="sd">        </span>
+<span class="sd">    OUTPUT:</span>
+<span class="sd">    </span>
+<span class="sd">    - ``Word``</span>
+<span class="sd">        </span>
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.about_TC_morphisms import image_of_Word_by_endomorphism </span>
+<span class="sd">        sage: from stallings_graphs.about_TC_morphisms import FGendomorphism</span>
+<span class="sd">        sage: L = [&#39;ab&#39;,&#39;a&#39;]</span>
+<span class="sd">        sage: phi = FGendomorphism(L,alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: w = &#39;abAbA&#39;</span>
+<span class="sd">        sage: image_of_Word_by_endomorphism(phi, w, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        word: abaBBA</span>
+<span class="sd">    </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    
+    <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">translate_alphabetic_Word_to_numeric</span><span class="p">,</span> <span class="n">translate_numeric_Word_to_alphabetic</span>
+    <span class="k">if</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;abc&#39;</span><span class="p">:</span>
+        <span class="n">numerical_word</span> <span class="o">=</span> <span class="n">translate_alphabetic_Word_to_numeric</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;123&#39;</span><span class="p">:</span>
+        <span class="n">numerical_word</span> <span class="o">=</span> <span class="n">w</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the &quot;alphabet_type&quot; argument must be either &quot;123&quot; or &quot;abc&quot; (and is not).&#39;</span><span class="p">)</span>
+    <span class="c1">#</span>
+    <span class="n">translated_word</span> <span class="o">=</span> <span class="n">translate_numeric_Word_to_x0_list</span><span class="p">(</span><span class="n">numerical_word</span><span class="p">)</span>
+    <span class="n">image_to_be_translated</span> <span class="o">=</span> <span class="n">phi</span><span class="p">(</span><span class="n">translated_word</span><span class="p">)</span>
+    <span class="n">image</span> <span class="o">=</span> <span class="n">translate_x0_word_to_numeric_Word</span><span class="p">(</span><span class="n">image_to_be_translated</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;abc&#39;</span><span class="p">:</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">translate_numeric_Word_to_alphabetic</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">image</span></div>
+</pre></div>
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../index.html">stallings_graphs</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../finitely_generated_subgroup.html">The class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_words.html">Ancillary functions about words</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_automata.html">Ancillary functions about automata</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_folding.html">The folding algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_bases.html">Ancillary functions about bases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_TC_morphisms.html">About morphisms between free groups: connecting with the <code class="docutils literal notranslate"><span class="pre">train_track</span></code> package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_free_factors.html">Ancillary functions about free factors</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../partial_injections.html">The class <code class="docutils literal notranslate"><span class="pre">PartialInjection</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../partial_injections_misc.html">Ancillary functions about partial injections</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../index.html">Module code</a><ul>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3>Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" />
+      <input type="submit" value="Go" />
+      <input type="hidden" name="check_keywords" value="yes" />
+      <input type="hidden" name="area" value="default" />
+    </form>
+    </div>
+</div>
+<script type="text/javascript">$('#searchbox').show(0);</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2019, Pascal Weil.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 1.8.5</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.12</a>
+      
+    </div>
+
+    
+
+    
+  </body>
+</html>

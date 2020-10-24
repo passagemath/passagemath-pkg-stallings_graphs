@@ -1,0 +1,1646 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>stallings_graphs.finitely_generated_subgroup &#8212; stallings_graphs 0.2 documentation</title>
+    <link rel="stylesheet" href="../../_static/alabaster.css" type="text/css" />
+    <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+    <script type="text/javascript" id="documentation_options" data-url_root="../../" src="../../_static/documentation_options.js"></script>
+    <script type="text/javascript" src="../../_static/jquery.js"></script>
+    <script type="text/javascript" src="../../_static/underscore.js"></script>
+    <script type="text/javascript" src="../../_static/doctools.js"></script>
+    <script type="text/javascript" src="../../_static/language_data.js"></script>
+    <script async="async" type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Source code for stallings_graphs.finitely_generated_subgroup</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">The class ``FinitelyGeneratedSubgroup`` is meant to represent finitely generated subgroups of free groups</span>
+
+<span class="sd">The representation of a ``FinitelyGeneratedSubgroup`` is a tuple of partial injections on a set of the form `[0..(n-1)]` (one for each generator of the ambient free group), which represent the Stallings graph of the subgroup, with base vertex 0.</span>
+
+<span class="sd">Methods implemented in this file:</span>
+
+<span class="sd">- definition of a ``FinitelyGeneratedSubgroup`` from a list of generators (``Words``)</span>
+
+<span class="sd">- definition of a ``FinitelyGeneratedSubgroup`` from a ``DiGraph`` (by folding and pruning)</span>
+
+<span class="sd">- random instance</span>
+
+<span class="sd">- ``ambient_group_rank``, to compute the rank of the ambient free group</span>
+
+<span class="sd">- ``stallings_graph_size``</span>
+
+<span class="sd">- ``rank``, to compute the rank of the subgroup</span>
+
+<span class="sd">- ``stallings_graph``, to compute the Stallings graph of the subgroup</span>
+
+<span class="sd">- ``show_Stallings_graph``, to visualize the Stallings graph</span>
+
+<span class="sd">- ``is_valid``, to check the necessary properties of connectedness and trimness</span>
+
+<span class="sd">- ``eq``, to check whether two objects represent the same finitely generated subgroup</span>
+
+<span class="sd">- ``basis``</span>
+
+<span class="sd">- ``contains_element``, to check whether the subgroup contains a given word</span>
+
+<span class="sd">- ``contains_subgroup``, to check whether the subgroup contains a given subgroup</span>
+
+<span class="sd">- ``intersection``</span>
+
+<span class="sd">- ``has_index``, to compute the index of the subgroup</span>
+
+<span class="sd">- ``conjugated_by``, to compute the conjugate of a subgroup by a given word</span>
+
+<span class="sd">- ``is_conjugated_to``, to check whether two subgroups are conjugated and, optionally, compute a conjugating word</span>
+
+<span class="sd">- ``is_malnormal``, to check whether the subgroup is malnormal and, optionally, compute a witness of its non-malnormality</span>
+
+<span class="sd">- ``is_free_factor_of_ambient``, to check whether the subgroup is a free factor of the ambient group and, optionally, to compute a complement</span>
+
+<span class="sd">- ``is_free_factor_of_``, to check whether the subgroup is a free factor of another and, optionally, to compute a complement</span>
+
+
+
+<span class="sd">EXAMPLES::</span>
+
+<span class="sd">    sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">    sage: gens = [&#39;ab&#39;,&#39;ba&#39;]</span>
+<span class="sd">    sage: G = FinitelyGeneratedSubgroup.from_generators(gens, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">    sage: G</span>
+<span class="sd">    A subgroup of the free group of rank 2, whose Stallings graph has 3 vertices</span>
+<span class="sd">    </span>
+<span class="sd">::</span>
+
+<span class="sd">    sage: gens = [[1,2,5,-1,-2,2,1],[-1,-2,2,3],[1,2,3]]</span>
+<span class="sd">    sage: G = FinitelyGeneratedSubgroup.from_generators(gens)</span>
+<span class="sd">    sage: G</span>
+<span class="sd">    A subgroup of the free group of rank 5, whose Stallings graph has 3 vertices</span>
+<span class="sd">    </span>
+<span class="sd">::</span>
+
+<span class="sd">    sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">    sage: from stallings_graphs.about_words import random_reduced_word</span>
+<span class="sd">    sage: from stallings_graphs.about_automata import bouquet</span>
+<span class="sd">    sage: L = [random_reduced_word(100,2) for _ in range(10)]</span>
+<span class="sd">    sage: G = bouquet(L)</span>
+<span class="sd">    sage: H = FinitelyGeneratedSubgroup.from_digraph(G)</span>
+<span class="sd">    sage: H    # random</span>
+<span class="sd">    A subgroup of the free group of rank 2, whose Stallings graph has 965 vertices</span>
+<span class="sd">    </span>
+<span class="sd">::</span>
+<span class="sd">    </span>
+<span class="sd">    sage: H = FinitelyGeneratedSubgroup.random_instance(15)</span>
+<span class="sd">    sage: H</span>
+<span class="sd">    A subgroup of the free group of rank 2, whose Stallings graph has 15 vertices</span>
+<span class="sd">    </span>
+<span class="sd">AUTHORS:</span>
+
+<span class="sd">- Pascal WEIL (2018-04-26): initial version</span>
+
+<span class="sd">CNRS, Univ. Bordeaux, LaBRI &lt;pascal.weil@cnrs.fr&gt;</span>
+
+
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span> <span class="nn">sage.structure.sage_object</span> <span class="kn">import</span> <span class="n">SageObject</span>
+<span class="kn">from</span> <span class="nn">sage.rings.integer_ring</span> <span class="kn">import</span> <span class="n">ZZ</span>
+<span class="kn">from</span> <span class="nn">sage.graphs.digraph</span> <span class="kn">import</span> <span class="n">DiGraph</span>
+<span class="kn">from</span> <span class="nn">sage.misc.cachefunc</span> <span class="kn">import</span> <span class="n">cached_function</span>
+<span class="kn">from</span> <span class="nn">sage.misc.latex</span> <span class="kn">import</span> <span class="n">LatexExpr</span>
+
+<span class="kn">from</span> <span class="nn">stallings_graphs.partial_injections</span> <span class="kn">import</span> <span class="n">PartialInjection</span>
+<span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">stallings_graphs.about_automata</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">stallings_graphs.about_bases</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">stallings_graphs.about_folding</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="c1"># remplacer * par le nom des fonctions utilisées</span>
+
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup">[docs]</a><span class="k">class</span> <span class="nc">FinitelyGeneratedSubgroup</span><span class="p">(</span><span class="n">SageObject</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Define the class ``FinitelyGeneratedSubgroup``, which represents subgroups of free groups.</span>
+<span class="sd">    </span>
+<span class="sd">    The representation of a finitely generated subgroup is by means of the partial</span>
+<span class="sd">    injections (on a set of the form `[0..n-1]`, one per generator of the ambient free group)</span>
+<span class="sd">    which describes its Stallings graph, with base vertex 0. The Stallings graph of a subgroup is</span>
+<span class="sd">    a uniquely defined finite directed graph,</span>
+<span class="sd">    whose edges are labeled by positive letters, rooted in a designated</span>
+<span class="sd">    vertex, subject to three conditions: it must be connected, folded (no two edges</span>
+<span class="sd">    with the same label share the same initial (resp. terminal) vertex),</span>
+<span class="sd">    and every vertex must have valency 2 (in the underlying non-directed graph),</span>
+<span class="sd">    except possibly for the root (also known as base vertex). That is: a subgroup is represented by</span>
+<span class="sd">    a tuple of partial injections on `[0..n-1]`, up to a relabeling of the elements of `[0..n-1]`</span>
+<span class="sd">    fixing the base vertex (namely 0).</span>
+
+<span class="sd">    A ``FinitelyGeneratedSubgroup`` can be created from:</span>
+<span class="sd">    </span>
+<span class="sd">    - a list of objects of the class ``PartialInjection``, all of the same size;</span>
+<span class="sd">    </span>
+<span class="sd">    or</span>
+
+<span class="sd">    - a list of ``Words`` on a symmetrical alphabet: either `a`:`z` / `A`:`Z` (upper case is the inverse of lower case), so-called ``alphabet_type=&#39;abc&#39;`` ; or `[-r..-1,1..r]`, so-called ``alphabet_type=&#39;123&#39;``.</span>
+<span class="sd">    </span>
+<span class="sd">    or</span>
+<span class="sd">    </span>
+<span class="sd">    - a labeled ``DiGraph`` with vertex set `[0..(n-1)]` and edge labels in a positive alphabet (`a`:`z` if ``alphabet_type=&#39;abc&#39;`` or `[1..r]` if ``alphabet_type=&#39;123&#39;``). The ``DiGraph`` is considered to be rooted at vertex 0.</span>
+<span class="sd">    </span>
+<span class="sd">    or</span>
+<span class="sd">    </span>
+<span class="sd">    - a random instance.</span>
+<span class="sd">    </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">partial_injections</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Create a ``FinitelyGeneratedSubgroup`` by specifying the list of objects of the</span>
+<span class="sd">        class ``PartialInjection``, which determines its Stallings graph.</span>
+<span class="sd">        </span>
+<span class="sd">        The ``PartialInjection``objects are expected to have the same size, and their graph of</span>
+<span class="sd">        transitions must be connected, with every vertex except possibly 0 of valency at least 2.</span>
+<span class="sd">        NB - The first property is verified in ``__init__``, the other properties are not verified.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``partial_injections`` -- list of objects from the class ``PartialInjection``.</span>
+
+<span class="sd">        OUTPUT:</span>
+
+<span class="sd">        - an object of class ``FinitelyGeneratedSubgroup``.</span>
+
+<span class="sd">        EXAMPLES::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection</span>
+<span class="sd">            sage: L = [[0,3,None,4,None,2],[None,2,3,None,1,0]]</span>
+<span class="sd">            sage: L = [PartialInjection(x) for x in L]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup(L)</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 2, whose Stallings graph has 6 vertices</span>
+<span class="sd">            </span>
+<span class="sd">            ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup([])</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 0, whose Stallings graph has 1 vertices</span>
+<span class="sd">            </span>
+<span class="sd">            ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup([PartialInjection([None]),PartialInjection([None])])</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 2, whose Stallings graph has 1 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        .. WARNING::</span>
+
+<span class="sd">            An exception will be raised if the input is not a list or if the ``PartialInjection`` objects</span>
+<span class="sd">            in that list do not have the same size. There will be trouble if the input is a list</span>
+<span class="sd">            of other objects than ``PartialInjection``.</span>
+<span class="sd">            A list of `r` PartialInjections of the form `[``None``]` yields the trivial subgroup</span>
+<span class="sd">            in the rank `r` free group (including if `r = 0`).</span>
+<span class="sd">            If the graph defined by the input list of ``PartialInjection`` is not connected or if a</span>
+<span class="sd">            vertex other than the base vertex 0 has valency 1, the definition will go through</span>
+<span class="sd">            but the object will not represent a subgroup of a free group.</span>
+<span class="sd">            </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">partial_injections</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">&#39;partial_injections(=</span><span class="si">{}</span><span class="s1">) must be of type list&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">partial_injections</span><span class="p">))</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">partial_injections</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">partial_injections</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">size</span><span class="p">()</span> <span class="o">!=</span> <span class="n">p</span><span class="o">.</span><span class="n">size</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">partial_injections</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;all partial injections must have the same length&#39;</span><span class="p">)</span>
+<span class="c1">#            </span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_partial_injections</span> <span class="o">=</span> <span class="n">partial_injections</span>
+    
+    <span class="k">def</span> <span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Describe a ``FinitelyGeneratedSubgroup``.</span>
+<span class="sd">        </span>
+<span class="sd">        The description consists in giving the rank of the ambient free group, that is,</span>
+<span class="sd">        the length of the list of ``PartialInjection`` objects which define the ``FinitelyGeneratedSubgroup``;</span>
+<span class="sd">        and the size of the Stallings graph, that is, the length of the partial injections.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- an object of the class ``FinitelyGeneratedSubgroup``.</span>
+
+<span class="sd">        OUTPUT:</span>
+
+<span class="sd">        - a sentence describing the corresponding subgroup of a free group.</span>
+
+<span class="sd">        EXAMPLES::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection</span>
+<span class="sd">            sage: L = [[0,3,None,4,None,2],[None,2,3,None,1,0]]</span>
+<span class="sd">            sage: M = [PartialInjection(x) for x in L]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup(M)</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 2, whose Stallings graph has 6 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="k">return</span> <span class="s1">&#39;A subgroup of the free group of rank </span><span class="si">{}</span><span class="s1">, whose Stallings graph has </span><span class="si">{}</span><span class="s1"> vertices&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ambient_group_rank</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">stallings_graph_size</span><span class="p">())</span>
+
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.random_instance"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.random_instance">[docs]</a>    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">random_instance</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">ambient_rank</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return a randomly chosen ``FinitelyGeneratedSubgroup``.</span>
+<span class="sd">        </span>
+<span class="sd">        ``size`` is expected to be at least 1 and ``ambient_rank`` is expected to be</span>
+<span class="sd">        at least 0 (a ``ValueError`` will be raised otherwise).</span>
+<span class="sd">        The ``FinitelyGeneratedSubgroup`` is picked uniformly at random among those</span>
+<span class="sd">        of the given size and with the same ambient free group rank.</span>
+<span class="sd">        </span>
+<span class="sd">        If the option ``verbose`` is set to ``True``, also prints the number of attempts in the</span>
+<span class="sd">        rejection algorithm.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``size`` -- integer</span>
+<span class="sd">        - ``ambient_rank`` -- integer, default value 2</span>
+<span class="sd">        - ``verbose`` -- a boolean, default value False</span>
+
+<span class="sd">        OUTPUT:</span>
+
+<span class="sd">        - an object of the class ``FinitelyGeneratedSubgroup`` if ``verbose = False``,</span>
+<span class="sd">          and a tuple of an object of the class ``FinitelyGeneratedSubgroup`` and an integer otherwise</span>
+
+<span class="sd">        EXAMPLES::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.random_instance(12)</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 2, whose Stallings graph has 12 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.random_instance(2, ambient_rank = 0)</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 0, whose Stallings graph has 1 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: H,c = FinitelyGeneratedSubgroup.random_instance(12,3,verbose=True)</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 3, whose Stallings graph has 12 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: c #random</span>
+<span class="sd">            1</span>
+<span class="sd">            </span>
+<span class="sd">            </span>
+<span class="sd">        ALGORITHM:</span>
+<span class="sd">        </span>
+<span class="sd">        This uses a rejection algorithm. It consists in drawing uniformly at random</span>
+<span class="sd">        a tuple of ``ambient_rank`` partial injections, each of size ``size`` and testing</span>
+<span class="sd">        whether they define a valid ``FinitelyGeneratedSubgroup``. If they do not, the tuple</span>
+<span class="sd">        is tossed and another is drawn.</span>
+<span class="sd">        </span>
+<span class="sd">        For a justification, see [BNW2008]_.</span>
+<span class="sd">        </span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">size</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the first (size) argument must be at least 1&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">ambient_rank</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the second (ambient_rank) argument must be at least 0&#39;</span><span class="p">)</span>
+        <span class="n">counter</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">partial_injections</span> <span class="o">=</span> <span class="p">[</span><span class="n">PartialInjection</span><span class="o">.</span><span class="n">random_instance</span><span class="p">(</span><span class="n">size</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+            <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">(</span><span class="n">partial_injections</span><span class="p">)</span>
+            <span class="n">counter</span> <span class="o">+=</span><span class="mi">1</span> 
+            <span class="k">if</span> <span class="n">H</span><span class="o">.</span><span class="n">is_valid</span><span class="p">():</span>
+                <span class="k">return</span> <span class="p">(</span><span class="n">H</span><span class="p">,</span><span class="n">counter</span><span class="p">)</span> <span class="k">if</span> <span class="n">verbose</span> <span class="o">==</span> <span class="kc">True</span> <span class="k">else</span> <span class="n">H</span></div>
+            
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.from_digraph"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.from_digraph">[docs]</a>    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">from_digraph</span><span class="p">(</span><span class="n">G</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return the ``FinitelyGeneratedSubgroup`` specified by a ``DiGraph``.</span>
+<span class="sd">        </span>
+<span class="sd">        ``G`` is expected to be a ``DiGraph`` with edge labels in `[1..r]`, whose vertices are a</span>
+<span class="sd">        set of non-negative integers including 0 (no verification is made). In particular,</span>
+<span class="sd">        the empty graph with no vertices is not admissible.        </span>
+<span class="sd">        The Stallings graph of the finitely generated subgroup produced is obtained by choosing</span>
+<span class="sd">        0 as the base vertex, folding and pruning `G`.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``G`` -- ``DiGraph``</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT:</span>
+
+<span class="sd">        - an object of the class ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        </span>
+<span class="sd">        EXAMPLES::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">            sage: L = [&#39;abaBa&#39;, &#39;BaBaB&#39;, &#39;cacBac&#39;, &#39;AbAbb&#39;]</span>
+<span class="sd">            sage: from stallings_graphs.about_automata import bouquet</span>
+<span class="sd">            sage: G = bouquet(L, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_digraph(G)</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 3, whose Stallings graph has 14 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: V = [0]</span>
+<span class="sd">            sage: E = []</span>
+<span class="sd">            sage: G = DiGraph([V,E], format=&#39;vertices_and_edges&#39;, loops=True, multiedges=True)</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_digraph(G)</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 0, whose Stallings graph has 1 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: V = [0]</span>
+<span class="sd">            sage: E = [(0,0,1)]</span>
+<span class="sd">            sage: G = DiGraph([V,E], format=&#39;vertices_and_edges&#39;, loops=True, multiedges=True)</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_digraph(G)</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 1, whose Stallings graph has 1 vertices</span>
+
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: V = [0]</span>
+<span class="sd">            sage: E = [(0,0,3)]</span>
+<span class="sd">            sage: G = DiGraph([V,E], format=&#39;vertices_and_edges&#39;, loops=True, multiedges=True)</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_digraph(G)</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 3, whose Stallings graph has 1 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        .. WARNING::</span>
+
+<span class="sd">            No exception will be raised if the input is not of the expected type.</span>
+<span class="sd">        </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">GG</span> <span class="o">=</span> <span class="n">NT_fold</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+        <span class="n">GGG</span> <span class="o">=</span> <span class="n">pruning</span><span class="p">(</span><span class="n">GG</span><span class="p">)</span>
+        <span class="n">partial_injections</span> <span class="o">=</span> <span class="n">DiGraph_to_list_of_PartialInjection</span><span class="p">(</span><span class="n">GGG</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">(</span><span class="n">partial_injections</span><span class="p">)</span></div>
+    
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.from_generators"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.from_generators">[docs]</a>    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">from_generators</span><span class="p">(</span><span class="n">generators</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return the ``FinitelyGeneratedSubgroup`` specified by a set of generators.</span>
+<span class="sd">        </span>
+<span class="sd">        ``generators`` is expected to be a list of valid ``Word`` objects, either numerical or</span>
+<span class="sd">        alphabetical, in accordanc with the value of ``alphabet_type``.</span>
+<span class="sd">        The ``FinitelyGeneratedSubgroup`` produced represents the subgroup generated by these words.</span>
+<span class="sd">        It is computed by operating a free group reduction on the elements of generators, computing the</span>
+<span class="sd">        bouquet of these words and then creating the ``FinitelyGeneratedSubgroup`` specified by the bouquet.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``generators`` -- a tuple of ``Word`` objects</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT:</span>
+
+<span class="sd">        - an object of the class ``FinitelyGeneratedSubgroup``</span>
+
+<span class="sd">        EXAMPLES::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">            sage: gens = [&#39;ab&#39;,&#39;ba&#39;]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(gens, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 2, whose Stallings graph has 3 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: gens = [[1,2,5,-1,-2,2,1],[-1,-2,2,3],[1,2,3]]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(gens)</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 5, whose Stallings graph has 3 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: L = []</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L)</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 0, whose Stallings graph has 1 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: L = [[2]]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L)</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 2, whose Stallings graph has 1 vertices</span>
+
+<span class="sd">        .. WARNING::</span>
+
+<span class="sd">            No exception will be raised if the input is not of the expected type. Also:</span>
+<span class="sd">            ``generators`` can be an empty list.</span>
+
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        
+        <span class="k">if</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;abc&#39;</span><span class="p">:</span>
+            <span class="n">gens</span> <span class="o">=</span> <span class="p">[</span><span class="n">translate_alphabetic_Word_to_numeric</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">generators</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;123&#39;</span><span class="p">:</span>
+            <span class="n">gens</span> <span class="o">=</span> <span class="n">generators</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;last argument must be &quot;abc&quot; or &quot;123&quot; (default)&#39;</span><span class="p">)</span>
+        <span class="n">reduced_gens</span> <span class="o">=</span> <span class="p">[</span><span class="n">free_group_reduction</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">gens</span><span class="p">]</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="n">bouquet</span><span class="p">(</span><span class="n">reduced_gens</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_digraph</span><span class="p">(</span><span class="n">G</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.ambient_group_rank"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.ambient_group_rank">[docs]</a>    <span class="k">def</span> <span class="nf">ambient_group_rank</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return the rank of the ambient free group of this ``FinitelyGeneratedSubgroup`` object.</span>
+<span class="sd">        </span>
+<span class="sd">        Exploits the fact that the rank of the ambient free group is the number of partial</span>
+<span class="sd">        injections which specify this ``FinitelyGeneratedSubgroup``.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- a ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT:</span>
+
+<span class="sd">        - an integer</span>
+<span class="sd">        </span>
+<span class="sd">        EXAMPLES::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection</span>
+<span class="sd">            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup(L)</span>
+<span class="sd">            sage: H.ambient_group_rank()</span>
+<span class="sd">            2</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: L = []</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L)</span>
+<span class="sd">            sage: H.ambient_group_rank()</span>
+<span class="sd">            0</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_partial_injections</span><span class="p">)</span></div>
+    
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.stallings_graph_size"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.stallings_graph_size">[docs]</a>    <span class="k">def</span> <span class="nf">stallings_graph_size</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return the size of this ``FinitelyGeneratedSubgroup``.</span>
+<span class="sd">        </span>
+<span class="sd">        The size of the ``FinitelyGeneratedSubgroup`` is the number of vertices of the Stallings</span>
+<span class="sd">        graph of the subgroup it represents. It is equal to the (common) length of the partial</span>
+<span class="sd">        injections defining it.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT:</span>
+
+<span class="sd">        - an integer</span>
+<span class="sd">        </span>
+<span class="sd">        EXAMPLES::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection</span>
+<span class="sd">            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup(L)</span>
+<span class="sd">            sage: H.stallings_graph_size()</span>
+<span class="sd">            6</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: L = []</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L)</span>
+<span class="sd">            sage: H.stallings_graph_size()</span>
+<span class="sd">            1</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_partial_injections</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_partial_injections</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">size</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">1</span></div>
+    
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.rank"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.rank">[docs]</a>    <span class="k">def</span> <span class="nf">rank</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return the rank of this ``FinitelyGeneratedSubgroup``.</span>
+<span class="sd">        </span>
+<span class="sd">        The rank of this ``FinitelyGeneratedSubgroup`` is equal to ``edges`` - ``vertices`` + 1,</span>
+<span class="sd">        where ``vertices`` and ``edges`` refer to the number of vertices and edges of the Stallings</span>
+<span class="sd">        graph of the corresponding subgroup. In particular ``vertices`` is ``stallings_graph_size``</span>
+<span class="sd">        and ``edges`` is the sum of the domain sizes of the partial injections.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT:</span>
+
+<span class="sd">        - an integer</span>
+<span class="sd">        </span>
+<span class="sd">        EXAMPLES::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection</span>
+<span class="sd">            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup(L)</span>
+<span class="sd">            sage: H.rank()</span>
+<span class="sd">            3</span>
+<span class="sd">            </span>
+<span class="sd">        :</span>
+<span class="sd">            </span>
+<span class="sd">            sage: L = []</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L)</span>
+<span class="sd">            sage: H.rank()</span>
+<span class="sd">            0</span>
+<span class="sd">        </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">number_of_edges</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">([</span><span class="n">p</span><span class="o">.</span><span class="n">domain_size</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_partial_injections</span><span class="p">])</span>
+        <span class="n">rank</span> <span class="o">=</span> <span class="n">number_of_edges</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">stallings_graph_size</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">return</span> <span class="n">rank</span></div>
+    
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.stallings_graph"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.stallings_graph">[docs]</a>    <span class="k">def</span> <span class="nf">stallings_graph</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return the Stallings ``DiGraph`` of this ``FinitelyGeneratedSubgroup``.</span>
+<span class="sd">        </span>
+<span class="sd">        The Stallings graph of the subgroup of a free group represented</span>
+<span class="sd">        by this ``FinitelyGeneratedSubgroup`` is an edge-labeled ``DiGraph``. The vertex set</span>
+<span class="sd">        is `[0..(n-1)]`, where `n` is the ``size`` of the input. The base vertex is 0. If `r` is</span>
+<span class="sd">        the ``ambient_group_rank`` of the input, each of the `r` partial injections defining the</span>
+<span class="sd">        ``FinitelyGeneratedSubgroup`` specifies the edges labeled by that particular letter.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT:</span>
+
+<span class="sd">        - a DiGraph</span>
+
+
+<span class="sd">        EXAMPLES::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection</span>
+<span class="sd">            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup(L)</span>
+<span class="sd">            sage: G = H.stallings_graph()</span>
+<span class="sd">            sage: G</span>
+<span class="sd">            Looped multi-digraph on 6 vertices</span>
+<span class="sd">            </span>
+<span class="sd">            ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: L = []</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L)</span>
+<span class="sd">            sage: G = H.stallings_graph()</span>
+<span class="sd">            sage: G</span>
+<span class="sd">            Looped multi-digraph on 1 vertex</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">edges</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">vertices</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_partial_injections</span><span class="p">:</span>
+            <span class="n">vertices</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stallings_graph_size</span><span class="p">())</span>
+            <span class="n">partial_injections_as_lists</span> <span class="o">=</span> <span class="p">[</span><span class="n">pinj</span><span class="o">.</span><span class="n">_list_of_images</span> <span class="k">for</span> <span class="n">pinj</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_partial_injections</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">p</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">partial_injections_as_lists</span><span class="p">):</span>
+                <span class="n">edges</span><span class="o">.</span><span class="n">extend</span><span class="p">([(</span><span class="n">j</span><span class="p">,</span><span class="n">image_j</span><span class="p">,</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="p">(</span><span class="n">j</span><span class="p">,</span><span class="n">image_j</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+                                            <span class="k">if</span> <span class="ow">not</span> <span class="n">image_j</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">])</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="n">DiGraph</span><span class="p">([</span><span class="n">vertices</span><span class="p">,</span> <span class="n">edges</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;vertices_and_edges&#39;</span><span class="p">,</span> <span class="n">loops</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">multiedges</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">G</span></div>
+    
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.show_Stallings_graph"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.show_Stallings_graph">[docs]</a>    <span class="k">def</span> <span class="nf">show_Stallings_graph</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">,</span><span class="n">visu_tool</span><span class="o">=</span><span class="s1">&#39;plot&#39;</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        </span>
+<span class="sd">        Show the Stallings graph of this ``FinitelyGeneratedSubgroup``.</span>
+<span class="sd">        </span>
+<span class="sd">        Edge labels can be of the form `a_1,...,a_r` (``alphabet_type=&#39;123&#39;``) or of the form</span>
+<span class="sd">        `a,b,c,...,z` (``alphabet_type=&#39;abc&#39;``). The visualization tool can be ``graph.plot``</span>
+<span class="sd">        (with a color coding for the base vertex) or Sébastien Labbé&#39;s ``TikzPicture``</span>
+<span class="sd">        `method &lt;http://www.slabbe.org/Sage&gt;`_. </span>
+
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- a ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        </span>
+<span class="sd">        - ``alphabet_type`` -- a string which is either ``&#39;abc&#39;`` or ``&#39;123&#39;``</span>
+<span class="sd">        </span>
+<span class="sd">        - ``visu_tool`` -- a string which is either ``&#39;plot&#39;`` or ``&#39;tikz&#39;``</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT:</span>
+
+<span class="sd">        - a visualization of the Stallings graph using ``graph.plot`` or using ``TikzPicture``,</span>
+<span class="sd">          according to the value of ``visu_tool``. In the ``&#39;tikz&#39;`` case, the output can be saved</span>
+<span class="sd">          as a ``.png``, ``.pdf`` or ``.tex`` file        </span>
+
+<span class="sd">        EXAMPLES ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection</span>
+<span class="sd">            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup(L)</span>
+<span class="sd">            sage: H.show_Stallings_graph(alphabet_type=&#39;abc&#39;,visu_tool=&#39;plot&#39;)</span>
+<span class="sd">            Graphics object consisting of 28 graphics primitives</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: t = H.show_Stallings_graph(alphabet_type=&#39;abc&#39;,visu_tool=&#39;tikz&#39;)</span>
+<span class="sd">            sage: # one can then type t.png, t.tex, t.pdf</span>
+<span class="sd">        </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+        <span class="n">GG</span> <span class="o">=</span> <span class="n">prepare4visualization_graph</span><span class="p">(</span><span class="n">G</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="n">alphabet_type</span><span class="p">,</span><span class="n">visu_tool</span><span class="o">=</span><span class="n">visu_tool</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">visu_tool</span> <span class="o">==</span> <span class="s1">&#39;plot&#39;</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">show_rooted_graph</span><span class="p">(</span><span class="n">GG</span><span class="p">,</span><span class="mi">0</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">visu_tool</span> <span class="o">==</span> <span class="s1">&#39;tikz&#39;</span><span class="p">:</span>
+            <span class="kn">from</span> <span class="nn">slabbe</span> <span class="kn">import</span> <span class="n">TikzPicture</span>
+            <span class="k">return</span> <span class="n">TikzPicture</span><span class="o">.</span><span class="n">from_graph</span><span class="p">(</span><span class="n">GG</span><span class="p">,</span> <span class="n">merge_multiedges</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">edge_labels</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">color_by_label</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">prog</span><span class="o">=</span><span class="s1">&#39;dot&#39;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.is_valid"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_valid">[docs]</a>    <span class="k">def</span> <span class="nf">is_valid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return whether this ``FinitelyGeneratedSubgroup`` input really defines a subgroup.</span>
+<span class="sd">        </span>
+<span class="sd">        If ``verbose`` is set to ``True``, indications are given if the input is not valid, on</span>
+<span class="sd">        the first reason encountered why it is the case. In order: not all elements of</span>
+<span class="sd">        ``partial_injections`` are actually partial injections; the graph is not</span>
+<span class="sd">        connected; some vertex other than 0 has degree less than 2.</span>
+
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        - ``verbose`` -- boolean</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT:</span>
+<span class="sd">        </span>
+<span class="sd">        - a boolean if ``verbose`` is set to ``False``; a pair of a boolean and a string otherwise</span>
+
+<span class="sd">        EXAMPLES::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection</span>
+<span class="sd">            sage: L = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup(L)</span>
+<span class="sd">            sage: H.is_valid()</span>
+<span class="sd">            True</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: M = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,2,1,None,4,3])]</span>
+<span class="sd">            sage: K = FinitelyGeneratedSubgroup(M)</span>
+<span class="sd">            sage: K.is_valid()</span>
+<span class="sd">            False</span>
+<span class="sd">            </span>
+<span class="sd">        ALGORITHM:</span>
+<span class="sd">        </span>
+<span class="sd">        The first verification is whether every element of the input&#39;s constitutive list of</span>
+<span class="sd">        partial injections is indeed a valid partial injection. The fact that these partial</span>
+<span class="sd">        injections all have the same size was checked when this list was made into a</span>
+<span class="sd">        ``FinitelyGeneratedSubgroup``. The next steps are to verify whether the graph</span>
+<span class="sd">        induced by these partial injections is connected, and that all the vertices except</span>
+<span class="sd">        for the base vertex (vertex 0) have degree at least 2.</span>
+<span class="sd">        </span>
+<span class="sd">        .. WARNING::</span>
+<span class="sd">        </span>
+<span class="sd">            It is not checked whether the input is of the correct type.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        
+        <span class="kn">from</span> <span class="nn">stallings_graphs.partial_injections</span> <span class="kn">import</span> <span class="n">is_valid_partial_injection</span>
+        <span class="n">b1</span> <span class="o">=</span> <span class="nb">all</span><span class="p">(</span><span class="n">is_valid_partial_injection</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">_list_of_images</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_partial_injections</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">b1</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;not all given partial injections are truly partial injections&#39;</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;all given partial injections are okay&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">b1</span><span class="p">:</span>        
+            <span class="n">G</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+            <span class="n">b1</span> <span class="o">=</span> <span class="n">b1</span> <span class="ow">and</span> <span class="n">G</span><span class="o">.</span><span class="n">is_connected</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">b1</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;the resulting graph is not connected&#39;</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;the graph is connected&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">b1</span><span class="p">:</span>
+            <span class="n">b2</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">():</span>
+                <span class="k">if</span> <span class="ow">not</span><span class="p">(</span><span class="n">v</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="ow">and</span> <span class="n">G</span><span class="o">.</span><span class="n">degree</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+                    <span class="n">b2</span> <span class="o">=</span> <span class="kc">False</span>
+                    <span class="n">v_exceptional</span> <span class="o">=</span> <span class="n">v</span>
+            <span class="n">b1</span> <span class="o">=</span> <span class="n">b1</span> <span class="ow">and</span> <span class="n">b2</span>
+            <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">b1</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;vertex </span><span class="si">{}</span><span class="s1"> has degree less than 2&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">v_exceptional</span><span class="p">))</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;all vertices other than the base vertex (#0) have degree at least 2&#39;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">b1</span></div>
+    
+    
+    <span class="k">def</span> <span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return whether these two FinitelyGeneratedSubgroup s represent the same subgroup.</span>
+<span class="sd">        </span>
+<span class="sd">        Both arguments are expected to be objects of class FinitelyGeneratedSubgroup. A ValueError</span>
+<span class="sd">        is raised if other is not a FinitelyGeneratedSubgroup. The two objects</span>
+<span class="sd">        represent the same subgroup if the Stallings graphs (or the tuple of PartialInjection s)</span>
+<span class="sd">        coincide up to a relabeling of the vertices that fixes the base vertex (vertex 0).</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- a FinitelyGeneratedSubgroup</span>
+<span class="sd">        - ``other`` -- a FinitelyGeneratedSubgroup</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT:</span>
+<span class="sd">        </span>
+<span class="sd">        - a boolean</span>
+
+<span class="sd">        EXAMPLES ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection</span>
+<span class="sd">            sage: L1 = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]</span>
+<span class="sd">            sage: H1 = FinitelyGeneratedSubgroup(L1)</span>
+<span class="sd">            sage: L2 = [PartialInjection([1,2,None,5,3,4]), PartialInjection([0,3,5,None,None,None])]</span>
+<span class="sd">            sage: H2 = FinitelyGeneratedSubgroup(L2)</span>
+<span class="sd">            sage: gens = [&#39;baaaB&#39;,&#39;aabAB&#39;]</span>
+<span class="sd">            sage: H3 = FinitelyGeneratedSubgroup.from_generators(gens, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: othergens = [&#39;b&#39;,&#39;aabaaBA&#39;,&#39;abaBAA&#39;]</span>
+<span class="sd">            sage: H4 = FinitelyGeneratedSubgroup.from_generators(othergens, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: H1 == H2</span>
+<span class="sd">            True</span>
+<span class="sd">            </span>
+<span class="sd">            ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: H2 == H3</span>
+<span class="sd">            False</span>
+<span class="sd">            </span>
+<span class="sd">            ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: H1 == H4</span>
+<span class="sd">            True</span>
+<span class="sd">            </span>
+<span class="sd">            ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators([])</span>
+<span class="sd">            sage: K = FinitelyGeneratedSubgroup([])</span>
+<span class="sd">            sage: H == K</span>
+<span class="sd">            True</span>
+<span class="sd">        </span>
+<span class="sd">        ALGORITHM:</span>
+<span class="sd">        </span>
+<span class="sd">        The verification of equality is delegated to the is_the_same method.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">b</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;the second argument is not a FinitelyGeneratedSubgroup&#39;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">G</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+            <span class="n">H</span> <span class="o">=</span> <span class="n">other</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+            <span class="k">return</span> <span class="n">are_equal_as_rooted_unlabeled</span><span class="p">(</span><span class="n">G</span><span class="p">,</span><span class="n">H</span><span class="p">)</span>
+<span class="c1">#            return self.is_the_same_as(other)</span>
+
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.has_index"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.has_index">[docs]</a>    <span class="k">def</span> <span class="nf">has_index</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return the index of this subgroup if it is finite, ``+Infinity`` otherwise.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- a ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT:</span>
+<span class="sd">        </span>
+<span class="sd">        - an integer or ``+Infinity``</span>
+<span class="sd">        </span>
+<span class="sd">    </span>
+<span class="sd">        EXAMPLES::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">            sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L)</span>
+<span class="sd">            sage: H.has_index()</span>
+<span class="sd">            +Infinity</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup([])</span>
+<span class="sd">            sage: H.has_index()</span>
+<span class="sd">            1</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: HH = FinitelyGeneratedSubgroup.from_generators([&#39;ab&#39;, &#39;ba&#39;, &#39;Abab&#39;], alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: HH.has_index()</span>
+<span class="sd">            2</span>
+<span class="sd">            </span>
+<span class="sd">            </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">is_permutation</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_partial_injections</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">stallings_graph_size</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="kn">from</span> <span class="nn">sage.rings.infinity</span> <span class="kn">import</span> <span class="n">Infinity</span> <span class="k">as</span> <span class="n">oo</span>
+            <span class="k">return</span> <span class="n">oo</span></div>
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.basis"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.basis">[docs]</a>    <span class="k">def</span> <span class="nf">basis</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return a basis of this subgroup.</span>
+<span class="sd">        </span>
+<span class="sd">        The input is expected to be an object of the class ``FinitelyGeneratedSubgroup``.</span>
+<span class="sd">        The variable ``alphabet_type`` determines whether the words in the output</span>
+<span class="sd">        are numerical or alphabetic.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- a ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        - ``alphabet_type`` -- a string, which is either ``&#39;abc&#39;`` or ``&#39;123&#39;``</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT: A list of objects of the class ``Word``</span>
+<span class="sd">        </span>
+<span class="sd">    </span>
+<span class="sd">        EXAMPLES::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">            sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L)</span>
+<span class="sd">            sage: H.basis(alphabet_type = &#39;123&#39;)</span>
+<span class="sd">            [word: -3,1,2,-1,-3, word: -2,-1,2,1,-2,-1, word: -1,3,3,-2,-1]</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: H.basis()</span>
+<span class="sd">            [word: CabAC, word: BAbaBA, word: AccBA]</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup([])</span>
+<span class="sd">            sage: H.basis()</span>
+<span class="sd">            []</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators([&#39;A&#39;],alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: H.basis()</span>
+<span class="sd">            [word: a]</span>
+<span class="sd">            </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+        <span class="n">T</span><span class="p">,</span><span class="n">L</span><span class="p">,</span><span class="n">D</span> <span class="o">=</span> <span class="n">spanning_tree_and_paths</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+        <span class="n">B</span> <span class="o">=</span> <span class="n">basis_from_spanning_tree</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">D</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="n">alphabet_type</span><span class="p">)</span>
+<span class="c1">#        if alphabet_type == &#39;abc&#39;:</span>
+<span class="c1">#            B = [translate_numeric_Word_to_alphabetic(w) for w in B]</span>
+        <span class="k">return</span> <span class="n">B</span></div>
+    
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.intersection"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.intersection">[docs]</a>    <span class="k">def</span> <span class="nf">intersection</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">K</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return the intersection of two subgroups.</span>
+<span class="sd">        </span>
+<span class="sd">        Both inputs are expected to be objects of class ``FinitelyGeneratedSubgroup``. We</span>
+<span class="sd">        understand both to be subgroups of the rank `r` free group, where `r` is the maximum</span>
+<span class="sd">        of the ambient group ranks of the input subgroups. The intersection is also</span>
+<span class="sd">        understood to be a subgroup of the same rank `r` free group.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        - ``other`` -- ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT: </span>
+<span class="sd">        </span>
+<span class="sd">        - ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        </span>
+<span class="sd">        EXAMPLES ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">            sage: L = [[2,1,-2,2,1,-2], [2,3,1,-3,3,1,-2]]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L)</span>
+<span class="sd">            sage: M = [&#39;ab&#39;,&#39;ba&#39;, &#39;bdaB&#39;]</span>
+<span class="sd">            sage: K = FinitelyGeneratedSubgroup.from_generators(M, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: H.intersection(K)</span>
+<span class="sd">            A subgroup of the free group of rank 4, whose Stallings graph has 1 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: L = [&#39;ab&#39;, &#39;aaBa&#39;, &#39;bbAb&#39;]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: M = [&#39;ab&#39;, &#39;bbbb&#39;, &#39;baba&#39;, &#39;aa&#39;]</span>
+<span class="sd">            sage: K = FinitelyGeneratedSubgroup.from_generators(M, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: S = H.intersection(K)</span>
+<span class="sd">            sage: S.basis()</span>
+<span class="sd">            [word: baba, word: baBaBB, word: ab, word: AbAA]</span>
+<span class="sd">    </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ambient_group_rank</span><span class="p">(),</span><span class="n">K</span><span class="o">.</span><span class="n">ambient_group_rank</span><span class="p">())</span>
+        <span class="n">GH</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+        <span class="n">GK</span> <span class="o">=</span> <span class="n">K</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+        <span class="n">GHK</span> <span class="o">=</span> <span class="n">fibered_product</span><span class="p">(</span><span class="n">GH</span><span class="p">,</span><span class="n">GK</span><span class="p">)</span>
+        <span class="n">V</span> <span class="o">=</span> <span class="n">GHK</span><span class="o">.</span><span class="n">connected_component_containing_vertex</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">))</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="n">GHK</span><span class="o">.</span><span class="n">subgraph</span><span class="p">(</span><span class="n">V</span><span class="p">)</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="n">normalize_vertex_names</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="n">pruning</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">())</span>
+        <span class="n">pinj</span> <span class="o">=</span> <span class="p">[</span><span class="n">PartialInjection</span><span class="p">([</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)])</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">r</span><span class="p">)]</span>
+        <span class="k">if</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+            <span class="n">PI</span> <span class="o">=</span> <span class="n">DiGraph_to_list_of_PartialInjection</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">PI</span><span class="p">)):</span>
+                <span class="n">pinj</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">=</span> <span class="n">PI</span><span class="p">[</span><span class="n">a</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">(</span><span class="n">pinj</span><span class="p">)</span></div>
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.is_malnormal"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_malnormal">[docs]</a>    <span class="k">def</span> <span class="nf">is_malnormal</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">,</span> <span class="n">witness</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return whether this subgroup is malnormal.</span>
+<span class="sd">        </span>
+<span class="sd">        The first argument is assumed to be an object of class ``FinitelyGeneratedSubgroup``.</span>
+<span class="sd">        The second argument determines whether words are to be represented numerically or</span>
+<span class="sd">        alphabetically. This makes a difference only if ``witness`` is set to ``True``. In that</span>
+<span class="sd">        case, the output includes witness words `s,t` such that `s` belongs to the intersection</span>
+<span class="sd">        of `H` and `t^{-1} H t`.</span>
+
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        - ``alphabet_type`` -- a string which is either ``&#39;abc&#39;`` or ``&#39;123&#39;``</span>
+<span class="sd">        - ``witness`` -- a boolean</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT: </span>
+<span class="sd">        </span>
+<span class="sd">        - a boolean if ``witness`` is set to ``False``; and if ``witness`` is set to ``True``, then</span>
+<span class="sd">          a tuple of the form ``(True, None, None)`` if the subgroup is malnormal, and of the form</span>
+<span class="sd">          ``(False,s,t)`` if it is not, where `s` and `t` are of the class ``Word``.</span>
+
+<span class="sd">        EXAMPLES ::</span>
+
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">            sage: L = [[2,1,-2,2,1,-2], [2,3,1,-3,3,1,-2]]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L)</span>
+<span class="sd">            sage: H.is_malnormal()</span>
+<span class="sd">            False</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: L = [&#39;ab&#39;, &#39;aaBa&#39;, &#39;bbAb&#39;]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: H.is_malnormal()</span>
+<span class="sd">            False</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: L = [&#39;baB&#39;, &#39;ababa&#39;, &#39;aababbb&#39;]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: H.is_malnormal()</span>
+<span class="sd">            True</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: M = [&#39;ab&#39;, &#39;bbbb&#39;, &#39;baba&#39;, &#39;aa&#39;]</span>
+<span class="sd">            sage: K = FinitelyGeneratedSubgroup.from_generators(M, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: K.is_malnormal()</span>
+<span class="sd">            False</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators([&#39;a&#39;], alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: H.is_malnormal()</span>
+<span class="sd">            True</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup([])</span>
+<span class="sd">            sage: H.is_malnormal()</span>
+<span class="sd">            True</span>
+
+<span class="sd">        ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: L = [&#39;aba&#39;, &#39;abb&#39;, &#39;aBababA&#39;]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: H.is_malnormal(alphabet_type=&#39;abc&#39;, witness=True)</span>
+<span class="sd">            (False, word: aba, word: aB)</span>
+<span class="sd">            </span>
+<span class="sd">        TODO :        </span>
+<span class="sd">        The algorithm is quadratic and that is rather inefficient for large instances. One would probably gain significant time if, after verifying non malnormality, one could explore the (non-diagonal) connnected components starting with the smaller ones.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+        <span class="n">GG</span> <span class="o">=</span> <span class="n">fibered_product</span><span class="p">(</span><span class="n">G</span><span class="p">,</span><span class="n">G</span><span class="p">)</span>
+        <span class="n">CC</span> <span class="o">=</span> <span class="n">GG</span><span class="o">.</span><span class="n">connected_components</span><span class="p">()</span>
+        <span class="c1"># Let baseCC be the connected component containing vertex (0,0): it is isomorphic to G.</span>
+        <span class="c1"># The number E of edges of GG outside baseCC is len(GG.edges()) - len(G.edges())</span>
+        <span class="c1"># and the corresponding number of vertices V is len(GG.vertices()) - len(G.vertices()).</span>
+        <span class="c1"># The connected components of GG other than baseCC are all trees if and only if</span>
+        <span class="c1"># V - E = number of (non-base) connected components.</span>
+        <span class="c1"># All together, the formula to verify is</span>
+        <span class="c1"># len(GG.vertices()) + len(G.edges()) - len(G.vertices()) - len(GG.edges()) =</span>
+        <span class="c1"># len(CC) - 1</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">GG</span><span class="o">.</span><span class="n">vertices</span><span class="p">())</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">())</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">())</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">GG</span><span class="o">.</span><span class="n">edges</span><span class="p">())</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">CC</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span> <span class="k">if</span> <span class="n">witness</span> <span class="o">==</span> <span class="kc">False</span> <span class="k">else</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="kc">None</span><span class="p">)</span>
+        <span class="c1"># now the subgroup is not malnormal</span>
+        <span class="k">if</span> <span class="n">witness</span> <span class="o">==</span> <span class="kc">False</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="c1"># now the subgroup is not malnormal and we need a witness</span>
+        <span class="n">baseCC</span> <span class="o">=</span> <span class="n">GG</span><span class="o">.</span><span class="n">connected_component_containing_vertex</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">))</span>
+        <span class="n">CC</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">baseCC</span><span class="p">)</span>
+        <span class="n">look_for_non_trivial_CC</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">while</span> <span class="n">look_for_non_trivial_CC</span><span class="p">:</span>
+            <span class="n">GGX</span> <span class="o">=</span> <span class="n">GG</span><span class="o">.</span><span class="n">subgraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="n">CC</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">GGX</span><span class="o">.</span><span class="n">edges</span><span class="p">())</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">CC</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">look_for_non_trivial_CC</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">X</span> <span class="o">=</span> <span class="n">CC</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="c1"># now X is an interesting connected component</span>
+        <span class="n">T</span><span class="p">,</span><span class="n">L</span><span class="p">,</span><span class="n">P</span> <span class="o">=</span> <span class="n">spanning_tree_and_paths</span><span class="p">(</span><span class="n">GGX</span><span class="p">,</span><span class="n">root</span><span class="o">=</span><span class="n">X</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">E</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">GGX</span><span class="o">.</span><span class="n">edges</span><span class="p">())</span>
+        <span class="n">F</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">edges</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">F</span><span class="p">:</span>
+            <span class="n">E</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+        <span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="n">q</span><span class="p">,</span><span class="n">a</span><span class="p">)</span> <span class="o">=</span> <span class="n">E</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="n">P</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="o">+</span> <span class="n">Word</span><span class="p">([</span><span class="n">a</span><span class="p">])</span> <span class="o">+</span> <span class="n">group_inverse</span><span class="p">(</span><span class="n">P</span><span class="p">[</span><span class="n">q</span><span class="p">])</span>
+        <span class="n">TG</span><span class="p">,</span><span class="n">LG</span><span class="p">,</span><span class="n">PG</span> <span class="o">=</span> <span class="n">spanning_tree_and_paths</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">free_group_reduction</span><span class="p">(</span><span class="n">PG</span><span class="p">[</span><span class="n">X</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]]</span> <span class="o">+</span> <span class="n">u</span> <span class="o">+</span> <span class="n">group_inverse</span><span class="p">(</span><span class="n">PG</span><span class="p">[</span><span class="n">X</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]]))</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">free_group_reduction</span><span class="p">(</span><span class="n">PG</span><span class="p">[</span><span class="n">X</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]]</span> <span class="o">+</span> <span class="n">group_inverse</span><span class="p">(</span><span class="n">PG</span><span class="p">[</span><span class="n">X</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]]))</span>
+        <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="k">if</span> <span class="n">alphabet_type</span><span class="o">==</span><span class="s1">&#39;123&#39;</span> <span class="k">else</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="n">translate_numeric_Word_to_alphabetic</span><span class="p">(</span><span class="n">s</span><span class="p">),</span><span class="n">translate_numeric_Word_to_alphabetic</span><span class="p">(</span><span class="n">t</span><span class="p">))</span></div>
+
+    
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.contains_element"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.contains_element">[docs]</a>    <span class="k">def</span> <span class="nf">contains_element</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return whether the subgroup contains the word `w`.</span>
+<span class="sd">        </span>
+<span class="sd">        ``w`` is expected to be a ``Word`` on a numerical alphabet (``alphabet_type = &#39;123&#39;``) or</span>
+<span class="sd">        on a letter alphabet (``alphabet_type = &#39;abc&#39;``).</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- a ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        - ``w`` -- a ``Word``</span>
+<span class="sd">        - ``alphabet_type`` -- a string which is either ``&#39;abc&#39;`` or ``&#39;123&#39;``</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT:</span>
+<span class="sd">        </span>
+<span class="sd">        - a boolean</span>
+
+<span class="sd">        EXAMPLES ::</span>
+
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">            sage: L = [&#39;ab&#39;,&#39;ba&#39;, &#39;aBaa&#39;]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: w = Word([1,-2,-2])</span>
+<span class="sd">            sage: H.contains_element(w)</span>
+<span class="sd">            False</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: w = Word(&#39;abba&#39;)</span>
+<span class="sd">            sage: H.contains_element(w, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            True</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: w = Word()</span>
+<span class="sd">            sage: H.contains_element(w)</span>
+<span class="sd">            True</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup([])</span>
+<span class="sd">            sage: w = Word()</span>
+<span class="sd">            sage: H.contains_element(w)</span>
+<span class="sd">            True</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: w = Word([1,2,1])</span>
+<span class="sd">            sage: H.contains_element(w)</span>
+<span class="sd">            False</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;abc&#39;</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">w</span> <span class="o">=</span> <span class="n">translate_alphabetic_Word_to_numeric</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">image_of_word</span><span class="p">(</span><span class="n">G</span><span class="p">,</span><span class="n">w</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.contains_subgroup"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.contains_subgroup">[docs]</a>    <span class="k">def</span> <span class="nf">contains_subgroup</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return whether the subgroup contains another subgroup.</span>
+<span class="sd">        </span>
+<span class="sd">        ``other`` is expected to be an object of class ``FinitelyGeneratedSubgroup``.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- a ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        - ``other`` -- a ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT:</span>
+<span class="sd">        </span>
+<span class="sd">        - a boolean</span>
+
+<span class="sd">        EXAMPLES ::</span>
+
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">            sage: L = [&#39;ab&#39;,&#39;ba&#39;, &#39;aBaa&#39;]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: M = [&#39;ab&#39;,&#39;ba&#39;]</span>
+<span class="sd">            sage: K = FinitelyGeneratedSubgroup.from_generators(M, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: H.contains_subgroup(K)</span>
+<span class="sd">            True</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: LL = [&#39;abba&#39;,&#39;bAbA&#39;]</span>
+<span class="sd">            sage: K = FinitelyGeneratedSubgroup.from_generators(LL, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: H.contains_subgroup(K)</span>
+<span class="sd">            True</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup([])</span>
+<span class="sd">            sage: H.contains_subgroup(K)</span>
+<span class="sd">            False</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: K.contains_subgroup(H)</span>
+<span class="sd">            True</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">B</span> <span class="o">=</span> <span class="n">other</span><span class="o">.</span><span class="n">basis</span><span class="p">(</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">all</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">contains_element</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">B</span><span class="p">)</span></div>
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.conjugated_by"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.conjugated_by">[docs]</a>    <span class="k">def</span> <span class="nf">conjugated_by</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return the conjugate of this subgroup by the given word.</span>
+<span class="sd">        </span>
+<span class="sd">        ``w`` is expected to be a Word, on a numerical or letter alphabet, depending</span>
+<span class="sd">        on the value of ``alphabet_type``. The conjugate of a subgroup `H` by a word `w`</span>
+<span class="sd">        is the subgroup `w^{-1} H w`.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- a ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        - ``w`` -- a Word</span>
+<span class="sd">        - ``alphabet_type`` -- a string which can be either ``&#39;abc&#39;`` or ``&#39;123&#39;``</span>
+<span class="sd">        </span>
+<span class="sd">        OUTPUT:</span>
+<span class="sd">        </span>
+<span class="sd">        - a ``FinitelyGeneratedSubgroup``</span>
+
+<span class="sd">        EXAMPLES ::</span>
+
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">            sage: L = [&#39;ab&#39;,&#39;ba&#39;, &#39;aBaa&#39;]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: H</span>
+<span class="sd">            A subgroup of the free group of rank 2, whose Stallings graph has 4 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: w1 = Word(&#39;bA&#39;)</span>
+<span class="sd">            sage: K1 = H.conjugated_by(w1, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: K1</span>
+<span class="sd">            A subgroup of the free group of rank 2, whose Stallings graph has 4 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: w2 = Word(&#39;bAA&#39;)</span>
+<span class="sd">            sage: K2 = H.conjugated_by(w2, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: K2</span>
+<span class="sd">            A subgroup of the free group of rank 2, whose Stallings graph has 5 vertices</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: w = Word(&#39;abba&#39;)</span>
+<span class="sd">            sage: K3 = H.conjugated_by(w, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: H == K3</span>
+<span class="sd">            True</span>
+<span class="sd">        </span>
+
+
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stallings_graph_size</span><span class="p">()</span>
+        <span class="n">lenw</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;abc&#39;</span><span class="p">:</span>
+            <span class="n">w</span> <span class="o">=</span> <span class="n">translate_alphabetic_Word_to_numeric</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+        <span class="p">(</span><span class="n">q</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">qq</span><span class="p">)</span> <span class="o">=</span> <span class="n">image_of_word</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">qinitial</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">trace</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">q</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">G</span><span class="o">.</span><span class="n">add_vertices</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="n">lenw</span> <span class="o">-</span> <span class="n">m</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">w</span><span class="p">[</span><span class="n">m</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">G</span><span class="o">.</span><span class="n">add_edge</span><span class="p">((</span><span class="n">qq</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">w</span><span class="p">[</span><span class="n">m</span><span class="p">]))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">G</span><span class="o">.</span><span class="n">add_edge</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="n">qq</span><span class="p">,</span> <span class="o">-</span><span class="n">w</span><span class="p">[</span><span class="n">m</span><span class="p">]))</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">lenw</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">w</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">G</span><span class="o">.</span><span class="n">add_edge</span><span class="p">((</span><span class="n">n</span> <span class="o">+</span> <span class="n">i</span> <span class="o">-</span> <span class="n">m</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="n">i</span> <span class="o">-</span> <span class="n">m</span><span class="p">,</span> <span class="n">w</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">G</span><span class="o">.</span><span class="n">add_edge</span><span class="p">((</span><span class="n">n</span> <span class="o">+</span> <span class="n">i</span> <span class="o">-</span> <span class="n">m</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="n">i</span> <span class="o">-</span> <span class="n">m</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span> <span class="n">w</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span>
+            <span class="n">future_base_vertex</span> <span class="o">=</span> <span class="n">n</span> <span class="o">+</span> <span class="n">lenw</span> <span class="o">-</span> <span class="n">m</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">future_base_vertex</span> <span class="o">=</span> <span class="n">q</span>
+<span class="c1">#</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="n">exchange_labels</span><span class="p">(</span><span class="n">G</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="n">future_base_vertex</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_digraph</span><span class="p">(</span><span class="n">G</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.is_conjugated_to"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_conjugated_to">[docs]</a>    <span class="k">def</span> <span class="nf">is_conjugated_to</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">,</span> <span class="n">conjugator</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return whether self and other are conjugated.</span>
+
+<span class="sd">        If ``conjugator`` is set to ``True``, the output will also include a conjugator (``None`` if</span>
+<span class="sd">        the two subgroups are not conjugated). A word `w` is a conjugator of `H` into `K` if</span>
+<span class="sd">        `w^{-1} H w = K`. </span>
+
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``other`` -- ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        - ``conjugator`` -- boolean</span>
+<span class="sd">        - ``alphabet_type`` -- a string which can be either ``&#39;abc&#39;`` or ``&#39;123&#39;``</span>
+
+<span class="sd">        OUTPUT: </span>
+<span class="sd">        </span>
+<span class="sd">        - a boolean or, if ``conjugator`` is ``True``, a tuple consisting of a boolean and a</span>
+<span class="sd">          ``Word`` or ``None``.</span>
+
+<span class="sd">        EXAMPLES::</span>
+
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">            sage: generators = [&#39;abCA&#39;, &#39;abbaBA&#39;, &#39;aCacA&#39;, &#39;abbbcA&#39;]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(generators, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: other_gens = [&#39;ba&#39;, &#39;bbcb&#39;, &#39;bbcc&#39;, &#39;bbaBB&#39;]</span>
+<span class="sd">            sage: K = FinitelyGeneratedSubgroup.from_generators(other_gens, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: H.is_conjugated_to(K)</span>
+<span class="sd">            True</span>
+<span class="sd">            </span>
+<span class="sd">        ::</span>
+<span class="sd">            </span>
+<span class="sd">            sage: b,w = H.is_conjugated_to(K,conjugator=True,alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            sage: w</span>
+<span class="sd">            word: ac</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">GH</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">conjugator</span><span class="p">:</span>
+            <span class="n">CRGH</span><span class="p">,</span><span class="n">w1</span> <span class="o">=</span> <span class="n">cyclic_reduction</span><span class="p">(</span><span class="n">GH</span><span class="p">,</span><span class="n">trace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">CRGH</span> <span class="o">=</span> <span class="n">cyclic_reduction</span><span class="p">(</span><span class="n">GH</span><span class="p">)</span>
+        <span class="n">vCRGH</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">CRGH</span><span class="o">.</span><span class="n">vertices</span><span class="p">())</span>
+        <span class="c1">#</span>
+        <span class="n">GK</span> <span class="o">=</span> <span class="n">other</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">conjugator</span><span class="p">:</span>
+            <span class="n">CRGK</span><span class="p">,</span><span class="n">w3</span> <span class="o">=</span> <span class="n">cyclic_reduction</span><span class="p">(</span><span class="n">GK</span><span class="p">,</span><span class="n">trace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">CRGK</span> <span class="o">=</span> <span class="n">cyclic_reduction</span><span class="p">(</span><span class="n">GK</span><span class="p">)</span>
+        <span class="n">vCRGK</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">CRGK</span><span class="o">.</span><span class="n">vertices</span><span class="p">())</span>
+        <span class="c1">#</span>
+        <span class="k">if</span> <span class="n">vCRGH</span> <span class="o">!=</span> <span class="n">vCRGK</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="n">conjugator</span> <span class="k">else</span> <span class="kc">False</span>
+        <span class="c1">#</span>
+        <span class="n">KK</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_digraph</span><span class="p">(</span><span class="n">CRGK</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">CRGH</span><span class="o">.</span><span class="n">vertices</span><span class="p">():</span>
+            <span class="n">modifiedCRGH</span> <span class="o">=</span> <span class="n">exchange_labels</span><span class="p">(</span><span class="n">CRGH</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="n">v</span><span class="p">)</span>
+            <span class="n">HH</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_digraph</span><span class="p">(</span><span class="n">modifiedCRGH</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">HH</span> <span class="o">==</span> <span class="n">KK</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">conjugator</span><span class="p">:</span>
+                    <span class="n">T</span><span class="p">,</span><span class="n">list_of_leaves</span><span class="p">,</span><span class="n">path_in_tree</span> <span class="o">=</span> <span class="n">spanning_tree_and_paths</span><span class="p">(</span><span class="n">CRGH</span><span class="p">)</span>
+                    <span class="n">w2</span> <span class="o">=</span> <span class="n">path_in_tree</span><span class="p">[</span><span class="n">v</span><span class="p">]</span>
+                    <span class="n">w</span> <span class="o">=</span> <span class="n">w1</span> <span class="o">+</span> <span class="n">w2</span> <span class="o">+</span> <span class="n">group_inverse</span><span class="p">(</span><span class="n">w3</span><span class="p">)</span>
+                    <span class="n">w</span> <span class="o">=</span> <span class="n">free_group_reduction</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;abc&#39;</span><span class="p">:</span>
+                        <span class="n">w</span> <span class="o">=</span> <span class="n">translate_numeric_Word_to_alphabetic</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+                    <span class="k">return</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span><span class="n">w</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="n">conjugator</span> <span class="k">else</span> <span class="kc">False</span></div>
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.SW_is_free_factor_of_ambient"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.SW_is_free_factor_of_ambient">[docs]</a>    <span class="k">def</span> <span class="nf">SW_is_free_factor_of_ambient</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return whether ``self`` is a free factor of the ambient group and, if ``complement`` is</span>
+<span class="sd">        set to ``True``, gives either a statement about it not being a free factor, or if it is,</span>
+<span class="sd">        a basis of a complement of ``self`` (in numerical or in alphabetic form depending on</span>
+<span class="sd">        ``alphabet_type``).</span>
+
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``complement``-- boolean</span>
+<span class="sd">        - ``alphabet_type`` -- a string which can be either ``&#39;abc&#39;`` or ``&#39;123&#39;``</span>
+
+<span class="sd">        OUTPUT: </span>
+<span class="sd">        </span>
+<span class="sd">        - a boolean if ``complement`` is ``False`` and a pair of a boolean and either a string of a list of objects of type ``Word`` otherwise</span>
+
+<span class="sd">        EXAMPLES::</span>
+
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">            sage: L1 = [&#39;ac&#39;,&#39;bacd&#39;,&#39;ed&#39;]</span>
+<span class="sd">            sage: H1 = FinitelyGeneratedSubgroup.from_generators(L1, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: H1.SW_is_free_factor_of_ambient(complement = True, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            (True, [word: baE, word: B])</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: L2 = [&#39;acac&#39;,&#39;bacd&#39;,&#39;ed&#39;]</span>
+<span class="sd">            sage: H2 = FinitelyGeneratedSubgroup.from_generators(L2, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: H2.SW_is_free_factor_of_ambient(complement = True, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            (False, &#39;the 1st argument is not a free factor of the second&#39;)</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators([&#39;A&#39;,&#39;d&#39;], alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: H.SW_is_free_factor_of_ambient(complement = True, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            (True, [word: b, word: c])</span>
+<span class="sd">        </span>
+<span class="sd">        ALGORITHM:</span>
+<span class="sd">    </span>
+<span class="sd">            The algorithm implemented is from [SW2008]_. Be aware that the worst-case complexity</span>
+<span class="sd">            is polynomial in the size of the argument subgroup but exponential in the rank</span>
+<span class="sd">            difference between that subgroup and the ambient group.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="kn">from</span> <span class="nn">stallings_graphs.about_free_factors</span> <span class="kn">import</span> <span class="n">SilvaWeil_free_factor_of_ambient</span>
+        <span class="k">if</span> <span class="n">complement</span><span class="p">:</span>
+            <span class="p">(</span><span class="n">valeur</span><span class="p">,</span><span class="n">base</span><span class="p">)</span> <span class="o">=</span> <span class="n">SilvaWeil_free_factor_of_ambient</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">maxletter</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;abc&#39;</span> <span class="ow">and</span> <span class="n">valeur</span> <span class="o">==</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="n">base</span> <span class="o">=</span> <span class="p">[</span><span class="n">translate_numeric_Word_to_alphabetic</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">base</span><span class="p">]</span>
+            <span class="k">return</span> <span class="p">(</span><span class="n">valeur</span><span class="p">,</span><span class="n">base</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">SilvaWeil_free_factor_of_ambient</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">maxletter</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span></div>
+    
+    
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.SW_is_free_factor_of"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.SW_is_free_factor_of">[docs]</a>    <span class="k">def</span> <span class="nf">SW_is_free_factor_of</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return whether ``self`` is a free factor of ``other`` and, if ``complement`` is</span>
+<span class="sd">        set to ``True``, gives either a statement about it not being a free factor, or if it is,</span>
+<span class="sd">        a basis of a complement of ``self`` in ``other`` (in numerical or in alphabetic form</span>
+<span class="sd">        depending on ``alphabet_type``).</span>
+<span class="sd">        </span>
+<span class="sd">        ``other`` is expected to be a ``FinitelyGeneratedSubgroup``</span>
+
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``other`` -- ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">        - ``complement`` -- boolean</span>
+<span class="sd">        - ``alphabet_type`` -- a string which can be either ``&#39;abc&#39;`` or ``&#39;123&#39;``</span>
+
+<span class="sd">        OUTPUT: </span>
+<span class="sd">        </span>
+<span class="sd">        - a boolean if ``complement`` is ``False``, and a pair of a boolean and either a string or a list of objects of type ``Word`` otherwise</span>
+
+<span class="sd">        EXAMPLES::</span>
+
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">            sage: LH = [[2,-3,1,3,2,3,-2,-1,2,-3,-1], [3,1,1,1,-3,-1], [1,3,-2,-1,2,-1,2], [3,2,3,-1,2,-1]]</span>
+<span class="sd">            sage: LK = [[2,-3], [1,1], [1,3,-2,1,2,-3,-1], [3,2], [3,1,-3,-1], [1,3,2,-1], [1,3,3,-1], [1,3,1,-3]]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">            sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">            sage: H.SW_is_free_factor_of(K, complement = True)</span>
+<span class="sd">            (True, [word: 3,2,3,1,2,-1, word: 32, word: 3,1,3,-1, word: 11])</span>
+<span class="sd">        </span>
+<span class="sd">        ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: H.SW_is_free_factor_of(K, complement = False)</span>
+<span class="sd">            True</span>
+<span class="sd">        </span>
+<span class="sd">        ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: LH = [[-3,1,-2,-1,-1,-3,2,2,3], [-3,-1,-1,3,1,1,-3,-1,3,1,3,3], [-3,1,3,-1,-1,-3,1,1,1,3,-1,-1], [1,1,-3,1,3,1,1,-3,-1,3]]</span>
+<span class="sd">            sage: LK = [[1,1,2,-1,3], [1,1,3,-1], [-3,1,3,-1,-1], [-3,1,1,3], [-3,2,3], [1,3,3]]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">            sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">            sage: H.SW_is_free_factor_of(K, complement = True)</span>
+<span class="sd">            (False, &#39;the 1st argument is not a free factor of the second&#39;)</span>
+<span class="sd">        </span>
+<span class="sd">        ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: H.SW_is_free_factor_of(K, complement = False)</span>
+<span class="sd">            False</span>
+<span class="sd">        </span>
+<span class="sd">        ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: LH = [[3,1,-2,-1,-1,-3,2,2,3], [-3,-1,-1,3,1,1,-3,-1,3,1,3,3], [-3,1,3,-1,-1,-3,1,1,1,3,-1,-1], [1,1,-3,1,3,1,1,-3,-1,3]]</span>
+<span class="sd">            sage: LK = [[1,1,2,-1,3], [1,1,3,-1], [-3,1,3,-1,-1], [-3,1,1,3], [-3,2,3], [1,3,3]]</span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">            sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">            sage: H.SW_is_free_factor_of(K, complement = True)</span>
+<span class="sd">            (False, &#39;1st argument not contained in 2nd&#39;)</span>
+<span class="sd">        </span>
+<span class="sd">        ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: H.SW_is_free_factor_of(K, complement = False)</span>
+<span class="sd">            False</span>
+<span class="sd">        </span>
+<span class="sd">        ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators([&#39;bba&#39;,&#39;bAbaB&#39;], alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: K = FinitelyGeneratedSubgroup.from_generators([&#39;a&#39;, &#39;bb&#39;, &#39;bAbaB&#39;], alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: H.SW_is_free_factor_of(K, complement = True, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            (True, [word: BB])</span>
+<span class="sd">        </span>
+<span class="sd">        ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: H.SW_is_free_factor_of(K, complement = False, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            True</span>
+<span class="sd">        </span>
+<span class="sd">        ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: H = FinitelyGeneratedSubgroup.from_generators([&#39;a&#39;,&#39;B&#39;], alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: K = FinitelyGeneratedSubgroup.from_generators([&#39;a&#39;,&#39;b&#39;,&#39;d&#39;], alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: H.SW_is_free_factor_of(K, complement = True, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            (True, [word: d])</span>
+<span class="sd">        </span>
+<span class="sd">        ::</span>
+<span class="sd">        </span>
+<span class="sd">            sage: H.SW_is_free_factor_of(K, complement = False, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">            True</span>
+
+<span class="sd">        </span>
+<span class="sd">        ALGORITHM:</span>
+<span class="sd">    </span>
+<span class="sd">            The algorithm implemented is from [SW2008]_. Be aware that the worst-case complexity</span>
+<span class="sd">            is polynomial in the size of the two argument subgroups, but exponential in the</span>
+<span class="sd">            difference between their ranks.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="kn">from</span> <span class="nn">stallings_graphs.about_free_factors</span> <span class="kn">import</span> <span class="n">SilvaWeil_free_factor_of</span>
+        <span class="k">if</span> <span class="n">complement</span><span class="p">:</span>
+            <span class="p">(</span><span class="n">valeur</span><span class="p">,</span><span class="n">base</span><span class="p">)</span> <span class="o">=</span> <span class="n">SilvaWeil_free_factor_of</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;abc&#39;</span> <span class="ow">and</span> <span class="n">valeur</span> <span class="o">==</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="n">base</span> <span class="o">=</span> <span class="p">[</span><span class="n">translate_numeric_Word_to_alphabetic</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">base</span><span class="p">]</span>
+            <span class="k">return</span> <span class="p">(</span><span class="n">valeur</span><span class="p">,</span><span class="n">base</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">SilvaWeil_free_factor_of</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FinitelyGeneratedSubgroup.algebraic_extensions"><a class="viewcode-back" href="../../finitely_generated_subgroup.html#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.algebraic_extensions">[docs]</a>    <span class="k">def</span> <span class="nf">algebraic_extensions</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Return a dictionary listing the algebraic extensions of ``self``. The keys are integers</span>
+<span class="sd">        without any particular meaning, except key 0 corresponds to ``H`` itself. The entries are</span>
+<span class="sd">        lists of an algebraic extension, sets of keys corresponding to parents and children</span>
+<span class="sd">        of this extension (not a Hasse diagram of the containment relation, but including such</span>
+<span class="sd">        a diagram), and a boolean indicating whether the extension is e-algebraic.</span>
+<span class="sd">        </span>
+<span class="sd">        For a definition of algebraic and e-algebraic extensions, see [MVW2007]_.</span>
+<span class="sd">        </span>
+<span class="sd">        INPUT:</span>
+
+<span class="sd">        - ``self`` -- an object of the class ``FinitelyGeneratedSubgroup``.</span>
+
+<span class="sd">        OUTPUT: </span>
+<span class="sd">        </span>
+<span class="sd">        - a dictionary whose keys are integers and whose entries are lists of an object of type</span>
+<span class="sd">          ``FinitelyGeneratedSubgroup``, two sets of keys, and a boolean</span>
+
+<span class="sd">        EXAMPLES::</span>
+
+<span class="sd">            sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">            sage: from stallings_graphs.about_free_factors import compute_algebraic_extensions</span>
+<span class="sd">            sage: testgens = [&#39;aba&#39;,&#39;bab&#39;]</span>
+<span class="sd">            sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: testH.algebraic_extensions()</span>
+<span class="sd">            {0: [A subgroup of the free group of rank 2, whose Stallings graph has 5 vertices,</span>
+<span class="sd">              set(),</span>
+<span class="sd">              {1},</span>
+<span class="sd">              True],</span>
+<span class="sd">             1: [A subgroup of the free group of rank 2, whose Stallings graph has 1 vertices,</span>
+<span class="sd">              {0},</span>
+<span class="sd">              set(),</span>
+<span class="sd">              True]}</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: testgens = [&#39;ab&#39;,&#39;cd&#39;]</span>
+<span class="sd">            sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: testH.algebraic_extensions()</span>
+<span class="sd">            {0: [A subgroup of the free group of rank 4, whose Stallings graph has 3 vertices,</span>
+<span class="sd">              set(),</span>
+<span class="sd">              set(),</span>
+<span class="sd">              True]}</span>
+
+<span class="sd">        ::</span>
+
+<span class="sd">            sage: testgens = [&#39;ABBaaBABa&#39;,&#39;Baba&#39;,&#39;Abababba&#39;,&#39;AbabbABa&#39;,&#39;ABabAba&#39;]</span>
+<span class="sd">            sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">            sage: testH.algebraic_extensions()</span>
+<span class="sd">            {0: [A subgroup of the free group of rank 2, whose Stallings graph has 10 vertices,</span>
+<span class="sd">              set(),</span>
+<span class="sd">              {3, 6, 11},</span>
+<span class="sd">              True],</span>
+<span class="sd">             3: [A subgroup of the free group of rank 2, whose Stallings graph has 1 vertices,</span>
+<span class="sd">              {0, 6, 11},</span>
+<span class="sd">              set(),</span>
+<span class="sd">              True],</span>
+<span class="sd">             6: [A subgroup of the free group of rank 2, whose Stallings graph has 3 vertices,</span>
+<span class="sd">              {0, 11},</span>
+<span class="sd">              {3},</span>
+<span class="sd">              True],</span>
+<span class="sd">             11: [A subgroup of the free group of rank 2, whose Stallings graph has 8 vertices,</span>
+<span class="sd">              {0},</span>
+<span class="sd">              {3, 6},</span>
+<span class="sd">              True]}</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="n">original_basis</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">basis</span><span class="p">(</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+        <span class="kn">from</span> <span class="nn">stallings_graphs.about_free_factors</span> <span class="kn">import</span> <span class="n">compute_algebraic_extensions</span>
+        <span class="n">semilattice_AE</span> <span class="o">=</span> <span class="n">compute_algebraic_extensions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="n">semilattice</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">semilattice_AE</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="n">newgenerators</span> <span class="o">=</span> <span class="n">original_basis</span> <span class="o">+</span> <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span>
+            <span class="n">newextension</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">newgenerators</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+            <span class="n">semilattice</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">newextension</span><span class="p">,</span> <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="mi">4</span><span class="p">]]</span>
+        <span class="k">return</span> <span class="n">semilattice</span></div></div>
+                                
+            
+
+
+</pre></div>
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../index.html">stallings_graphs</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../finitely_generated_subgroup.html">The class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_words.html">Ancillary functions about words</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_automata.html">Ancillary functions about automata</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_folding.html">The folding algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_bases.html">Ancillary functions about bases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_TC_morphisms.html">About morphisms between free groups: connecting with the <code class="docutils literal notranslate"><span class="pre">train_track</span></code> package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_free_factors.html">Ancillary functions about free factors</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../partial_injections.html">The class <code class="docutils literal notranslate"><span class="pre">PartialInjection</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../partial_injections_misc.html">Ancillary functions about partial injections</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../index.html">Module code</a><ul>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3>Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" />
+      <input type="submit" value="Go" />
+      <input type="hidden" name="check_keywords" value="yes" />
+      <input type="hidden" name="area" value="default" />
+    </form>
+    </div>
+</div>
+<script type="text/javascript">$('#searchbox').show(0);</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2019, Pascal Weil.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 1.8.5</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.12</a>
+      
+    </div>
+
+    
+
+    
+  </body>
+</html>

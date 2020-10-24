@@ -1,0 +1,1113 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>The class FinitelyGeneratedSubgroup &#8212; stallings_graphs 0.2 documentation</title>
+    <link rel="stylesheet" href="_static/alabaster.css" type="text/css" />
+    <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+    <script type="text/javascript" id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
+    <script type="text/javascript" src="_static/jquery.js"></script>
+    <script type="text/javascript" src="_static/underscore.js"></script>
+    <script type="text/javascript" src="_static/doctools.js"></script>
+    <script type="text/javascript" src="_static/language_data.js"></script>
+    <script async="async" type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Ancillary functions about words" href="about_words.html" />
+    <link rel="prev" title="Stallings Graphs Research Code" href="index.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <div class="section" id="module-stallings_graphs.finitely_generated_subgroup">
+<span id="the-class-finitelygeneratedsubgroup"></span><h1>The class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code><a class="headerlink" href="#module-stallings_graphs.finitely_generated_subgroup" title="Permalink to this headline">¶</a></h1>
+<p>The class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> is meant to represent finitely generated subgroups of free groups</p>
+<p>The representation of a <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> is a tuple of partial injections on a set of the form <span class="math notranslate nohighlight">\([0..(n-1)]\)</span> (one for each generator of the ambient free group), which represent the Stallings graph of the subgroup, with base vertex 0.</p>
+<p>Methods implemented in this file:</p>
+<ul class="simple">
+<li>definition of a <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> from a list of generators (<code class="docutils literal notranslate"><span class="pre">Words</span></code>)</li>
+<li>definition of a <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> from a <code class="docutils literal notranslate"><span class="pre">DiGraph</span></code> (by folding and pruning)</li>
+<li>random instance</li>
+<li><code class="docutils literal notranslate"><span class="pre">ambient_group_rank</span></code>, to compute the rank of the ambient free group</li>
+<li><code class="docutils literal notranslate"><span class="pre">stallings_graph_size</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">rank</span></code>, to compute the rank of the subgroup</li>
+<li><code class="docutils literal notranslate"><span class="pre">stallings_graph</span></code>, to compute the Stallings graph of the subgroup</li>
+<li><code class="docutils literal notranslate"><span class="pre">show_Stallings_graph</span></code>, to visualize the Stallings graph</li>
+<li><code class="docutils literal notranslate"><span class="pre">is_valid</span></code>, to check the necessary properties of connectedness and trimness</li>
+<li><code class="docutils literal notranslate"><span class="pre">eq</span></code>, to check whether two objects represent the same finitely generated subgroup</li>
+<li><code class="docutils literal notranslate"><span class="pre">basis</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">contains_element</span></code>, to check whether the subgroup contains a given word</li>
+<li><code class="docutils literal notranslate"><span class="pre">contains_subgroup</span></code>, to check whether the subgroup contains a given subgroup</li>
+<li><code class="docutils literal notranslate"><span class="pre">intersection</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">has_index</span></code>, to compute the index of the subgroup</li>
+<li><code class="docutils literal notranslate"><span class="pre">conjugated_by</span></code>, to compute the conjugate of a subgroup by a given word</li>
+<li><code class="docutils literal notranslate"><span class="pre">is_conjugated_to</span></code>, to check whether two subgroups are conjugated and, optionally, compute a conjugating word</li>
+<li><code class="docutils literal notranslate"><span class="pre">is_malnormal</span></code>, to check whether the subgroup is malnormal and, optionally, compute a witness of its non-malnormality</li>
+<li><code class="docutils literal notranslate"><span class="pre">is_free_factor_of_ambient</span></code>, to check whether the subgroup is a free factor of the ambient group and, optionally, to compute a complement</li>
+<li><code class="docutils literal notranslate"><span class="pre">is_free_factor_of_</span></code>, to check whether the subgroup is a free factor of another and, optionally, to compute a complement</li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">gens</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ab&#39;</span><span class="p">,</span><span class="s1">&#39;ba&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">gens</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">3</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">gens</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">],[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">],[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">]]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">gens</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">5</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">3</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">random_reduced_word</span>
+<span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_automata</span> <span class="kn">import</span> <span class="n">bouquet</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="n">random_reduced_word</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">bouquet</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_digraph</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span>    <span class="c1"># random</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">965</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">random_instance</span><span class="p">(</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">15</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<p>AUTHORS:</p>
+<ul class="simple">
+<li>Pascal WEIL (2018-04-26): initial version</li>
+</ul>
+<p>CNRS, Univ. Bordeaux, LaBRI &lt;<a class="reference external" href="mailto:pascal&#46;weil&#37;&#52;&#48;cnrs&#46;fr">pascal<span>&#46;</span>weil<span>&#64;</span>cnrs<span>&#46;</span>fr</a>&gt;</p>
+<dl class="class">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup">
+<em class="property">class </em><code class="descclassname">stallings_graphs.finitely_generated_subgroup.</code><code class="descname">FinitelyGeneratedSubgroup</code><span class="sig-paren">(</span><em>partial_injections</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">sage.structure.sage_object.SageObject</span></code></p>
+<p>Define the class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>, which represents subgroups of free groups.</p>
+<p>The representation of a finitely generated subgroup is by means of the partial
+injections (on a set of the form <span class="math notranslate nohighlight">\([0..n-1]\)</span>, one per generator of the ambient free group)
+which describes its Stallings graph, with base vertex 0. The Stallings graph of a subgroup is
+a uniquely defined finite directed graph,
+whose edges are labeled by positive letters, rooted in a designated
+vertex, subject to three conditions: it must be connected, folded (no two edges
+with the same label share the same initial (resp. terminal) vertex),
+and every vertex must have valency 2 (in the underlying non-directed graph),
+except possibly for the root (also known as base vertex). That is: a subgroup is represented by
+a tuple of partial injections on <span class="math notranslate nohighlight">\([0..n-1]\)</span>, up to a relabeling of the elements of <span class="math notranslate nohighlight">\([0..n-1]\)</span>
+fixing the base vertex (namely 0).</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> can be created from:</p>
+<ul class="simple">
+<li>a list of objects of the class <code class="docutils literal notranslate"><span class="pre">PartialInjection</span></code>, all of the same size;</li>
+</ul>
+<p>or</p>
+<ul class="simple">
+<li>a list of <code class="docutils literal notranslate"><span class="pre">Words</span></code> on a symmetrical alphabet: either <span class="math notranslate nohighlight">\(a\)</span>:<span class="math notranslate nohighlight">\(z\)</span> / <span class="math notranslate nohighlight">\(A\)</span>:<span class="math notranslate nohighlight">\(Z\)</span> (upper case is the inverse of lower case), so-called <code class="docutils literal notranslate"><span class="pre">alphabet_type='abc'</span></code> ; or <span class="math notranslate nohighlight">\([-r..-1,1..r]\)</span>, so-called <code class="docutils literal notranslate"><span class="pre">alphabet_type='123'</span></code>.</li>
+</ul>
+<p>or</p>
+<ul class="simple">
+<li>a labeled <code class="docutils literal notranslate"><span class="pre">DiGraph</span></code> with vertex set <span class="math notranslate nohighlight">\([0..(n-1)]\)</span> and edge labels in a positive alphabet (<span class="math notranslate nohighlight">\(a\)</span>:<span class="math notranslate nohighlight">\(z\)</span> if <code class="docutils literal notranslate"><span class="pre">alphabet_type='abc'</span></code> or <span class="math notranslate nohighlight">\([1..r]\)</span> if <code class="docutils literal notranslate"><span class="pre">alphabet_type='123'</span></code>). The <code class="docutils literal notranslate"><span class="pre">DiGraph</span></code> is considered to be rooted at vertex 0.</li>
+</ul>
+<p>or</p>
+<ul class="simple">
+<li>a random instance.</li>
+</ul>
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.SW_is_free_factor_of">
+<code class="descname">SW_is_free_factor_of</code><span class="sig-paren">(</span><em>other</em>, <em>complement=True</em>, <em>alphabet_type='123'</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.SW_is_free_factor_of"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.SW_is_free_factor_of" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return whether <code class="docutils literal notranslate"><span class="pre">self</span></code> is a free factor of <code class="docutils literal notranslate"><span class="pre">other</span></code> and, if <code class="docutils literal notranslate"><span class="pre">complement</span></code> is
+set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, gives either a statement about it not being a free factor, or if it is,
+a basis of a complement of <code class="docutils literal notranslate"><span class="pre">self</span></code> in <code class="docutils literal notranslate"><span class="pre">other</span></code> (in numerical or in alphabetic form
+depending on <code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">other</span></code> is expected to be a <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">other</span></code> – <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">complement</span></code> – boolean</li>
+<li><code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code> – a string which can be either <code class="docutils literal notranslate"><span class="pre">'abc'</span></code> or <code class="docutils literal notranslate"><span class="pre">'123'</span></code></li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>a boolean if <code class="docutils literal notranslate"><span class="pre">complement</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>, and a pair of a boolean and either a string or a list of objects of type <code class="docutils literal notranslate"><span class="pre">Word</span></code> otherwise</li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">LH</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">LK</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">]]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">LH</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">LK</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">SW_is_free_factor_of</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+<span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="p">[</span><span class="n">word</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="mi">32</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="mi">11</span><span class="p">])</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">SW_is_free_factor_of</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">LH</span> <span class="o">=</span> <span class="p">[[</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">]]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">LK</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">]]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">LH</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">LK</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">SW_is_free_factor_of</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+<span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;the 1st argument is not a free factor of the second&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">SW_is_free_factor_of</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+<span class="kc">False</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">LH</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">]]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">LK</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">]]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">LH</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">LK</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">SW_is_free_factor_of</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+<span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;1st argument not contained in 2nd&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">SW_is_free_factor_of</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+<span class="kc">False</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">([</span><span class="s1">&#39;bba&#39;</span><span class="p">,</span><span class="s1">&#39;bAbaB&#39;</span><span class="p">],</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">([</span><span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;bb&#39;</span><span class="p">,</span> <span class="s1">&#39;bAbaB&#39;</span><span class="p">],</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">SW_is_free_factor_of</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="p">[</span><span class="n">word</span><span class="p">:</span> <span class="n">BB</span><span class="p">])</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">SW_is_free_factor_of</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">([</span><span class="s1">&#39;a&#39;</span><span class="p">,</span><span class="s1">&#39;B&#39;</span><span class="p">],</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">([</span><span class="s1">&#39;a&#39;</span><span class="p">,</span><span class="s1">&#39;b&#39;</span><span class="p">,</span><span class="s1">&#39;d&#39;</span><span class="p">],</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">SW_is_free_factor_of</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="p">[</span><span class="n">word</span><span class="p">:</span> <span class="n">d</span><span class="p">])</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">SW_is_free_factor_of</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<p>ALGORITHM:</p>
+<blockquote>
+<div>The algorithm implemented is from <a class="reference internal" href="index.html#sw2008" id="id1">[SW2008]</a>. Be aware that the worst-case complexity
+is polynomial in the size of the two argument subgroups, but exponential in the
+difference between their ranks.</div></blockquote>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.SW_is_free_factor_of_ambient">
+<code class="descname">SW_is_free_factor_of_ambient</code><span class="sig-paren">(</span><em>complement=True</em>, <em>alphabet_type='123'</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.SW_is_free_factor_of_ambient"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.SW_is_free_factor_of_ambient" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return whether <code class="docutils literal notranslate"><span class="pre">self</span></code> is a free factor of the ambient group and, if <code class="docutils literal notranslate"><span class="pre">complement</span></code> is
+set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, gives either a statement about it not being a free factor, or if it is,
+a basis of a complement of <code class="docutils literal notranslate"><span class="pre">self</span></code> (in numerical or in alphabetic form depending on
+<code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code>).</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">complement</span></code>– boolean</li>
+<li><code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code> – a string which can be either <code class="docutils literal notranslate"><span class="pre">'abc'</span></code> or <code class="docutils literal notranslate"><span class="pre">'123'</span></code></li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>a boolean if <code class="docutils literal notranslate"><span class="pre">complement</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code> and a pair of a boolean and either a string of a list of objects of type <code class="docutils literal notranslate"><span class="pre">Word</span></code> otherwise</li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L1</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ac&#39;</span><span class="p">,</span><span class="s1">&#39;bacd&#39;</span><span class="p">,</span><span class="s1">&#39;ed&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H1</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L1</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H1</span><span class="o">.</span><span class="n">SW_is_free_factor_of_ambient</span><span class="p">(</span><span class="n">complement</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="p">[</span><span class="n">word</span><span class="p">:</span> <span class="n">baE</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="n">B</span><span class="p">])</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">L2</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;acac&#39;</span><span class="p">,</span><span class="s1">&#39;bacd&#39;</span><span class="p">,</span><span class="s1">&#39;ed&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H2</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L2</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H2</span><span class="o">.</span><span class="n">SW_is_free_factor_of_ambient</span><span class="p">(</span><span class="n">complement</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;the 1st argument is not a free factor of the second&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">([</span><span class="s1">&#39;A&#39;</span><span class="p">,</span><span class="s1">&#39;d&#39;</span><span class="p">],</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">SW_is_free_factor_of_ambient</span><span class="p">(</span><span class="n">complement</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="p">[</span><span class="n">word</span><span class="p">:</span> <span class="n">b</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="n">c</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>ALGORITHM:</p>
+<blockquote>
+<div>The algorithm implemented is from <a class="reference internal" href="index.html#sw2008" id="id2">[SW2008]</a>. Be aware that the worst-case complexity
+is polynomial in the size of the argument subgroup but exponential in the rank
+difference between that subgroup and the ambient group.</div></blockquote>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.algebraic_extensions">
+<code class="descname">algebraic_extensions</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.algebraic_extensions"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.algebraic_extensions" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return a dictionary listing the algebraic extensions of <code class="docutils literal notranslate"><span class="pre">self</span></code>. The keys are integers
+without any particular meaning, except key 0 corresponds to <code class="docutils literal notranslate"><span class="pre">H</span></code> itself. The entries are
+lists of an algebraic extension, sets of keys corresponding to parents and children
+of this extension (not a Hasse diagram of the containment relation, but including such
+a diagram), and a boolean indicating whether the extension is e-algebraic.</p>
+<p>For a definition of algebraic and e-algebraic extensions, see <a class="reference internal" href="index.html#mvw2007" id="id3">[MVW2007]</a>.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">self</span></code> – an object of the class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>.</li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>a dictionary whose keys are integers and whose entries are lists of an object of type
+<code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>, two sets of keys, and a boolean</li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_free_factors</span> <span class="kn">import</span> <span class="n">compute_algebraic_extensions</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">testgens</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;aba&#39;</span><span class="p">,</span><span class="s1">&#39;bab&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">testH</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">testgens</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">testH</span><span class="o">.</span><span class="n">algebraic_extensions</span><span class="p">()</span>
+<span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="p">[</span><span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">5</span> <span class="n">vertices</span><span class="p">,</span>
+  <span class="nb">set</span><span class="p">(),</span>
+  <span class="p">{</span><span class="mi">1</span><span class="p">},</span>
+  <span class="kc">True</span><span class="p">],</span>
+ <span class="mi">1</span><span class="p">:</span> <span class="p">[</span><span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">1</span> <span class="n">vertices</span><span class="p">,</span>
+  <span class="p">{</span><span class="mi">0</span><span class="p">},</span>
+  <span class="nb">set</span><span class="p">(),</span>
+  <span class="kc">True</span><span class="p">]}</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">testgens</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ab&#39;</span><span class="p">,</span><span class="s1">&#39;cd&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">testH</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">testgens</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">testH</span><span class="o">.</span><span class="n">algebraic_extensions</span><span class="p">()</span>
+<span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="p">[</span><span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">4</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">3</span> <span class="n">vertices</span><span class="p">,</span>
+  <span class="nb">set</span><span class="p">(),</span>
+  <span class="nb">set</span><span class="p">(),</span>
+  <span class="kc">True</span><span class="p">]}</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">testgens</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ABBaaBABa&#39;</span><span class="p">,</span><span class="s1">&#39;Baba&#39;</span><span class="p">,</span><span class="s1">&#39;Abababba&#39;</span><span class="p">,</span><span class="s1">&#39;AbabbABa&#39;</span><span class="p">,</span><span class="s1">&#39;ABabAba&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">testH</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">testgens</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">testH</span><span class="o">.</span><span class="n">algebraic_extensions</span><span class="p">()</span>
+<span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="p">[</span><span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">10</span> <span class="n">vertices</span><span class="p">,</span>
+  <span class="nb">set</span><span class="p">(),</span>
+  <span class="p">{</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">11</span><span class="p">},</span>
+  <span class="kc">True</span><span class="p">],</span>
+ <span class="mi">3</span><span class="p">:</span> <span class="p">[</span><span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">1</span> <span class="n">vertices</span><span class="p">,</span>
+  <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">11</span><span class="p">},</span>
+  <span class="nb">set</span><span class="p">(),</span>
+  <span class="kc">True</span><span class="p">],</span>
+ <span class="mi">6</span><span class="p">:</span> <span class="p">[</span><span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">3</span> <span class="n">vertices</span><span class="p">,</span>
+  <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">11</span><span class="p">},</span>
+  <span class="p">{</span><span class="mi">3</span><span class="p">},</span>
+  <span class="kc">True</span><span class="p">],</span>
+ <span class="mi">11</span><span class="p">:</span> <span class="p">[</span><span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">8</span> <span class="n">vertices</span><span class="p">,</span>
+  <span class="p">{</span><span class="mi">0</span><span class="p">},</span>
+  <span class="p">{</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">},</span>
+  <span class="kc">True</span><span class="p">]}</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.ambient_group_rank">
+<code class="descname">ambient_group_rank</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.ambient_group_rank"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.ambient_group_rank" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the rank of the ambient free group of this <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> object.</p>
+<p>Exploits the fact that the rank of the ambient free group is the number of partial
+injections which specify this <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">self</span></code> – a <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>an integer</li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">,</span> <span class="n">PartialInjection</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="n">PartialInjection</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">3</span><span class="p">]),</span> <span class="n">PartialInjection</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="kc">None</span><span class="p">])]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">ambient_group_rank</span><span class="p">()</span>
+<span class="mi">2</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">ambient_group_rank</span><span class="p">()</span>
+<span class="mi">0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.basis">
+<code class="descname">basis</code><span class="sig-paren">(</span><em>alphabet_type='abc'</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.basis"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.basis" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return a basis of this subgroup.</p>
+<p>The input is expected to be an object of the class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>.
+The variable <code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code> determines whether the words in the output
+are numerical or alphabetic.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">self</span></code> – a <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code> – a string, which is either <code class="docutils literal notranslate"><span class="pre">'abc'</span></code> or <code class="docutils literal notranslate"><span class="pre">'123'</span></code></li>
+</ul>
+<p>OUTPUT: A list of objects of the class <code class="docutils literal notranslate"><span class="pre">Word</span></code></p>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">],[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">],[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">]]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">basis</span><span class="p">(</span><span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">)</span>
+<span class="p">[</span><span class="n">word</span><span class="p">:</span> <span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">basis</span><span class="p">()</span>
+<span class="p">[</span><span class="n">word</span><span class="p">:</span> <span class="n">CabAC</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="n">BAbaBA</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="n">AccBA</span><span class="p">]</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">([])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">basis</span><span class="p">()</span>
+<span class="p">[]</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">([</span><span class="s1">&#39;A&#39;</span><span class="p">],</span><span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">basis</span><span class="p">()</span>
+<span class="p">[</span><span class="n">word</span><span class="p">:</span> <span class="n">a</span><span class="p">]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.conjugated_by">
+<code class="descname">conjugated_by</code><span class="sig-paren">(</span><em>w</em>, <em>alphabet_type='123'</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.conjugated_by"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.conjugated_by" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the conjugate of this subgroup by the given word.</p>
+<p><code class="docutils literal notranslate"><span class="pre">w</span></code> is expected to be a Word, on a numerical or letter alphabet, depending
+on the value of <code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code>. The conjugate of a subgroup <span class="math notranslate nohighlight">\(H\)</span> by a word <span class="math notranslate nohighlight">\(w\)</span>
+is the subgroup <span class="math notranslate nohighlight">\(w^{-1} H w\)</span>.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">self</span></code> – a <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">w</span></code> – a Word</li>
+<li><code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code> – a string which can be either <code class="docutils literal notranslate"><span class="pre">'abc'</span></code> or <code class="docutils literal notranslate"><span class="pre">'123'</span></code></li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>a <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+</ul>
+<p>EXAMPLES</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ab&#39;</span><span class="p">,</span><span class="s1">&#39;ba&#39;</span><span class="p">,</span> <span class="s1">&#39;aBaa&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">4</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">w1</span> <span class="o">=</span> <span class="n">Word</span><span class="p">(</span><span class="s1">&#39;bA&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K1</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">conjugated_by</span><span class="p">(</span><span class="n">w1</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K1</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">4</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">w2</span> <span class="o">=</span> <span class="n">Word</span><span class="p">(</span><span class="s1">&#39;bAA&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K2</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">conjugated_by</span><span class="p">(</span><span class="n">w2</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K2</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">5</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">(</span><span class="s1">&#39;abba&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K3</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">conjugated_by</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">==</span> <span class="n">K3</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.contains_element">
+<code class="descname">contains_element</code><span class="sig-paren">(</span><em>w</em>, <em>alphabet_type='123'</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.contains_element"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.contains_element" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return whether the subgroup contains the word <span class="math notranslate nohighlight">\(w\)</span>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">w</span></code> is expected to be a <code class="docutils literal notranslate"><span class="pre">Word</span></code> on a numerical alphabet (<code class="docutils literal notranslate"><span class="pre">alphabet_type</span> <span class="pre">=</span> <span class="pre">'123'</span></code>) or
+on a letter alphabet (<code class="docutils literal notranslate"><span class="pre">alphabet_type</span> <span class="pre">=</span> <span class="pre">'abc'</span></code>).</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">self</span></code> – a <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">w</span></code> – a <code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code> – a string which is either <code class="docutils literal notranslate"><span class="pre">'abc'</span></code> or <code class="docutils literal notranslate"><span class="pre">'123'</span></code></li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>a boolean</li>
+</ul>
+<p>EXAMPLES</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ab&#39;</span><span class="p">,</span><span class="s1">&#39;ba&#39;</span><span class="p">,</span> <span class="s1">&#39;aBaa&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">contains_element</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="kc">False</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">(</span><span class="s1">&#39;abba&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">contains_element</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">contains_element</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">([])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">contains_element</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">contains_element</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="kc">False</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.contains_subgroup">
+<code class="descname">contains_subgroup</code><span class="sig-paren">(</span><em>other</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.contains_subgroup"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.contains_subgroup" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return whether the subgroup contains another subgroup.</p>
+<p><code class="docutils literal notranslate"><span class="pre">other</span></code> is expected to be an object of class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">self</span></code> – a <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">other</span></code> – a <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>a boolean</li>
+</ul>
+<p>EXAMPLES</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ab&#39;</span><span class="p">,</span><span class="s1">&#39;ba&#39;</span><span class="p">,</span> <span class="s1">&#39;aBaa&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">M</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ab&#39;</span><span class="p">,</span><span class="s1">&#39;ba&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">contains_subgroup</span><span class="p">(</span><span class="n">K</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">LL</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;abba&#39;</span><span class="p">,</span><span class="s1">&#39;bAbA&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">LL</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">contains_subgroup</span><span class="p">(</span><span class="n">K</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">([])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">contains_subgroup</span><span class="p">(</span><span class="n">K</span><span class="p">)</span>
+<span class="kc">False</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">K</span><span class="o">.</span><span class="n">contains_subgroup</span><span class="p">(</span><span class="n">H</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="staticmethod">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.from_digraph">
+<em class="property">static </em><code class="descname">from_digraph</code><span class="sig-paren">(</span><em>G</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.from_digraph"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.from_digraph" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> specified by a <code class="docutils literal notranslate"><span class="pre">DiGraph</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">G</span></code> is expected to be a <code class="docutils literal notranslate"><span class="pre">DiGraph</span></code> with edge labels in <span class="math notranslate nohighlight">\([1..r]\)</span>, whose vertices are a
+set of non-negative integers including 0 (no verification is made). In particular,
+the empty graph with no vertices is not admissible.        
+The Stallings graph of the finitely generated subgroup produced is obtained by choosing
+0 as the base vertex, folding and pruning <span class="math notranslate nohighlight">\(G\)</span>.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">G</span></code> – <code class="docutils literal notranslate"><span class="pre">DiGraph</span></code></li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>an object of the class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;abaBa&#39;</span><span class="p">,</span> <span class="s1">&#39;BaBaB&#39;</span><span class="p">,</span> <span class="s1">&#39;cacBac&#39;</span><span class="p">,</span> <span class="s1">&#39;AbAbb&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_automata</span> <span class="kn">import</span> <span class="n">bouquet</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">bouquet</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_digraph</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">3</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">14</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">V</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">E</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">DiGraph</span><span class="p">([</span><span class="n">V</span><span class="p">,</span><span class="n">E</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;vertices_and_edges&#39;</span><span class="p">,</span> <span class="n">loops</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">multiedges</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_digraph</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">0</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">1</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">V</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">E</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">)]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">DiGraph</span><span class="p">([</span><span class="n">V</span><span class="p">,</span><span class="n">E</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;vertices_and_edges&#39;</span><span class="p">,</span> <span class="n">loops</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">multiedges</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_digraph</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">1</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">1</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">V</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">E</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">)]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">DiGraph</span><span class="p">([</span><span class="n">V</span><span class="p">,</span><span class="n">E</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;vertices_and_edges&#39;</span><span class="p">,</span> <span class="n">loops</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">multiedges</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_digraph</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">3</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">1</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="first admonition-title">Warning</p>
+<p class="last">No exception will be raised if the input is not of the expected type.</p>
+</div>
+</dd></dl>
+
+<dl class="staticmethod">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.from_generators">
+<em class="property">static </em><code class="descname">from_generators</code><span class="sig-paren">(</span><em>generators</em>, <em>alphabet_type='123'</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.from_generators"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.from_generators" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> specified by a set of generators.</p>
+<p><code class="docutils literal notranslate"><span class="pre">generators</span></code> is expected to be a list of valid <code class="docutils literal notranslate"><span class="pre">Word</span></code> objects, either numerical or
+alphabetical, in accordanc with the value of <code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code>.
+The <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> produced represents the subgroup generated by these words.
+It is computed by operating a free group reduction on the elements of generators, computing the
+bouquet of these words and then creating the <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> specified by the bouquet.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">generators</span></code> – a tuple of <code class="docutils literal notranslate"><span class="pre">Word</span></code> objects</li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>an object of the class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">gens</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ab&#39;</span><span class="p">,</span><span class="s1">&#39;ba&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">gens</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">3</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">gens</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">],[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">],[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">]]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">gens</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">5</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">3</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">0</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">1</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">]]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">1</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="first admonition-title">Warning</p>
+<p class="last">No exception will be raised if the input is not of the expected type. Also:
+<code class="docutils literal notranslate"><span class="pre">generators</span></code> can be an empty list.</p>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.has_index">
+<code class="descname">has_index</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.has_index"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.has_index" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the index of this subgroup if it is finite, <code class="docutils literal notranslate"><span class="pre">+Infinity</span></code> otherwise.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">self</span></code> – a <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>an integer or <code class="docutils literal notranslate"><span class="pre">+Infinity</span></code></li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">],[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">],[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">]]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">has_index</span><span class="p">()</span>
+<span class="o">+</span><span class="n">Infinity</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">([])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">has_index</span><span class="p">()</span>
+<span class="mi">1</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">HH</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">([</span><span class="s1">&#39;ab&#39;</span><span class="p">,</span> <span class="s1">&#39;ba&#39;</span><span class="p">,</span> <span class="s1">&#39;Abab&#39;</span><span class="p">],</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">HH</span><span class="o">.</span><span class="n">has_index</span><span class="p">()</span>
+<span class="mi">2</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.intersection">
+<code class="descname">intersection</code><span class="sig-paren">(</span><em>K</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.intersection"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.intersection" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the intersection of two subgroups.</p>
+<p>Both inputs are expected to be objects of class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>. We
+understand both to be subgroups of the rank <span class="math notranslate nohighlight">\(r\)</span> free group, where <span class="math notranslate nohighlight">\(r\)</span> is the maximum
+of the ambient group ranks of the input subgroups. The intersection is also
+understood to be a subgroup of the same rank <span class="math notranslate nohighlight">\(r\)</span> free group.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">self</span></code> – <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">other</span></code> – <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+</ul>
+<p>EXAMPLES</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">]]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">M</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ab&#39;</span><span class="p">,</span><span class="s1">&#39;ba&#39;</span><span class="p">,</span> <span class="s1">&#39;bdaB&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">K</span><span class="p">)</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">4</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">1</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ab&#39;</span><span class="p">,</span> <span class="s1">&#39;aaBa&#39;</span><span class="p">,</span> <span class="s1">&#39;bbAb&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">M</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ab&#39;</span><span class="p">,</span> <span class="s1">&#39;bbbb&#39;</span><span class="p">,</span> <span class="s1">&#39;baba&#39;</span><span class="p">,</span> <span class="s1">&#39;aa&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">S</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">K</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">S</span><span class="o">.</span><span class="n">basis</span><span class="p">()</span>
+<span class="p">[</span><span class="n">word</span><span class="p">:</span> <span class="n">baba</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="n">baBaBB</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="n">ab</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="n">AbAA</span><span class="p">]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_conjugated_to">
+<code class="descname">is_conjugated_to</code><span class="sig-paren">(</span><em>other</em>, <em>conjugator=False</em>, <em>alphabet_type='123'</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.is_conjugated_to"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_conjugated_to" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return whether self and other are conjugated.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">conjugator</span></code> is set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, the output will also include a conjugator (<code class="docutils literal notranslate"><span class="pre">None</span></code> if
+the two subgroups are not conjugated). A word <span class="math notranslate nohighlight">\(w\)</span> is a conjugator of <span class="math notranslate nohighlight">\(H\)</span> into <span class="math notranslate nohighlight">\(K\)</span> if
+<span class="math notranslate nohighlight">\(w^{-1} H w = K\)</span>.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">other</span></code> – <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">conjugator</span></code> – boolean</li>
+<li><code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code> – a string which can be either <code class="docutils literal notranslate"><span class="pre">'abc'</span></code> or <code class="docutils literal notranslate"><span class="pre">'123'</span></code></li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>a boolean or, if <code class="docutils literal notranslate"><span class="pre">conjugator</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, a tuple consisting of a boolean and a
+<code class="docutils literal notranslate"><span class="pre">Word</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">generators</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;abCA&#39;</span><span class="p">,</span> <span class="s1">&#39;abbaBA&#39;</span><span class="p">,</span> <span class="s1">&#39;aCacA&#39;</span><span class="p">,</span> <span class="s1">&#39;abbbcA&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">generators</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">other_gens</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ba&#39;</span><span class="p">,</span> <span class="s1">&#39;bbcb&#39;</span><span class="p">,</span> <span class="s1">&#39;bbcc&#39;</span><span class="p">,</span> <span class="s1">&#39;bbaBB&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">other_gens</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">is_conjugated_to</span><span class="p">(</span><span class="n">K</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">b</span><span class="p">,</span><span class="n">w</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">is_conjugated_to</span><span class="p">(</span><span class="n">K</span><span class="p">,</span><span class="n">conjugator</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">w</span>
+<span class="n">word</span><span class="p">:</span> <span class="n">ac</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_malnormal">
+<code class="descname">is_malnormal</code><span class="sig-paren">(</span><em>alphabet_type='123'</em>, <em>witness=False</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.is_malnormal"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_malnormal" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return whether this subgroup is malnormal.</p>
+<p>The first argument is assumed to be an object of class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>.
+The second argument determines whether words are to be represented numerically or
+alphabetically. This makes a difference only if <code class="docutils literal notranslate"><span class="pre">witness</span></code> is set to <code class="docutils literal notranslate"><span class="pre">True</span></code>. In that
+case, the output includes witness words <span class="math notranslate nohighlight">\(s,t\)</span> such that <span class="math notranslate nohighlight">\(s\)</span> belongs to the intersection
+of <span class="math notranslate nohighlight">\(H\)</span> and <span class="math notranslate nohighlight">\(t^{-1} H t\)</span>.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">self</span></code> – <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code> – a string which is either <code class="docutils literal notranslate"><span class="pre">'abc'</span></code> or <code class="docutils literal notranslate"><span class="pre">'123'</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">witness</span></code> – a boolean</li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>a boolean if <code class="docutils literal notranslate"><span class="pre">witness</span></code> is set to <code class="docutils literal notranslate"><span class="pre">False</span></code>; and if <code class="docutils literal notranslate"><span class="pre">witness</span></code> is set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, then
+a tuple of the form <code class="docutils literal notranslate"><span class="pre">(True,</span> <span class="pre">None,</span> <span class="pre">None)</span></code> if the subgroup is malnormal, and of the form
+<code class="docutils literal notranslate"><span class="pre">(False,s,t)</span></code> if it is not, where <span class="math notranslate nohighlight">\(s\)</span> and <span class="math notranslate nohighlight">\(t\)</span> are of the class <code class="docutils literal notranslate"><span class="pre">Word</span></code>.</li>
+</ul>
+<p>EXAMPLES</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">]]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">is_malnormal</span><span class="p">()</span>
+<span class="kc">False</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ab&#39;</span><span class="p">,</span> <span class="s1">&#39;aaBa&#39;</span><span class="p">,</span> <span class="s1">&#39;bbAb&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">is_malnormal</span><span class="p">()</span>
+<span class="kc">False</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;baB&#39;</span><span class="p">,</span> <span class="s1">&#39;ababa&#39;</span><span class="p">,</span> <span class="s1">&#39;aababbb&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">is_malnormal</span><span class="p">()</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">M</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;ab&#39;</span><span class="p">,</span> <span class="s1">&#39;bbbb&#39;</span><span class="p">,</span> <span class="s1">&#39;baba&#39;</span><span class="p">,</span> <span class="s1">&#39;aa&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K</span><span class="o">.</span><span class="n">is_malnormal</span><span class="p">()</span>
+<span class="kc">False</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">([</span><span class="s1">&#39;a&#39;</span><span class="p">],</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">is_malnormal</span><span class="p">()</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">([])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">is_malnormal</span><span class="p">()</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;aba&#39;</span><span class="p">,</span> <span class="s1">&#39;abb&#39;</span><span class="p">,</span> <span class="s1">&#39;aBababA&#39;</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">is_malnormal</span><span class="p">(</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">,</span> <span class="n">witness</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="n">aba</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="n">aB</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>TODO :        
+The algorithm is quadratic and that is rather inefficient for large instances. One would probably gain significant time if, after verifying non malnormality, one could explore the (non-diagonal) connnected components starting with the smaller ones.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_valid">
+<code class="descname">is_valid</code><span class="sig-paren">(</span><em>verbose=False</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.is_valid"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.is_valid" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return whether this <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> input really defines a subgroup.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">verbose</span></code> is set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, indications are given if the input is not valid, on
+the first reason encountered why it is the case. In order: not all elements of
+<code class="docutils literal notranslate"><span class="pre">partial_injections</span></code> are actually partial injections; the graph is not
+connected; some vertex other than 0 has degree less than 2.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">self</span></code> – <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">verbose</span></code> – boolean</li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>a boolean if <code class="docutils literal notranslate"><span class="pre">verbose</span></code> is set to <code class="docutils literal notranslate"><span class="pre">False</span></code>; a pair of a boolean and a string otherwise</li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">,</span> <span class="n">PartialInjection</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="n">PartialInjection</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">3</span><span class="p">]),</span> <span class="n">PartialInjection</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="kc">None</span><span class="p">])]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">is_valid</span><span class="p">()</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">M</span> <span class="o">=</span> <span class="p">[</span><span class="n">PartialInjection</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">3</span><span class="p">]),</span> <span class="n">PartialInjection</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">3</span><span class="p">])]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">(</span><span class="n">M</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">K</span><span class="o">.</span><span class="n">is_valid</span><span class="p">()</span>
+<span class="kc">False</span>
+</pre></div>
+</div>
+<p>ALGORITHM:</p>
+<p>The first verification is whether every element of the input’s constitutive list of
+partial injections is indeed a valid partial injection. The fact that these partial
+injections all have the same size was checked when this list was made into a
+<code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>. The next steps are to verify whether the graph
+induced by these partial injections is connected, and that all the vertices except
+for the base vertex (vertex 0) have degree at least 2.</p>
+<div class="admonition warning">
+<p class="first admonition-title">Warning</p>
+<p class="last">It is not checked whether the input is of the correct type.</p>
+</div>
+</dd></dl>
+
+<dl class="staticmethod">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.random_instance">
+<em class="property">static </em><code class="descname">random_instance</code><span class="sig-paren">(</span><em>size</em>, <em>ambient_rank=2</em>, <em>verbose=False</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.random_instance"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.random_instance" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return a randomly chosen <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">size</span></code> is expected to be at least 1 and <code class="docutils literal notranslate"><span class="pre">ambient_rank</span></code> is expected to be
+at least 0 (a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> will be raised otherwise).
+The <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> is picked uniformly at random among those
+of the given size and with the same ambient free group rank.</p>
+<p>If the option <code class="docutils literal notranslate"><span class="pre">verbose</span></code> is set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, also prints the number of attempts in the
+rejection algorithm.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">size</span></code> – integer</li>
+<li><code class="docutils literal notranslate"><span class="pre">ambient_rank</span></code> – integer, default value 2</li>
+<li><code class="docutils literal notranslate"><span class="pre">verbose</span></code> – a boolean, default value False</li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>an object of the class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> if <code class="docutils literal notranslate"><span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False</span></code>,
+and a tuple of an object of the class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> and an integer otherwise</li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">,</span> <span class="n">PartialInjection</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">random_instance</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">2</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">12</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">random_instance</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">ambient_rank</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">0</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">1</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="p">,</span><span class="n">c</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">random_instance</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span>
+<span class="n">A</span> <span class="n">subgroup</span> <span class="n">of</span> <span class="n">the</span> <span class="n">free</span> <span class="n">group</span> <span class="n">of</span> <span class="n">rank</span> <span class="mi">3</span><span class="p">,</span> <span class="n">whose</span> <span class="n">Stallings</span> <span class="n">graph</span> <span class="n">has</span> <span class="mi">12</span> <span class="n">vertices</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">c</span> <span class="c1">#random</span>
+<span class="mi">1</span>
+</pre></div>
+</div>
+<p>ALGORITHM:</p>
+<p>This uses a rejection algorithm. It consists in drawing uniformly at random
+a tuple of <code class="docutils literal notranslate"><span class="pre">ambient_rank</span></code> partial injections, each of size <code class="docutils literal notranslate"><span class="pre">size</span></code> and testing
+whether they define a valid <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>. If they do not, the tuple
+is tossed and another is drawn.</p>
+<p>For a justification, see <a class="reference internal" href="index.html#bnw2008" id="id4">[BNW2008]</a>.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.rank">
+<code class="descname">rank</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.rank"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.rank" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the rank of this <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>.</p>
+<p>The rank of this <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> is equal to <code class="docutils literal notranslate"><span class="pre">edges</span></code> - <code class="docutils literal notranslate"><span class="pre">vertices</span></code> + 1,
+where <code class="docutils literal notranslate"><span class="pre">vertices</span></code> and <code class="docutils literal notranslate"><span class="pre">edges</span></code> refer to the number of vertices and edges of the Stallings
+graph of the corresponding subgroup. In particular <code class="docutils literal notranslate"><span class="pre">vertices</span></code> is <code class="docutils literal notranslate"><span class="pre">stallings_graph_size</span></code>
+and <code class="docutils literal notranslate"><span class="pre">edges</span></code> is the sum of the domain sizes of the partial injections.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">self</span></code> – <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>an integer</li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">,</span> <span class="n">PartialInjection</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="n">PartialInjection</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">3</span><span class="p">]),</span> <span class="n">PartialInjection</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="kc">None</span><span class="p">])]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">rank</span><span class="p">()</span>
+<span class="mi">3</span>
+</pre></div>
+</div>
+<p>:</p>
+<blockquote>
+<div>sage: L = []
+sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+sage: H.rank()
+0</div></blockquote>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.show_Stallings_graph">
+<code class="descname">show_Stallings_graph</code><span class="sig-paren">(</span><em>alphabet_type='abc'</em>, <em>visu_tool='plot'</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.show_Stallings_graph"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.show_Stallings_graph" title="Permalink to this definition">¶</a></dt>
+<dd><p>Show the Stallings graph of this <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>.</p>
+<p>Edge labels can be of the form <span class="math notranslate nohighlight">\(a_1,...,a_r\)</span> (<code class="docutils literal notranslate"><span class="pre">alphabet_type='123'</span></code>) or of the form
+<span class="math notranslate nohighlight">\(a,b,c,...,z\)</span> (<code class="docutils literal notranslate"><span class="pre">alphabet_type='abc'</span></code>). The visualization tool can be <code class="docutils literal notranslate"><span class="pre">graph.plot</span></code>
+(with a color coding for the base vertex) or Sébastien Labbé’s <code class="docutils literal notranslate"><span class="pre">TikzPicture</span></code>
+<a class="reference external" href="http://www.slabbe.org/Sage">method</a>.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">self</span></code> – a <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code> – a string which is either <code class="docutils literal notranslate"><span class="pre">'abc'</span></code> or <code class="docutils literal notranslate"><span class="pre">'123'</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">visu_tool</span></code> – a string which is either <code class="docutils literal notranslate"><span class="pre">'plot'</span></code> or <code class="docutils literal notranslate"><span class="pre">'tikz'</span></code></li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>a visualization of the Stallings graph using <code class="docutils literal notranslate"><span class="pre">graph.plot</span></code> or using <code class="docutils literal notranslate"><span class="pre">TikzPicture</span></code>,
+according to the value of <code class="docutils literal notranslate"><span class="pre">visu_tool</span></code>. In the <code class="docutils literal notranslate"><span class="pre">'tikz'</span></code> case, the output can be saved
+as a <code class="docutils literal notranslate"><span class="pre">.png</span></code>, <code class="docutils literal notranslate"><span class="pre">.pdf</span></code> or <code class="docutils literal notranslate"><span class="pre">.tex</span></code> file</li>
+</ul>
+<p>EXAMPLES</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">,</span> <span class="n">PartialInjection</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="n">PartialInjection</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">3</span><span class="p">]),</span> <span class="n">PartialInjection</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="kc">None</span><span class="p">])]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">show_Stallings_graph</span><span class="p">(</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">,</span><span class="n">visu_tool</span><span class="o">=</span><span class="s1">&#39;plot&#39;</span><span class="p">)</span>
+<span class="n">Graphics</span> <span class="nb">object</span> <span class="n">consisting</span> <span class="n">of</span> <span class="mi">28</span> <span class="n">graphics</span> <span class="n">primitives</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">t</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">show_Stallings_graph</span><span class="p">(</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">,</span><span class="n">visu_tool</span><span class="o">=</span><span class="s1">&#39;tikz&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="c1"># one can then type t.png, t.tex, t.pdf</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.stallings_graph">
+<code class="descname">stallings_graph</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.stallings_graph"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.stallings_graph" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the Stallings <code class="docutils literal notranslate"><span class="pre">DiGraph</span></code> of this <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>.</p>
+<p>The Stallings graph of the subgroup of a free group represented
+by this <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> is an edge-labeled <code class="docutils literal notranslate"><span class="pre">DiGraph</span></code>. The vertex set
+is <span class="math notranslate nohighlight">\([0..(n-1)]\)</span>, where <span class="math notranslate nohighlight">\(n\)</span> is the <code class="docutils literal notranslate"><span class="pre">size</span></code> of the input. The base vertex is 0. If <span class="math notranslate nohighlight">\(r\)</span> is
+the <code class="docutils literal notranslate"><span class="pre">ambient_group_rank</span></code> of the input, each of the <span class="math notranslate nohighlight">\(r\)</span> partial injections defining the
+<code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> specifies the edges labeled by that particular letter.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">self</span></code> – <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>a DiGraph</li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">,</span> <span class="n">PartialInjection</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="n">PartialInjection</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">3</span><span class="p">]),</span> <span class="n">PartialInjection</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="kc">None</span><span class="p">])]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span>
+<span class="n">Looped</span> <span class="n">multi</span><span class="o">-</span><span class="n">digraph</span> <span class="n">on</span> <span class="mi">6</span> <span class="n">vertices</span>
+
+<span class="p">::</span>
+
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span>
+<span class="n">Looped</span> <span class="n">multi</span><span class="o">-</span><span class="n">digraph</span> <span class="n">on</span> <span class="mi">1</span> <span class="n">vertex</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.stallings_graph_size">
+<code class="descname">stallings_graph_size</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/finitely_generated_subgroup.html#FinitelyGeneratedSubgroup.stallings_graph_size"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.finitely_generated_subgroup.FinitelyGeneratedSubgroup.stallings_graph_size" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the size of this <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code>.</p>
+<p>The size of the <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> is the number of vertices of the Stallings
+graph of the subgroup it represents. It is equal to the (common) length of the partial
+injections defining it.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">self</span></code> – <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></li>
+</ul>
+<p>OUTPUT:</p>
+<ul class="simple">
+<li>an integer</li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">,</span> <span class="n">PartialInjection</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="n">PartialInjection</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">3</span><span class="p">]),</span> <span class="n">PartialInjection</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="kc">None</span><span class="p">,</span><span class="kc">None</span><span class="p">])]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">stallings_graph_size</span><span class="p">()</span>
+<span class="mi">6</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">H</span><span class="o">.</span><span class="n">stallings_graph_size</span><span class="p">()</span>
+<span class="mi">1</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">stallings_graphs</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">The class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_words.html">Ancillary functions about words</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_automata.html">Ancillary functions about automata</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_folding.html">The folding algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_bases.html">Ancillary functions about bases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_TC_morphisms.html">About morphisms between free groups: connecting with the <code class="docutils literal notranslate"><span class="pre">train_track</span></code> package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_free_factors.html">Ancillary functions about free factors</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="partial_injections.html">The class <code class="docutils literal notranslate"><span class="pre">PartialInjection</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="partial_injections_misc.html">Ancillary functions about partial injections</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="index.html" title="previous chapter">Stallings Graphs Research Code</a></li>
+      <li>Next: <a href="about_words.html" title="next chapter">Ancillary functions about words</a></li>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3>Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" />
+      <input type="submit" value="Go" />
+      <input type="hidden" name="check_keywords" value="yes" />
+      <input type="hidden" name="area" value="default" />
+    </form>
+    </div>
+</div>
+<script type="text/javascript">$('#searchbox').show(0);</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2019, Pascal Weil.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 1.8.5</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.12</a>
+      
+      |
+      <a href="_sources/finitely_generated_subgroup.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

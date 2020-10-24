@@ -1,0 +1,773 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>stallings_graphs.about_free_factors &#8212; stallings_graphs 0.2 documentation</title>
+    <link rel="stylesheet" href="../../_static/alabaster.css" type="text/css" />
+    <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+    <script type="text/javascript" id="documentation_options" data-url_root="../../" src="../../_static/documentation_options.js"></script>
+    <script type="text/javascript" src="../../_static/jquery.js"></script>
+    <script type="text/javascript" src="../../_static/underscore.js"></script>
+    <script type="text/javascript" src="../../_static/doctools.js"></script>
+    <script type="text/javascript" src="../../_static/language_data.js"></script>
+    <script async="async" type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Source code for stallings_graphs.about_free_factors</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">The methods for the class ``FinitelyGeneratedSubgroup`` use a number of ancillary functions.</span>
+<span class="sd">These are the functions which deal with free factors: determining whether a subgroup is a</span>
+<span class="sd">free factor of the ambient group of another subgroup, deciding primitivity of a word, computing the</span>
+<span class="sd">lattice of algebraic extensions of a subgroup.</span>
+
+<span class="sd">We have the following functions:</span>
+
+<span class="sd">- ``SilvaWeil_free_factor_of_ambient``: to decide whether a given subgroup is a free factor of</span>
+<span class="sd">  the ambient group and, possibly give a basis of its complement</span>
+
+<span class="sd">- ``SilvaWeil_free_factor_of``: to decide whether a given subgroup is a free factor of another and,</span>
+<span class="sd">  possibly, give a basis of its complement</span>
+
+<span class="sd">The algorithm implemented in ``SilvaWeil_free_factor_of_ambient`` and ``SilvaWeil_free_factor_of``</span>
+<span class="sd">is from [SW2008]_. The worst-case complexity</span>
+<span class="sd">is polynomial in the size of the subgroups considered but exponential in the rank difference</span>
+<span class="sd">between them.</span>
+
+<span class="sd">- ``set_of_possible_additional_generators``: an ancillary function to find the additional generators</span>
+<span class="sd">  that will lead to the overgroups of a subgroup obtained by identifying two vertices of the</span>
+<span class="sd">  Stallings graph</span>
+
+<span class="sd">- ``compute_algebraic_extensions``: computes the semilattice of algebraic extensions of a subgroup</span>
+<span class="sd">  noting those that are elementary algebraic and some of their inclusion relation (sufficiently many</span>
+<span class="sd">  to include a Hasse diagram)</span>
+
+<span class="sd">The algorithm implemented in ``compute_algebraic_extensions``  is from [MVW2007]_. It requires</span>
+<span class="sd">verifying whether certain subgroups are free factors of others. This is done using the Silva Weil algorithm.</span>
+
+<span class="sd">EXAMPLES::</span>
+
+<span class="sd">    sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">    sage: from stallings_graphs.about_free_factors import SilvaWeil_free_factor_of_ambient, SilvaWeil_free_factor_of</span>
+<span class="sd">    sage: L1 = [&#39;ac&#39;,&#39;bacd&#39;,&#39;ed&#39;]</span>
+<span class="sd">    sage: H1 = FinitelyGeneratedSubgroup.from_generators(L1, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">    sage: SilvaWeil_free_factor_of_ambient(H1, maxletter = 0, complement = True)</span>
+<span class="sd">    (True, [word: 2,1,-5, word: -2])</span>
+<span class="sd">    </span>
+<span class="sd">::</span>
+<span class="sd">    </span>
+<span class="sd">    sage: LH = [[-3,1,-2,-1,-1,-3,2,2,3], [-3,-1,-1,3,1,1,-3,-1,3,1,3,3], [-3,1,3,-1,-1,-3,1,1,1,3,-1,-1], [1,1,-3,1,3,1,1,-3,-1,3]]</span>
+<span class="sd">    sage: LK = [[1,1,2,-1,3], [1,1,3,-1], [-3,1,3,-1,-1], [-3,1,1,3], [-3,2,3], [1,3,3]]</span>
+<span class="sd">    sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">    sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">    sage: SilvaWeil_free_factor_of(H, K, complement = True)</span>
+<span class="sd">    (False, &#39;the 1st argument is not a free factor of the second&#39;)</span>
+
+<span class="sd">::</span>
+
+<span class="sd">    sage: LH = [[3,1,-2,-1,-1,-3,2,2,3], [-3,-1,-1,3,1,1,-3,-1,3,1,3,3], [-3,1,3,-1,-1,-3,1,1,1,3,-1,-1], [1,1,-3,1,3,1,1,-3,-1,3]]</span>
+<span class="sd">    sage: LK = [[1,1,2,-1,3], [1,1,3,-1], [-3,1,3,-1,-1], [-3,1,1,3], [-3,2,3], [1,3,3]]</span>
+<span class="sd">    sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">    sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">    sage: SilvaWeil_free_factor_of(H, K, complement = True)</span>
+<span class="sd">    (False, &#39;1st argument not contained in 2nd&#39;)</span>
+
+<span class="sd">::</span>
+
+<span class="sd">    sage: H = FinitelyGeneratedSubgroup.from_generators([&#39;bba&#39;,&#39;bAbaB&#39;], alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">    sage: K = FinitelyGeneratedSubgroup.from_generators([&#39;a&#39;, &#39;bb&#39;, &#39;bAbaB&#39;], alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">    sage: SilvaWeil_free_factor_of(H, K, complement = True)</span>
+<span class="sd">    (True, [word: -2,-2])</span>
+<span class="sd">    </span>
+<span class="sd">::</span>
+<span class="sd">    </span>
+<span class="sd">    sage: from stallings_graphs.about_free_factors import compute_algebraic_extensions</span>
+<span class="sd">    sage: testgens = [&#39;aba&#39;,&#39;bab&#39;]</span>
+<span class="sd">    sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">    sage: compute_algebraic_extensions(testH)</span>
+<span class="sd">    {0: [set(),</span>
+<span class="sd">      {1},</span>
+<span class="sd">      [],</span>
+<span class="sd">      {word: -1, word: -1,2, word: 1,-2, word: 11, word: 22},</span>
+<span class="sd">      True,</span>
+<span class="sd">      False],</span>
+<span class="sd">     1: [{0}, set(), [word: -1], set(), True, False]}</span>
+
+
+<span class="sd">AUTHOR:</span>
+
+<span class="sd">- Pascal WEIL (2020-05-11): initial version</span>
+<span class="sd">  CNRS, Univ. Bordeaux, LaBRI &lt;pascal.weil@cnrs.fr&gt;</span>
+
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span> <span class="nn">sage.combinat.words.word</span> <span class="kn">import</span> <span class="n">Word</span>
+<span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+<span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">rank</span><span class="p">,</span> <span class="n">positive_alphabetic_content</span><span class="p">,</span> <span class="n">group_inverse</span>
+<span class="kn">from</span> <span class="nn">stallings_graphs.about_bases</span> <span class="kn">import</span> <span class="n">spanning_tree_and_paths</span><span class="p">,</span> <span class="n">basis_interpreter</span>
+<span class="kn">from</span> <span class="nn">stallings_graphs.about_TC_morphisms</span> <span class="kn">import</span> <span class="n">FGendomorphism</span><span class="p">,</span> <span class="n">image_of_Word_by_endomorphism</span>
+                
+
+<div class="viewcode-block" id="SilvaWeil_free_factor_of_ambient"><a class="viewcode-back" href="../../about_free_factors.html#stallings_graphs.about_free_factors.SilvaWeil_free_factor_of_ambient">[docs]</a><span class="k">def</span> <span class="nf">SilvaWeil_free_factor_of_ambient</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">maxletter</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    If ``complement`` is set to ``False``, returns whether `H`is a free factor of the ambient</span>
+<span class="sd">    free group (a boolean). If ``complement`` is set to ``True``, returns a pair of a boolean</span>
+<span class="sd">    as above, and a string explaining why `H` is not a free factor, or a basis for a complement</span>
+<span class="sd">    of `H` if `H` is a free factor (in numerical form). In that case, the ambient free group</span>
+<span class="sd">    is understood to be of rank the maximal letter occurring in `H` if ``maxletter`` is set</span>
+<span class="sd">    to 0, of rank ``maxletter`` otherwise.</span>
+<span class="sd">    </span>
+<span class="sd">    ``H`` is expected to be a ``FinitelyGeneratedSubgroup``; ``maxletter`` is expected to be a</span>
+<span class="sd">    non-negative integer, equal to 0 or greater than or equal to the maximal letter occurring in</span>
+<span class="sd">    ``H``; ``complement`` is expected to be a Boolean.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">    - ``H`` -- ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">    - ``maxletter`` -- integer</span>
+<span class="sd">    - ``complement`` -- boolean</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">    - a boolean if ``complement`` is set to ``False``, and a pair consisting of a boolean and</span>
+<span class="sd">      either a string or a list of ``Words`` in numerical form otherwise</span>
+<span class="sd">    </span>
+<span class="sd">    ALGORITHM:</span>
+<span class="sd">    </span>
+<span class="sd">        The algorithm implemented is from [P. Silva, P. Weil. On an algorithm to decide whether</span>
+<span class="sd">        a free group is a free factor of another, Theoretical Informatics and Applications 42</span>
+<span class="sd">        (2008) 395-414]. Be aware that the worst-case complexity is polynomial in the size of `H`</span>
+<span class="sd">        but exponential in the rank difference between `H` and the ambient group.</span>
+
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">        sage: from stallings_graphs.about_free_factors import SilvaWeil_free_factor_of_ambient</span>
+<span class="sd">        sage: L1 = [&#39;ac&#39;,&#39;bacd&#39;,&#39;ed&#39;]</span>
+<span class="sd">        sage: H1 = FinitelyGeneratedSubgroup.from_generators(L1, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: SilvaWeil_free_factor_of_ambient(H1, maxletter = 0, complement = True)</span>
+<span class="sd">        (True, [word: 2,1,-5, word: -2])</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: SilvaWeil_free_factor_of_ambient(H1, maxletter = 0, complement = False)</span>
+<span class="sd">        True</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: L2 = [&#39;acac&#39;,&#39;bacd&#39;,&#39;ed&#39;]</span>
+<span class="sd">        sage: H2 = FinitelyGeneratedSubgroup.from_generators(L2, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: SilvaWeil_free_factor_of_ambient(H2, maxletter = 0, complement = True)</span>
+<span class="sd">        (False, &#39;the 1st argument is not a free factor of the second&#39;)</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: SilvaWeil_free_factor_of_ambient(H2, maxletter = 0, complement = False)</span>
+<span class="sd">        False</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: H = FinitelyGeneratedSubgroup.from_generators([&#39;A&#39;,&#39;d&#39;], alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: SilvaWeil_free_factor_of_ambient(H, complement = True)</span>
+<span class="sd">        (True, [word: 2, word: 3])</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: SilvaWeil_free_factor_of_ambient(H, complement = False)</span>
+<span class="sd">        True</span>
+<span class="sd">                </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">original_graph</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+    <span class="n">original_basis</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">basis</span><span class="p">(</span><span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">maxletter</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">deficit</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="n">maxletter</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">maxrank</span> <span class="o">=</span> <span class="nb">max</span><span class="p">([</span><span class="n">rank</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">original_basis</span><span class="p">])</span>
+        <span class="n">deficit</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="n">maxrank</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">original_basis</span><span class="p">:</span>
+        <span class="n">deficit</span> <span class="o">=</span> <span class="n">deficit</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="n">positive_alphabetic_content</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+    <span class="c1">#</span>
+    <span class="k">if</span> <span class="n">H</span><span class="o">.</span><span class="n">stallings_graph_size</span><span class="p">()</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">complement</span> <span class="o">==</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span><span class="kc">True</span><span class="p">,[</span><span class="n">Word</span><span class="p">([</span><span class="n">x</span><span class="p">])</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">deficit</span><span class="p">])</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+    <span class="c1"># now H has size at least 2        </span>
+    <span class="k">if</span> <span class="n">H</span><span class="o">.</span><span class="n">rank</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="n">H</span><span class="o">.</span><span class="n">ambient_group_rank</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">complement</span> <span class="o">==</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span><span class="s1">&#39;the 1st argument has too large a rank&#39;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+    <span class="c1"># now H has size at least 2 and rank of H &lt; rank of the ambient group</span>
+    <span class="n">current_list</span> <span class="o">=</span> <span class="p">[(</span><span class="n">original_graph</span><span class="p">,[])]</span>
+    <span class="k">while</span> <span class="n">current_list</span><span class="p">:</span>
+        <span class="p">(</span><span class="n">G</span><span class="p">,</span><span class="n">B</span><span class="p">)</span> <span class="o">=</span> <span class="n">current_list</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">temporary_list</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">still_good</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="n">T</span><span class="p">,</span><span class="n">L</span><span class="p">,</span><span class="n">D</span> <span class="o">=</span> <span class="n">spanning_tree_and_paths</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">():</span>
+            <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">():</span>
+                <span class="k">if</span> <span class="n">still_good</span> <span class="ow">and</span> <span class="n">q</span> <span class="o">&gt;</span> <span class="n">p</span><span class="p">:</span>
+                    <span class="n">w</span> <span class="o">=</span> <span class="n">D</span><span class="p">[</span><span class="n">p</span><span class="p">]</span><span class="o">+</span><span class="n">group_inverse</span><span class="p">(</span><span class="n">D</span><span class="p">[</span><span class="n">q</span><span class="p">])</span>
+                    <span class="n">newgens</span> <span class="o">=</span> <span class="n">original_basis</span> <span class="o">+</span> <span class="n">B</span> <span class="o">+</span> <span class="p">[</span><span class="n">w</span><span class="p">]</span>
+                    <span class="n">newH</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">newgens</span><span class="p">,</span><span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">newH</span><span class="o">.</span><span class="n">rank</span><span class="p">()</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">())</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">())</span> <span class="o">+</span> <span class="mi">2</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="n">newH</span><span class="o">.</span><span class="n">stallings_graph_size</span><span class="p">()</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                            <span class="k">if</span> <span class="n">complement</span><span class="p">:</span>
+                                <span class="k">return</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span><span class="n">B</span><span class="o">+</span><span class="p">[</span><span class="n">w</span><span class="p">]</span><span class="o">+</span><span class="p">[</span><span class="n">Word</span><span class="p">([</span><span class="n">x</span><span class="p">])</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">deficit</span><span class="p">])</span>
+                            <span class="k">else</span><span class="p">:</span>
+                                <span class="k">return</span> <span class="kc">True</span>
+                        <span class="c1"># now newH has size at least 2</span>
+                        <span class="n">newG</span> <span class="o">=</span> <span class="n">newH</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+                        <span class="n">temporary_list</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">newG</span><span class="p">,</span><span class="n">w</span><span class="p">))</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">still_good</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">current_list</span> <span class="o">=</span> <span class="n">current_list</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">still_good</span><span class="p">:</span>
+            <span class="n">current_list</span> <span class="o">=</span> <span class="n">current_list</span> <span class="o">+</span> <span class="p">[(</span><span class="n">newG</span><span class="p">,</span><span class="n">B</span> <span class="o">+</span> <span class="p">[</span><span class="n">w</span><span class="p">])</span> <span class="k">for</span> <span class="p">(</span><span class="n">newG</span><span class="p">,</span><span class="n">w</span><span class="p">)</span> <span class="ow">in</span> <span class="n">temporary_list</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">complement</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span><span class="s1">&#39;the 1st argument is not a free factor of the second&#39;</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span></div>
+
+<div class="viewcode-block" id="SilvaWeil_free_factor_of"><a class="viewcode-back" href="../../about_free_factors.html#stallings_graphs.about_free_factors.SilvaWeil_free_factor_of">[docs]</a><span class="k">def</span> <span class="nf">SilvaWeil_free_factor_of</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    If ``complement`` is set to ``False``, returns whether `H`is a free factor of ``K``</span>
+<span class="sd">    (a boolean). If ``complement`` is set to ``True``, returns a pair of a boolean</span>
+<span class="sd">    as above, and a string explaining why `H` is not a free factor, or a basis for a complement</span>
+<span class="sd">    of `H` in `K` (in numerical form) if `H` is a free factor.</span>
+<span class="sd">    </span>
+<span class="sd">    ``H`` and ``K`` are expected to be of type ``FinitelyGeneratedSubgroup``; ``complement``</span>
+<span class="sd">    is expected to be a Boolean.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">    - ``H`` -- ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">    - ``K`` -- ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">    - ``complement`` -- boolean</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">    - a boolean if ``complement`` is set to ``False``, and a pair consisting of a boolean and</span>
+<span class="sd">      either a string or a list of ``Words`` in numerical form otherwise</span>
+<span class="sd">    </span>
+<span class="sd">    ALGORITHM:</span>
+<span class="sd">    </span>
+<span class="sd">        The algorithm implemented is from [P. Silva, P. Weil. On an algorithm to decide whether</span>
+<span class="sd">        a free group is a free factor of another, Theoretical Informatics and Applications 42</span>
+<span class="sd">        (2008) 395-414]. Be aware that the worst-case complexity is polynomial in the size of `H`</span>
+<span class="sd">        and `K` but exponential in the rank difference between `H` and `K`.</span>
+
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">        sage: from stallings_graphs.about_free_factors import SilvaWeil_free_factor_of</span>
+<span class="sd">        sage: LH = [[2,-3,1,3,2,3,-2,-1,2,-3,-1], [3,1,1,1,-3,-1], [1,3,-2,-1,2,-1,2], [3,2,3,-1,2,-1]]</span>
+<span class="sd">        sage: LK = [[2,-3], [1,1], [1,3,-2,1,2,-3,-1], [3,2], [3,1,-3,-1], [1,3,2,-1], [1,3,3,-1], [1,3,1,-3]]</span>
+<span class="sd">        sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">        sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">        sage: SilvaWeil_free_factor_of(H, K, complement = True)</span>
+<span class="sd">        (True, [word: 3,2,3,1,2,-1, word: 32, word: 3,1,3,-1, word: 11])</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: SilvaWeil_free_factor_of(H, K, complement = False)</span>
+<span class="sd">        True</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: LH = [[-3,1,-2,-1,-1,-3,2,2,3], [-3,-1,-1,3,1,1,-3,-1,3,1,3,3], [-3,1,3,-1,-1,-3,1,1,1,3,-1,-1], [1,1,-3,1,3,1,1,-3,-1,3]]</span>
+<span class="sd">        sage: LK = [[1,1,2,-1,3], [1,1,3,-1], [-3,1,3,-1,-1], [-3,1,1,3], [-3,2,3], [1,3,3]]</span>
+<span class="sd">        sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">        sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">        sage: SilvaWeil_free_factor_of(H, K, complement = True)</span>
+<span class="sd">        (False, &#39;the 1st argument is not a free factor of the second&#39;)</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: SilvaWeil_free_factor_of(H, K, complement = False)</span>
+<span class="sd">        False</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: LH = [[3,1,-2,-1,-1,-3,2,2,3], [-3,-1,-1,3,1,1,-3,-1,3,1,3,3], [-3,1,3,-1,-1,-3,1,1,1,3,-1,-1], [1,1,-3,1,3,1,1,-3,-1,3]]</span>
+<span class="sd">        sage: LK = [[1,1,2,-1,3], [1,1,3,-1], [-3,1,3,-1,-1], [-3,1,1,3], [-3,2,3], [1,3,3]]</span>
+<span class="sd">        sage: H = FinitelyGeneratedSubgroup.from_generators(LH, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">        sage: K = FinitelyGeneratedSubgroup.from_generators(LK, alphabet_type=&#39;123&#39;)</span>
+<span class="sd">        sage: SilvaWeil_free_factor_of(H, K, complement = True)</span>
+<span class="sd">        (False, &#39;1st argument not contained in 2nd&#39;)</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: SilvaWeil_free_factor_of(H, K, complement = False)</span>
+<span class="sd">        False</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: H = FinitelyGeneratedSubgroup.from_generators([&#39;bba&#39;,&#39;bAbaB&#39;], alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: K = FinitelyGeneratedSubgroup.from_generators([&#39;a&#39;, &#39;bb&#39;, &#39;bAbaB&#39;], alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: SilvaWeil_free_factor_of(H, K, complement = True)</span>
+<span class="sd">        (True, [word: -2,-2])</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: SilvaWeil_free_factor_of(H, K, complement = False)</span>
+<span class="sd">        True</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: H = FinitelyGeneratedSubgroup.from_generators([&#39;a&#39;,&#39;B&#39;], alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: K = FinitelyGeneratedSubgroup.from_generators([&#39;a&#39;,&#39;b&#39;,&#39;d&#39;], alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: SilvaWeil_free_factor_of(H, K, complement = True)</span>
+<span class="sd">        (True, [word: 4])</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: SilvaWeil_free_factor_of(H, K, complement = False)</span>
+<span class="sd">        True</span>
+
+<span class="sd">        </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">basisK</span> <span class="o">=</span> <span class="n">K</span><span class="o">.</span><span class="n">basis</span><span class="p">(</span><span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">)</span>
+    <span class="n">rK</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">basisK</span><span class="p">)</span>
+    <span class="n">basisH</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">basis</span><span class="p">(</span><span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">K</span><span class="o">.</span><span class="n">contains_element</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">basisH</span><span class="p">):</span>
+        <span class="n">translatedbasisH</span> <span class="o">=</span> <span class="n">basis_interpreter</span><span class="p">(</span><span class="n">basisH</span><span class="p">,</span> <span class="n">basisK</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">)</span>
+        <span class="n">translatedH</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">translatedbasisH</span><span class="p">,</span><span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">complement</span><span class="p">:</span>
+            <span class="p">(</span><span class="n">valeur</span><span class="p">,</span><span class="n">base</span><span class="p">)</span> <span class="o">=</span> <span class="n">SilvaWeil_free_factor_of_ambient</span><span class="p">(</span><span class="n">translatedH</span><span class="p">,</span> <span class="n">maxletter</span> <span class="o">=</span> <span class="n">rK</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="n">complement</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">valeur</span><span class="p">:</span>
+                <span class="n">phi</span> <span class="o">=</span> <span class="n">FGendomorphism</span><span class="p">(</span><span class="n">basisK</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">)</span>
+                <span class="n">translatedbase</span> <span class="o">=</span> <span class="p">[</span><span class="n">image_of_Word_by_endomorphism</span><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">base</span><span class="p">]</span>
+                <span class="k">return</span> <span class="p">(</span><span class="n">valeur</span><span class="p">,</span><span class="n">translatedbase</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">return</span> <span class="p">(</span><span class="n">valeur</span><span class="p">,</span><span class="n">base</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">SilvaWeil_free_factor_of_ambient</span><span class="p">(</span><span class="n">translatedH</span><span class="p">,</span> <span class="n">maxletter</span> <span class="o">=</span> <span class="n">rK</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="n">complement</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">complement</span><span class="p">:</span>
+            <span class="k">return</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span><span class="s1">&#39;1st argument not contained in 2nd&#39;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>      </div>
+
+        
+<div class="viewcode-block" id="set_of_possible_additional_generators"><a class="viewcode-back" href="../../about_free_factors.html#stallings_graphs.about_free_factors.set_of_possible_additional_generators">[docs]</a><span class="k">def</span> <span class="nf">set_of_possible_additional_generators</span><span class="p">(</span><span class="n">G</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    ``G`` is expected to be the Stallings graph of a finitely generated subgroup of</span>
+<span class="sd">    a free group. The function returns a set of Words of the form `u_pu_q^{-1}`, where</span>
+<span class="sd">    `u_p`(resp. `u_q`) is a path from the root vertex 0 to vertex `p`(resp. `q`).</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">    - ``G`` -- ``DiGraph``</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">    - a set of objects of type ``Word``</span>
+<span class="sd">    </span>
+<span class="sd">    EXAMPLE::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">        sage: from stallings_graphs.about_free_factors import set_of_possible_additional_generators</span>
+<span class="sd">        sage: testgens = [&#39;aba&#39;,&#39;bab&#39;]</span>
+<span class="sd">        sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: testG = testH.stallings_graph()</span>
+<span class="sd">        sage: set_of_possible_additional_generators(testG)</span>
+<span class="sd">        {word: -1, word: -1,2, word: 1,-2, word: 11, word: 22}</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># should return the empty set if G has a single vertex</span>
+    <span class="n">S</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="kn">from</span> <span class="nn">stallings_graphs.about_automata</span> <span class="kn">import</span> <span class="n">fibered_product</span>
+    <span class="n">T</span><span class="p">,</span><span class="n">L</span><span class="p">,</span><span class="n">D</span> <span class="o">=</span> <span class="n">spanning_tree_and_paths</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+    <span class="n">GG</span> <span class="o">=</span> <span class="n">fibered_product</span><span class="p">(</span><span class="n">G</span><span class="p">,</span><span class="n">G</span><span class="p">)</span>
+    <span class="n">CC</span> <span class="o">=</span> <span class="n">GG</span><span class="o">.</span><span class="n">connected_components</span><span class="p">()</span>
+    <span class="n">baseCC</span> <span class="o">=</span> <span class="n">GG</span><span class="o">.</span><span class="n">connected_component_containing_vertex</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">))</span>
+    <span class="n">CC</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">baseCC</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">C</span> <span class="ow">in</span> <span class="n">CC</span><span class="p">:</span>
+        <span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="n">q</span><span class="p">)</span> <span class="o">=</span> <span class="n">C</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">additional_generator</span> <span class="o">=</span> <span class="n">D</span><span class="p">[</span><span class="n">p</span><span class="p">]</span><span class="o">+</span><span class="n">group_inverse</span><span class="p">(</span><span class="n">D</span><span class="p">[</span><span class="n">q</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">group_inverse</span><span class="p">(</span><span class="n">additional_generator</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">S</span><span class="p">:</span>
+            <span class="n">S</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">D</span><span class="p">[</span><span class="n">p</span><span class="p">]</span><span class="o">+</span><span class="n">group_inverse</span><span class="p">(</span><span class="n">D</span><span class="p">[</span><span class="n">q</span><span class="p">]))</span>
+    <span class="k">return</span> <span class="n">S</span></div>
+
+    
+
+<div class="viewcode-block" id="compute_algebraic_extensions"><a class="viewcode-back" href="../../about_free_factors.html#stallings_graphs.about_free_factors.compute_algebraic_extensions">[docs]</a><span class="k">def</span> <span class="nf">compute_algebraic_extensions</span><span class="p">(</span><span class="n">H</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Returns detailed information on the semilattice of algebraic extensions of the subgroup</span>
+<span class="sd">    ``H``: a dictionary whose keys are integers (without any particular meaning, except key</span>
+<span class="sd">    0 corresponds to ``H`` itself) and whose entries are a list of information on algebraic extensions:</span>
+<span class="sd">    sets of parents and children (not a Hasse diagram of the containment relation, but including</span>
+<span class="sd">    such a diagram), list of generators to be added to those of ``H`` to generate that particular</span>
+<span class="sd">    extension, a set of words which help compute the immediate overgroups of this extension,</span>
+<span class="sd">    and two boolean flags expressing, respectively, that the extension is e-algebraic and that it is</span>
+<span class="sd">    *not* algebraic.</span>
+<span class="sd">    </span>
+<span class="sd">    ``H`` is expected to be a ``FinitelyGeneratedSubgroup``</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">    - ``H`` -- ``FinitelyGeneratedSubgroup``</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">    - a dictionary whose keys are integers and whose entries are lists of two sets of keys, a list</span>
+<span class="sd">      of ``Words``, a set of ``Words`` and two booleans</span>
+<span class="sd">    </span>
+<span class="sd">    EXAMPLES::</span>
+
+<span class="sd">        sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">        sage: from stallings_graphs.about_free_factors import compute_algebraic_extensions</span>
+<span class="sd">        sage: testgens = [&#39;aba&#39;,&#39;bab&#39;]</span>
+<span class="sd">        sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: compute_algebraic_extensions(testH)</span>
+<span class="sd">        {0: [set(),</span>
+<span class="sd">          {1},</span>
+<span class="sd">          [],</span>
+<span class="sd">          {word: -1, word: -1,2, word: 1,-2, word: 11, word: 22},</span>
+<span class="sd">          True,</span>
+<span class="sd">          False],</span>
+<span class="sd">         1: [{0}, set(), [word: -1], set(), True, False]}</span>
+<span class="sd">    </span>
+<span class="sd">    ::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: testgens = [&#39;ab&#39;,&#39;cd&#39;]</span>
+<span class="sd">        sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: compute_algebraic_extensions(testH)</span>
+<span class="sd">        {0: [set(), set(), [], {word: -3, word: -1, word: 1,-3}, True, False]}</span>
+<span class="sd">    </span>
+<span class="sd">    ::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: testgens = [&#39;ABBaaBABa&#39;,&#39;Baba&#39;,&#39;Abababba&#39;,&#39;AbabbABa&#39;,&#39;ABabAba&#39;]</span>
+<span class="sd">        sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: compute_algebraic_extensions(testH)</span>
+<span class="sd">        {0: [set(),</span>
+<span class="sd">          {3, 6, 11},</span>
+<span class="sd">          [],</span>
+<span class="sd">          {word: -2,-1,-2,1,</span>
+<span class="sd">           word: -1,-2,-2,1,-2,-1,-2,1,</span>
+<span class="sd">           word: -1,-2,-2,1,-2,1,</span>
+<span class="sd">           word: -1,-2,-2,1,-1,-2,1,</span>
+<span class="sd">           word: -1,-2,-2,1,1,</span>
+<span class="sd">           word: -1,-2,1,</span>
+<span class="sd">           word: -1,2,2,1,</span>
+<span class="sd">           word: 1,</span>
+<span class="sd">           word: 2,</span>
+<span class="sd">           word: 21,</span>
+<span class="sd">           word: 221},</span>
+<span class="sd">          True,</span>
+<span class="sd">          False],</span>
+<span class="sd">         3: [{0, 6, 11}, set(), [word: -1,-2,1], set(), True, False],</span>
+<span class="sd">         6: [{0, 11}, {3}, [word: 21], {word: -1}, True, False],</span>
+<span class="sd">         11: [{0},</span>
+<span class="sd">          {3, 6},</span>
+<span class="sd">          [word: -1,-2,-2,1,-2,1],</span>
+<span class="sd">          {word: -1,-2,1, word: -1,2, word: 2},</span>
+<span class="sd">          True,</span>
+<span class="sd">          False]}</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">original_graph</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+    <span class="n">original_basis</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">basis</span><span class="p">(</span><span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">)</span>
+    <span class="n">original_possible_additional_generators</span> <span class="o">=</span> <span class="n">set_of_possible_additional_generators</span><span class="p">(</span><span class="n">original_graph</span><span class="p">)</span>
+    <span class="c1">#</span>
+    <span class="c1"># semilattice_AE is a dictionary.</span>
+    <span class="c1"># Keys are integers, managed by keycounter</span>
+    <span class="c1"># semilattice_AE entries are of the form</span>
+    <span class="c1"># [(0)set of parent keys, (1)set of children keys, (2)list of generators beyond original_basis,</span>
+    <span class="c1"># (3)set of possible additional generators, (4)flag_ealgebraic, (5)flag_guaranteed_non_algebraic)</span>
+    <span class="c1">#</span>
+    <span class="c1"># Note that the set of possible additional generators is empty iff the entry has size 1</span>
+    <span class="c1">#</span>
+    <span class="c1"># flag_ealgebraic is True if I have found a witness: a sequence of elementary algebraic</span>
+    <span class="c1"># extensions</span>
+    <span class="c1">#</span>
+    <span class="c1"># flag_guaranteed_non_algebraic is True if I have found a free factor </span>
+    <span class="c1">#</span>
+    <span class="c1"># The construction is in phases. Note that semilattice_AE is first constructed as a</span>
+    <span class="c1"># tree (Phases I and II) where subgroups can have several occurrences, in different branches.</span>
+    <span class="c1"># In Phase I, the tree of overgroups is constructed with some information about</span>
+    <span class="c1"># e-algebraicity and non-algebraicity. At the end of this phase, every e-algebraic overgroup</span>
+    <span class="c1"># is tagged as such in at least one of its occurrences.</span>
+    <span class="c1"># In Phase II, free factors are systematically located within the tree structure. At the end</span>
+    <span class="c1"># of this phase, every non-algebraic overgroup is tagged as such in at least one of its</span>
+    <span class="c1"># occurrences.</span>
+    <span class="c1"># In Phase III, overgroups along different branches are compared, and merged if they</span>
+    <span class="c1"># are equal: the tree becomes a dag. One takes the disjunction of the ealgebraic and</span>
+    <span class="c1"># guaranteed_non_algebraic tags of merged vertices (+ bookkeeping about their parents and</span>
+    <span class="c1"># children. At the end of this phase, every overgroup has a single occurrence, and</span>
+    <span class="c1"># flag_ealgebraic and flag_guaranteed_non_algebraic mean &#39;ealgebraic&#39; and</span>
+    <span class="c1">#&#39;not algebraic&#39;.</span>
+    <span class="c1"># In Phase IV, non algebraic overgroups are eliminated.</span>
+    <span class="c1">#</span>
+    <span class="n">semilattice_AE</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="c1">#</span>
+    <span class="c1"># Phase I: construct semilattice_AE, as a tree.</span>
+    <span class="c1">#</span>
+    <span class="c1"># keys_to_visit keeps track of the entries created but whose own overgroups (children)</span>
+    <span class="c1"># have not yet been computed</span>
+    <span class="c1">#</span>
+    <span class="n">keys_to_visit</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">semilattice_AE</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="nb">set</span><span class="p">(),</span><span class="nb">set</span><span class="p">(),[],</span><span class="n">original_possible_additional_generators</span><span class="p">,</span><span class="kc">True</span><span class="p">,</span><span class="kc">False</span><span class="p">]</span>
+    <span class="n">keycounter</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="c1">#</span>
+    <span class="k">while</span> <span class="n">keys_to_visit</span><span class="p">:</span>
+        <span class="n">current_key</span> <span class="o">=</span> <span class="n">keys_to_visit</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="n">current_entry</span> <span class="o">=</span> <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">current_key</span><span class="p">]</span>
+        <span class="n">current_generators</span> <span class="o">=</span> <span class="n">original_basis</span> <span class="o">+</span> <span class="n">current_entry</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">current_subgroup</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">current_generators</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+        <span class="c1">#</span>
+        <span class="c1"># if currently_entry has size greater than 1 (non-empty list of possible</span>
+        <span class="c1"># additional generators), append new quotients to the dictionary, increment keys_to_visit</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">current_entry</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">newparent</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+            <span class="n">newparent</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">current_key</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">current_entry</span><span class="p">[</span><span class="mi">3</span><span class="p">]:</span>
+                <span class="n">newgenerators</span> <span class="o">=</span> <span class="n">original_basis</span> <span class="o">+</span> <span class="n">current_entry</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">u</span><span class="p">]</span>
+                <span class="n">newH</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">newgenerators</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+                <span class="n">newG</span> <span class="o">=</span> <span class="n">newH</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">newH</span><span class="o">.</span><span class="n">rank</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="n">current_subgroup</span><span class="o">.</span><span class="n">rank</span><span class="p">():</span>
+                    <span class="k">if</span> <span class="n">current_entry</span><span class="p">[</span><span class="mi">4</span><span class="p">]:</span>
+                        <span class="n">flag_ealgebraic</span> <span class="o">=</span> <span class="kc">True</span>
+                        <span class="n">flag_guaranteed_non_algebraic</span> <span class="o">=</span> <span class="kc">False</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">flag_ealgebraic</span> <span class="o">=</span> <span class="kc">False</span>
+                        <span class="n">flag_guaranteed_non_algebraic</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">flag_ealgebraic</span> <span class="o">=</span> <span class="kc">False</span>
+                    <span class="n">flag_guaranteed_non_algebraic</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="c1">#</span>
+                <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">keycounter</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">newparent</span><span class="p">,</span> <span class="nb">set</span><span class="p">(),</span> <span class="n">current_entry</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">u</span><span class="p">],</span> <span class="n">set_of_possible_additional_generators</span><span class="p">(</span><span class="n">newG</span><span class="p">),</span><span class="n">flag_ealgebraic</span><span class="p">,</span><span class="n">flag_guaranteed_non_algebraic</span><span class="p">]</span>
+                <span class="c1"># add this new entry to children of its antecedent, and to keys_to_visit</span>
+                <span class="c1"># (even if it is known to not be algebraic: we still need to take its quotients</span>
+                <span class="c1"># and the same subgroup may occur elsewhere, without a witness of it being</span>
+                <span class="c1"># non algebraic).</span>
+                <span class="n">current_entry</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">keycounter</span><span class="p">)</span>
+                <span class="n">keys_to_visit</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">keycounter</span><span class="p">)</span>
+                <span class="n">keycounter</span> <span class="o">+=</span><span class="mi">1</span>
+        <span class="c1">#</span>
+    <span class="c1"># Phase I over</span>
+    <span class="c1">#</span>
+    <span class="c1"># Phase II. Process the entries of the **tree** semilattice_AE, starting</span>
+    <span class="c1"># with the largest keyvalues, seeking an ancestral free factor. If one is found, </span>
+    <span class="c1"># say K free factor of current_subgroup, flag_guaranteed_non_algebraic is set to True</span>
+    <span class="c1"># for all the keys between K (excluded) and the currently processed key.</span>
+    <span class="c1"># One may skip the overgroups tagged ealgebraic (no free factor will be found) or</span>
+    <span class="c1"># flag_guaranteed_non_algebraic (the existence of a free factor was already established). </span>
+    <span class="c1">#</span>
+    <span class="n">keys_to_be_processed</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">semilattice_AE</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+    <span class="n">keys_to_be_processed</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+    <span class="k">while</span> <span class="n">keys_to_be_processed</span><span class="p">:</span>
+        <span class="n">processed_key</span> <span class="o">=</span> <span class="n">keys_to_be_processed</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="n">processed_entry</span> <span class="o">=</span> <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">processed_key</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span><span class="p">(</span><span class="n">processed_entry</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="ow">or</span> <span class="n">processed_entry</span><span class="p">[</span><span class="mi">5</span><span class="p">]):</span>
+            <span class="c1"># processed_entry is neither known to be e-algebraic nor to be non-algebraic</span>
+            <span class="n">processed_generators</span> <span class="o">=</span> <span class="n">original_basis</span> <span class="o">+</span> <span class="n">processed_entry</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+            <span class="n">processed_subgroup</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">processed_generators</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+            <span class="n">intermediate_keys</span> <span class="o">=</span> <span class="p">[</span><span class="n">processed_key</span><span class="p">]</span>
+            <span class="n">no_free_factor</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="c1"># check current_predecessor: if it is guaranteed_non_algebraic, go to next;</span>
+            <span class="c1"># if it is not guaranteed_non_algebraic, check whether it is a free factor</span>
+            <span class="c1"># of processed_key;</span>
+            <span class="c1"># if it is not, add to intermediate_keys and go to next predecessor;</span>
+            <span class="c1"># if it is, stop and change all intermediate_keys to guaranteed_non_algebraic,</span>
+            <span class="c1"># we&#39;re finished with this processed_key.</span>
+            <span class="c1"># When I run out of predecessors, I am finished with this processed_key.</span>
+            <span class="n">current_predecessor_key</span> <span class="o">=</span> <span class="n">processed_key</span>
+            <span class="n">current_predecessor_entry</span> <span class="o">=</span> <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">current_predecessor_key</span><span class="p">]</span>
+            <span class="k">while</span> <span class="n">no_free_factor</span> <span class="ow">and</span> <span class="n">current_predecessor_key</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">copyset</span> <span class="o">=</span> <span class="n">current_predecessor_entry</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+                <span class="n">current_predecessor_key</span> <span class="o">=</span> <span class="n">copyset</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+                <span class="n">current_predecessor_entry</span> <span class="o">=</span> <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">current_predecessor_key</span><span class="p">]</span>
+                <span class="k">if</span> <span class="n">current_predecessor_entry</span><span class="p">[</span><span class="mi">5</span><span class="p">]:</span>
+                    <span class="k">continue</span>
+                <span class="c1"># now I know that current_predecessor_entry[5] is False</span>
+                <span class="n">current_predecessor_generators</span> <span class="o">=</span> <span class="n">original_basis</span> <span class="o">+</span> <span class="n">current_predecessor_entry</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+                <span class="n">current_predecessor_subgroup</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">current_predecessor_generators</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">current_predecessor_subgroup</span><span class="o">.</span><span class="n">SW_is_free_factor_of</span><span class="p">(</span><span class="n">processed_subgroup</span><span class="p">,</span> <span class="n">complement</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">):</span>
+                    <span class="n">no_free_factor</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">intermediate_keys</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current_predecessor_key</span><span class="p">)</span>
+            <span class="c1"># At the end of this while loop, either I found a free factor, and I tag</span>
+            <span class="c1"># intermediate vertices, or I reached the root. In either case, I am done with</span>
+            <span class="c1"># processed_key.</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">no_free_factor</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">intermediate_keys</span><span class="p">:</span>
+                    <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">x</span><span class="p">][</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="c1"># no &#39;else&#39;: if processed_entry[4] or processed_entry[5], we do nothing</span>
+    <span class="c1"># Phase II over</span>
+    <span class="c1">#</span>
+    <span class="c1"># Phase III. Explore the tree to spot equal subgroups, starting with the largest key and</span>
+    <span class="c1"># comparing it with keys that are not in its ancestry (well, if they are, it will be quickly</span>
+    <span class="c1"># handled by _eq_ because the Stallings graphs will have different sizes). When I find equal</span>
+    <span class="c1"># subgroups, I merge their entries: bookkeeping of parents and children + following remark:</span>
+    <span class="c1"># </span>
+    <span class="c1"># if an occurrence of a subgroup is marked ealgebraic, the subgroup is indeed ealgebraic</span>
+    <span class="c1"># if an occurrence of a subgroup is marked flag_guaranteed_non_algebraic, then the subgroup</span>
+    <span class="c1"># is not algebraic</span>
+    <span class="c1"># </span>
+    <span class="c1"># Don&#39;t eliminate any entry because information is needed about every occurrence of</span>
+    <span class="c1"># every overgroup</span>
+    <span class="c1">#</span>
+    <span class="n">pairs_to_be_compared</span> <span class="o">=</span> <span class="p">[(</span><span class="n">p</span><span class="p">,</span><span class="n">q</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">semilattice_AE</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">semilattice_AE</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="k">if</span> <span class="n">q</span> <span class="o">&lt;</span> <span class="n">p</span> <span class="ow">and</span> <span class="ow">not</span><span class="p">(</span><span class="n">q</span> <span class="ow">in</span> <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">p</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="ow">or</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">q</span><span class="p">][</span><span class="mi">0</span><span class="p">])]</span>
+    <span class="k">while</span> <span class="n">pairs_to_be_compared</span><span class="p">:</span>
+        <span class="p">(</span><span class="n">key1</span><span class="p">,</span><span class="n">key2</span><span class="p">)</span> <span class="o">=</span> <span class="n">pairs_to_be_compared</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="n">entry1</span> <span class="o">=</span> <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">key1</span><span class="p">]</span>
+        <span class="n">entry2</span> <span class="o">=</span> <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">key2</span><span class="p">]</span>
+        <span class="n">generators1</span> <span class="o">=</span> <span class="n">original_basis</span> <span class="o">+</span> <span class="n">entry1</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">generators2</span> <span class="o">=</span> <span class="n">original_basis</span> <span class="o">+</span> <span class="n">entry2</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">subgroup1</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">generators1</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+        <span class="n">subgroup2</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">generators2</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">subgroup1</span> <span class="o">==</span> <span class="n">subgroup2</span><span class="p">:</span>
+            <span class="c1"># je veux supprimer subgroup1:</span>
+            <span class="c1"># les parents de 1 perdent 1 et gagnent 2 parmi leurs enfants,</span>
+            <span class="c1"># les enfants de 1 perdent 1 et gagnent 2 parmi leurs parents,</span>
+            <span class="c1"># l&#39;ensemble des parents de 2 accueille les parents de 1,</span>
+            <span class="c1"># l&#39;ensemble des enfants de 2 accueille les enfants de 1,</span>
+            <span class="c1"># key1 est retiré de semilattice_AE</span>
+            <span class="c1"># toutes les paires à comparer contenant key1 sont supprimées</span>
+            <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">entry1</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+                <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">x</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="n">key1</span><span class="p">)</span>
+                <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">x</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">key2</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">entry1</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">y</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="n">key1</span><span class="p">)</span>
+                <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">y</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">key2</span><span class="p">)</span>
+            <span class="n">entry2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">entry2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="n">entry1</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="n">entry2</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">entry2</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="n">entry1</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+            <span class="n">entry2</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="n">entry1</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="ow">or</span> <span class="n">entry2</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span>
+            <span class="n">entry2</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="n">entry1</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="ow">or</span> <span class="n">entry2</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">semilattice_AE</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+                <span class="k">if</span> <span class="n">p</span> <span class="o">&gt;</span> <span class="n">key1</span> <span class="ow">and</span> <span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="n">key1</span><span class="p">)</span> <span class="ow">in</span> <span class="n">pairs_to_be_compared</span><span class="p">:</span>
+                    <span class="n">pairs_to_be_compared</span><span class="o">.</span><span class="n">remove</span><span class="p">((</span><span class="n">p</span><span class="p">,</span><span class="n">key1</span><span class="p">))</span>
+                <span class="k">elif</span> <span class="n">p</span> <span class="o">&lt;</span> <span class="n">key1</span> <span class="ow">and</span> <span class="p">(</span><span class="n">key1</span><span class="p">,</span><span class="n">p</span><span class="p">)</span> <span class="ow">in</span> <span class="n">pairs_to_be_compared</span><span class="p">:</span>
+                    <span class="n">pairs_to_be_compared</span><span class="o">.</span><span class="n">remove</span><span class="p">((</span><span class="n">key1</span><span class="p">,</span><span class="n">p</span><span class="p">))</span>
+            <span class="n">semilattice_AE</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key1</span><span class="p">)</span>
+    <span class="c1"># Now all pairs of entries have been compared, they are all distinct and those not</span>
+    <span class="c1"># flagged guaranteed_not_algebraic are actually algebraic.</span>
+    <span class="c1">#</span>
+    <span class="c1"># Phase III over</span>
+    <span class="c1">#</span>
+    <span class="c1"># Phase IV. Remove the non algebraic entries</span>
+    <span class="c1">#</span>
+    <span class="n">remaining_keys</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">semilattice_AE</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+    <span class="k">while</span> <span class="n">remaining_keys</span><span class="p">:</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">remaining_keys</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="n">entry</span> <span class="o">=</span> <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">entry</span><span class="p">[</span><span class="mi">5</span><span class="p">]:</span>
+            <span class="c1"># non algebraic overgroup; attach its children to its parents,</span>
+            <span class="c1"># update its parents&#39; list of children</span>
+            <span class="c1"># eliminate entry</span>
+            <span class="k">for</span> <span class="n">parent</span> <span class="ow">in</span> <span class="n">entry</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+                <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">parent</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">entry</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">child</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">parent</span> <span class="ow">in</span> <span class="n">entry</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+                <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">entry</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+                    <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">child</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">parent</span><span class="p">)</span>
+                    <span class="n">semilattice_AE</span><span class="p">[</span><span class="n">parent</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>                
+            <span class="n">semilattice_AE</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="c1">#</span>
+    <span class="c1"># End of Phase IV</span>
+    <span class="c1">#</span>
+    <span class="k">return</span> <span class="n">semilattice_AE</span></div>
+
+</pre></div>
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../index.html">stallings_graphs</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../finitely_generated_subgroup.html">The class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_words.html">Ancillary functions about words</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_automata.html">Ancillary functions about automata</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_folding.html">The folding algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_bases.html">Ancillary functions about bases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_TC_morphisms.html">About morphisms between free groups: connecting with the <code class="docutils literal notranslate"><span class="pre">train_track</span></code> package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_free_factors.html">Ancillary functions about free factors</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../partial_injections.html">The class <code class="docutils literal notranslate"><span class="pre">PartialInjection</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../partial_injections_misc.html">Ancillary functions about partial injections</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../index.html">Module code</a><ul>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3>Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" />
+      <input type="submit" value="Go" />
+      <input type="hidden" name="check_keywords" value="yes" />
+      <input type="hidden" name="area" value="default" />
+    </form>
+    </div>
+</div>
+<script type="text/javascript">$('#searchbox').show(0);</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2019, Pascal Weil.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 1.8.5</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.12</a>
+      
+    </div>
+
+    
+
+    
+  </body>
+</html>

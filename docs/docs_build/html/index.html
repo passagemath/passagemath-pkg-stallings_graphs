@@ -1,0 +1,259 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Stallings Graphs Research Code &#8212; stallings_graphs 0.2 documentation</title>
+    <link rel="stylesheet" href="_static/alabaster.css" type="text/css" />
+    <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+    <script type="text/javascript" id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
+    <script type="text/javascript" src="_static/jquery.js"></script>
+    <script type="text/javascript" src="_static/underscore.js"></script>
+    <script type="text/javascript" src="_static/doctools.js"></script>
+    <script type="text/javascript" src="_static/language_data.js"></script>
+    <script async="async" type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="The class FinitelyGeneratedSubgroup" href="finitely_generated_subgroup.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <div class="section" id="stallings-graphs-research-code">
+<h1>Stallings Graphs Research Code<a class="headerlink" href="#stallings-graphs-research-code" title="Permalink to this headline">¶</a></h1>
+<p>This is the reference manual for <a class="reference external" href="http://www.labri.fr/perso/weil/">Pascal Weil</a>’s  <code class="docutils literal notranslate"><span class="pre">stallings_graphs</span></code> Research Code extension to the <a class="reference external" href="http://sagemath.org/">Sage</a> mathematical software system.  Sage is free open source math software that supports research and teaching in algebra, geometry, number theory, cryptography, and related areas.</p>
+<div class="section" id="about-this-package">
+<h2>About this package<a class="headerlink" href="#about-this-package" title="Permalink to this headline">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">stallings_graphs</span></code> Research Code implements tools to experiment with finitely generated subgroups of infinite groups in Sage, via a set of new Python classes. Many of the modules correspond to research code written for published articles (random generation, decision for various properties, etc). It is meant to be reused and reusable (full documentation including doctests).</p>
+<p>Comments are welcome.</p>
+<div class="section" id="install">
+<h3>Install<a class="headerlink" href="#install" title="Permalink to this headline">¶</a></h3>
+<p>To install this module, you do:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span> <span class="o">-</span><span class="n">pip</span> <span class="n">install</span> <span class="n">stallings_graphs</span>
+</pre></div>
+</div>
+<p>or:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span> <span class="o">-</span><span class="n">pip</span> <span class="n">install</span> <span class="n">http</span><span class="p">:</span><span class="o">//</span><span class="n">www</span><span class="o">.</span><span class="n">labri</span><span class="o">.</span><span class="n">fr</span><span class="o">/</span><span class="n">perso</span><span class="o">/</span><span class="n">weil</span><span class="o">/</span><span class="n">software</span><span class="o">/</span><span class="n">stallings_graphs</span><span class="o">-</span><span class="mf">0.2</span><span class="o">.</span><span class="n">tar</span><span class="o">.</span><span class="n">gz</span>
+</pre></div>
+</div>
+<p>To use this module, you need to import it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">stallings_graphs</span> <span class="kn">import</span> <span class="o">*</span>
+</pre></div>
+</div>
+<p>This reference manual contains many examples that illustrate the usage of
+<code class="docutils literal notranslate"><span class="pre">stallings_graphs</span></code>. The examples are all tested with each release of <code class="docutils literal notranslate"><span class="pre">stallings_graphs</span></code>, and
+should produce exactly the same output as in this manual, except for line
+breaks.</p>
+</div>
+<div class="section" id="licence">
+<h3>Licence<a class="headerlink" href="#licence" title="Permalink to this headline">¶</a></h3>
+<p>This work is licensed under a <a class="reference external" href="https://creativecommons.org/licenses/by-sa/3.0/">Creative Commons Attribution-Share Alike
+3.0 License</a>.</p>
+</div>
+<div class="section" id="prerequisites">
+<h3>Prerequisites<a class="headerlink" href="#prerequisites" title="Permalink to this headline">¶</a></h3>
+<p>Installing <code class="docutils literal notranslate"><span class="pre">stallings_graph</span></code> requires a working SageMath installation. Depending on the usage (especially to produce LaTeX, pdf, png outputs), it might be necessary to install the optional package <code class="docutils literal notranslate"><span class="pre">dot2tex</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span> <span class="o">-</span><span class="n">i</span> <span class="n">dot2tex</span>
+</pre></div>
+</div>
+<p>as well as the external packages <code class="docutils literal notranslate"><span class="pre">ImageMagick</span></code>, <code class="docutils literal notranslate"><span class="pre">Graphviz</span></code>.</p>
+<p>On OSX, after installing <code class="docutils literal notranslate"><span class="pre">Homebrew</span></code>, one may do:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sudo</span> <span class="n">brew</span> <span class="n">install</span> <span class="n">graphviz</span> <span class="n">imagemagick</span>
+</pre></div>
+</div>
+<p>On Debian or Ubuntu, one may do:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sudo</span> <span class="n">apt</span> <span class="n">install</span> <span class="n">graphviz</span> <span class="n">imagemagick</span>
+</pre></div>
+</div>
+<p>Note that <code class="docutils literal notranslate"><span class="pre">graphviz</span></code> must be installed <em>before</em> <code class="docutils literal notranslate"><span class="pre">dot2tex</span></code>.</p>
+<p>The package <code class="docutils literal notranslate"><span class="pre">stallings_graph</span></code> also uses Sébastien Labbé’s <code class="docutils literal notranslate"><span class="pre">slabbe</span></code> package and Thierry Coulbois’s <code class="docutils literal notranslate"><span class="pre">train_track</span></code> package. Both are automatically installed when <code class="docutils literal notranslate"><span class="pre">stallings_graphs</span></code> is installed.</p>
+</div>
+<div class="section" id="useful-links">
+<h3>Useful links<a class="headerlink" href="#useful-links" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li>On PyPI: <a class="reference external" href="https://pypi.org/project/stallings-graphs/">https://pypi.org/project/stallings-graphs/</a></li>
+<li>HTML Documentation: <a class="reference external" href="https://www.labri.fr/perso/weil/software/version-0-2/html/">https://www.labri.fr/perso/weil/software/version-0-2/html/</a></li>
+<li>PDF Documentation: <a class="reference external" href="https://www.labri.fr/perso/weil/software/version-0-2/stallings_graphs.pdf">https://www.labri.fr/perso/weil/software/version-0-2/stallings_graphs.pdf</a></li>
+<li>Professional homepage link: <a class="reference external" href="https://www.labri.fr/perso/weil/software/">https://www.labri.fr/perso/weil/software/</a></li>
+<li>The <code class="docutils literal notranslate"><span class="pre">slabbe</span></code> package: <a class="reference external" href="https://pypi.org/project/slabbe/">https://pypi.org/project/slabbe/</a></li>
+<li>The <code class="docutils literal notranslate"><span class="pre">train_track</span></code> package: <a class="reference external" href="https://pypi.org/project/train-track/">https://pypi.org/project/train-track/</a></li>
+</ul>
+</div>
+<div class="section" id="release-history">
+<h3>Release history<a class="headerlink" href="#release-history" title="Permalink to this headline">¶</a></h3>
+<p>Version 0.2, released September 2020 (Pascal Weil)</p>
+<ul class="simple">
+<li>the package now works with Python 3</li>
+<li>some bug fixes</li>
+<li>addition of new methods on finitely generated subgroups, including the decision of free factors and the
+computation of the lattice of algebraic extensions of a subgroup</li>
+<li>definition and usage of morphisms between free groups, by means of a connection to Thierry Coulbois’s
+<code class="docutils literal notranslate"><span class="pre">train_track</span></code> package</li>
+</ul>
+<p>Version 0.1, released March 2019 (Pascal Weil)</p>
+</div>
+</div>
+<div class="section" id="finitely-generated-subgroups-of-free-groups">
+<h2>Finitely generated subgroups of free groups<a class="headerlink" href="#finitely-generated-subgroups-of-free-groups" title="Permalink to this headline">¶</a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="finitely_generated_subgroup.html">The class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_words.html">Ancillary functions about words</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_automata.html">Ancillary functions about automata</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_folding.html">The folding algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_bases.html">Ancillary functions about bases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_TC_morphisms.html">About morphisms between free groups: connecting with the <code class="docutils literal notranslate"><span class="pre">train_track</span></code> package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_free_factors.html">Ancillary functions about free factors</a></li>
+</ul>
+</div>
+</div>
+<div class="section" id="partial-injections">
+<h2>Partial injections<a class="headerlink" href="#partial-injections" title="Permalink to this headline">¶</a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="partial_injections.html">The class <code class="docutils literal notranslate"><span class="pre">PartialInjection</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="partial_injections_misc.html">Ancillary functions about partial injections</a></li>
+</ul>
+</div>
+</div>
+<div class="section" id="references-indices-and-tables">
+<h2>References, Indices and tables<a class="headerlink" href="#references-indices-and-tables" title="Permalink to this headline">¶</a></h2>
+<table class="docutils citation" frame="void" id="bnw2008" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label">[BNW2008]</td><td><ol class="first last upperalpha simple" start="6">
+<li>Bassino, C. Nicaud, P. Weil. Random generation of finitely generated subgroups of a free group, <em>International Journal of Algebra and Computation</em> <strong>18</strong> (2008) 1-31.</li>
+</ol>
+</td></tr>
+</tbody>
+</table>
+<table class="docutils citation" frame="void" id="mvw2007" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label">[MVW2007]</td><td><ol class="first last upperalpha simple">
+<li>Miasnikov, E. Ventura, P. Weil. Algebraic extensions in free groups, in (G.N. Arzhantseva, L. Bartholdi, J. Burillo, E. Ventura eds.) <em>Geometric group theory, Geneva and Barcelona conferences, Trends in Mathematics, Birkhaüser</em> (2007), pp. 225-253.</li>
+</ol>
+</td></tr>
+</tbody>
+</table>
+<table class="docutils citation" frame="void" id="sw2008" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label">[SW2008]</td><td><ol class="first last upperalpha simple" start="16">
+<li>Silva, P. Weil. On an algorithm to decide whether a free group is a free factor of another, <em>Theoretical Informatics and Applications</em> <strong>42</strong> (2008) 395-414.</li>
+</ol>
+</td></tr>
+</tbody>
+</table>
+<table class="docutils citation" frame="void" id="t2006" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label">[T2006]</td><td><ol class="first last upperalpha simple" start="14">
+<li>Touikan, A Fast Algorithm for Stallings’ Folding Process, <em>International Journal of Algebra and Computation</em> <strong>16</strong> 2006 1031-1045.</li>
+</ol>
+</td></tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><a class="reference internal" href="genindex.html"><span class="std std-ref">Index</span></a></li>
+<li><a class="reference internal" href="py-modindex.html"><span class="std std-ref">Module Index</span></a></li>
+<li><a class="reference internal" href="search.html"><span class="std std-ref">Search Page</span></a></li>
+</ul>
+</div>
+</div>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="#">stallings_graphs</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="finitely_generated_subgroup.html">The class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_words.html">Ancillary functions about words</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_automata.html">Ancillary functions about automata</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_folding.html">The folding algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_bases.html">Ancillary functions about bases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_TC_morphisms.html">About morphisms between free groups: connecting with the <code class="docutils literal notranslate"><span class="pre">train_track</span></code> package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_free_factors.html">Ancillary functions about free factors</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="partial_injections.html">The class <code class="docutils literal notranslate"><span class="pre">PartialInjection</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="partial_injections_misc.html">Ancillary functions about partial injections</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="#">Documentation overview</a><ul>
+      <li>Next: <a href="finitely_generated_subgroup.html" title="next chapter">The class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></a></li>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3>Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" />
+      <input type="submit" value="Go" />
+      <input type="hidden" name="check_keywords" value="yes" />
+      <input type="hidden" name="area" value="default" />
+    </form>
+    </div>
+</div>
+<script type="text/javascript">$('#searchbox').show(0);</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2019, Pascal Weil.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 1.8.5</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.12</a>
+      
+      |
+      <a href="_sources/index.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

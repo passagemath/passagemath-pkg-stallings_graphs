@@ -1,0 +1,1243 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>stallings_graphs.about_automata &#8212; stallings_graphs 0.2 documentation</title>
+    <link rel="stylesheet" href="../../_static/alabaster.css" type="text/css" />
+    <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+    <script type="text/javascript" id="documentation_options" data-url_root="../../" src="../../_static/documentation_options.js"></script>
+    <script type="text/javascript" src="../../_static/jquery.js"></script>
+    <script type="text/javascript" src="../../_static/underscore.js"></script>
+    <script type="text/javascript" src="../../_static/doctools.js"></script>
+    <script type="text/javascript" src="../../_static/language_data.js"></script>
+    <script async="async" type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Source code for stallings_graphs.about_automata</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">The methods for the class ``FinitelyGeneratedSubgroup`` use a number of ancillary functions. These are the functions which deal with graphs and automata, in the context of group theory.</span>
+
+<span class="sd">A word is a string of characters from either a numerical or an alphabetical set</span>
+<span class="sd">of letters: ``alphabet_type=&#39;123&#39;`` or ``&#39;abc&#39;``.</span>
+
+<span class="sd">``alphabet_type=&#39;123&#39;``: The positive letters form an interval `[1,r]`. Their inverses (a.k.a.</span>
+<span class="sd">negative letters) are the corresponding negative integers. The symmetrized</span>
+<span class="sd">alphabet is the union of positive and negative letters (zero is NOT a letter).</span>
+<span class="sd">The `\textit{rank}` of a word is the maximal absolute value of a letter occurring in the word.</span>
+<span class="sd">When represented in a (say LaTeX) file (``.tex``, ``.pdf``), the letters are written</span>
+<span class="sd">`a_i`.</span>
+
+<span class="sd">``alphabet_type=&#39;abc&#39;``: positive letters are lower case (at most 26 letters, `a`:`z`)</span>
+<span class="sd">and their inverses are the corresponding upper case letters (`A`:`Z`).</span>
+
+<span class="sd">Automata are objects of class ``DiGraph`` whose edge labels are positive letters (always numerical).</span>
+<span class="sd">When automata are visualized, the value of ``alphabet_type`` determines how these edge labels will appear. In most cases, the vertex set of a ``DiGraph`` is a set of integers, usually of the form `[0..n]`.</span>
+
+<span class="sd">We have functions to:</span>
+
+<span class="sd">- compute the bouquet of a list of ``Word`` (of ``alphabet_type`` ``&#39;123&#39;`` or ``&#39;abc&#39;``)</span>
+
+<span class="sd">- extract from a ``DiGraph`` the list of its transitions (one for each letter labeling an edge)</span>
+
+<span class="sd">- determine whether a ``DiGraph`` is deterministic and in that case, compute the transition functions (one for each letter labeling an edge)</span>
+
+<span class="sd">- determine whether a ``DiGraph`` is folded and in that case, compute the corresponding tuple of partial injections (objects of class ``PartialInjection``)</span>
+
+<span class="sd">- relabel vertices</span>
+
+<span class="sd">- permute the names of two vertices</span>
+
+<span class="sd">- normalize its vertex set (so it is `[0..n]`)</span>
+
+<span class="sd">- compute the image of a word in a ``DiGraph``</span>
+
+<span class="sd">- prune a ``DiGraph``</span>
+
+<span class="sd">- cyclically reduce a ``DiGraph``</span>
+
+<span class="sd">- compute the fibered product of two objects of class ``DiGraph``</span>
+
+<span class="sd">- prepare a rooted ``DiGraph`` to be visualized using ``TikzPicture`` with ``alphabet_type`` ``&#39;123&#39;`` or ``&#39;abc&#39;``</span>
+
+<span class="sd">- show a rooted ``DiGraph`` (using ``graph.plot``), with the root in a different color</span>
+
+<span class="sd">EXAMPLES::</span>
+
+<span class="sd">    sage: from stallings_graphs.about_words import random_reduced_word</span>
+<span class="sd">    sage: L = [&#39;aBABBaaaab&#39;, &#39;BBAbbABABA&#39;, &#39;bbAbAbaabb&#39;]</span>
+<span class="sd">    sage: from stallings_graphs.about_automata import bouquet</span>
+<span class="sd">    sage: G = bouquet(L, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">    sage: from stallings_graphs.about_folding import NT_fold</span>
+<span class="sd">    sage: GG = NT_fold(G)</span>
+<span class="sd">    sage: GG</span>
+<span class="sd">    Looped multi-digraph on 23 vertices</span>
+
+
+<span class="sd">AUTHOR:</span>
+
+<span class="sd">- Pascal WEIL (2018-06-09): initial version</span>
+<span class="sd">  CNRS, Univ. Bordeaux, LaBRI &lt;pascal.weil@cnrs.fr&gt;</span>
+
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="c1">#from sage.misc.prandom import randint</span>
+<span class="kn">from</span> <span class="nn">sage.combinat.words.word</span> <span class="kn">import</span> <span class="n">Word</span>
+<span class="kn">from</span> <span class="nn">sage.graphs.digraph</span> <span class="kn">import</span> <span class="n">DiGraph</span>
+<span class="c1">#from sage.sets.disjoint_set import DisjointSet</span>
+<span class="kn">from</span> <span class="nn">sage.misc.latex</span> <span class="kn">import</span> <span class="n">LatexExpr</span>
+<span class="c1">#</span>
+<span class="kn">from</span> <span class="nn">stallings_graphs.partial_injections</span> <span class="kn">import</span> <span class="n">PartialInjection</span>
+<span class="kn">from</span> <span class="nn">stallings_graphs.partial_injections_misc</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="o">*</span>
+
+
+<div class="viewcode-block" id="bouquet"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.bouquet">[docs]</a><span class="k">def</span> <span class="nf">bouquet</span><span class="p">(</span><span class="n">list_of_Words</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return the bouquet of loops labeled by this list of words.</span>
+<span class="sd">    </span>
+<span class="sd">    ``list_of_Words`` is expected to be a List of objects of class ``Word`` on a symmetric alphabet which is</span>
+<span class="sd">    numerical (``alphabet_type = &#39;123&#39;``) or consists of letters (``alphabet_type = &#39;abc&#39;``).</span>
+<span class="sd">    The option ``check = True`` verifies that this argument is a valid list of ``Word`` over the</span>
+<span class="sd">    given ``alphabet_type``.</span>
+<span class="sd">    The bouquet in question is a ``DiGraph`` with vertex set of the form `[0..n]`, where every</span>
+<span class="sd">    word in ``list_of_Words`` labels a loop at vertex 0. The edges are labeled by letters from</span>
+<span class="sd">    the symmetric alphabet.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">        - ``list_of_Words`` -- List of ``Word``</span>
+<span class="sd">        </span>
+<span class="sd">        - ``alphabet_type`` -- string, which is either ``&#39;123&#39;`` or ``&#39;abc&#39;``</span>
+<span class="sd">        </span>
+<span class="sd">        - ``check`` -- boolean</span>
+
+<span class="sd">    OUTPUT:</span>
+
+<span class="sd">        - ``DiGraph``</span>
+<span class="sd">                </span>
+<span class="sd">    EXAMPLES::</span>
+
+<span class="sd">        sage: from stallings_graphs.about_automata import bouquet, transitions</span>
+<span class="sd">        sage: L = [[4,1,1,-4], [-4, -2, -1, 2, -1],[4]]</span>
+<span class="sd">        sage: G = bouquet(L)</span>
+<span class="sd">        sage: G</span>
+<span class="sd">        Looped multi-digraph on 8 vertices</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: GG = bouquet([[-1]])</span>
+<span class="sd">        sage: GG</span>
+<span class="sd">        Looped multi-digraph on 1 vertex</span>
+<span class="sd">        </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">check</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_valid_list_of_Words</span><span class="p">(</span><span class="n">list_of_Words</span><span class="p">,</span><span class="n">alphabet_type</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the first argument is not a valid list of words, with respect to the alphabet type.&#39;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;abc&#39;</span><span class="p">:</span>
+        <span class="n">new_list_of_Words</span> <span class="o">=</span> <span class="p">[</span><span class="n">translate_alphabetic_Word_to_numeric</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">list_of_Words</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">new_list_of_Words</span> <span class="o">=</span> <span class="n">list_of_Words</span>
+    <span class="n">edge_list</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">new_list_of_Words</span><span class="p">:</span>
+        <span class="n">new_edge_list</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">u</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">new_edge_list</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="n">u</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">new_edge_list</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="n">inverse_letter</span><span class="p">(</span><span class="n">u</span><span class="p">[</span><span class="mi">0</span><span class="p">])])</span>
+        <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">u</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">new_edge_list</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span><span class="n">u</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">new_edge_list</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="n">inverse_letter</span><span class="p">(</span><span class="n">u</span><span class="p">[</span><span class="mi">0</span><span class="p">])])</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="nb">len</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">u</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">new_edge_list</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">m</span> <span class="o">+</span> <span class="n">i</span><span class="p">,</span><span class="n">m</span> <span class="o">+</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span><span class="n">u</span><span class="p">[</span><span class="n">i</span><span class="p">]])</span>            
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">new_edge_list</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">m</span> <span class="o">+</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span><span class="n">m</span> <span class="o">+</span> <span class="n">i</span><span class="p">,</span><span class="n">inverse_letter</span><span class="p">(</span><span class="n">u</span><span class="p">[</span><span class="n">i</span><span class="p">])])</span>
+            <span class="k">if</span> <span class="n">u</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span><span class="mi">0</span><span class="p">:</span>
+                <span class="n">new_edge_list</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">m</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="n">u</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">new_edge_list</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="n">m</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span><span class="n">inverse_letter</span><span class="p">(</span><span class="n">u</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])])</span>
+        <span class="n">edge_list</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">new_edge_list</span><span class="p">)</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">m</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    
+    <span class="n">vertex_list</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">G</span> <span class="o">=</span> <span class="n">DiGraph</span><span class="p">([</span><span class="n">vertex_list</span><span class="p">,</span> <span class="n">edge_list</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;vertices_and_edges&#39;</span><span class="p">,</span>
+                <span class="n">loops</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">multiedges</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">G</span> </div>
+
+<div class="viewcode-block" id="transitions"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.transitions">[docs]</a><span class="k">def</span> <span class="nf">transitions</span><span class="p">(</span><span class="n">digr</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return a dictionary of the transitions (edges) of this ``DiGraph``, organized by edge labels.</span>
+<span class="sd">    </span>
+<span class="sd">    ``digr`` is expected to be a ``DiGraph``, with labeled edges and with vertex set of</span>
+<span class="sd">    the form `[0..n]`. The output dictionary maps each edge label to a list of sets:</span>
+<span class="sd">    the image of edge label `a` is a list indexed by the vertex set, where</span>
+<span class="sd">    the `v`-entry is the set of end vertices of `a`-labeled edges out of `v`, or</span>
+<span class="sd">    ``None`` if that set is empty.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">        - ``digr`` -- ``DiGraph``</span>
+
+<span class="sd">    OUTPUT:</span>
+
+<span class="sd">        - dictionary</span>
+<span class="sd">                </span>
+<span class="sd">    EXAMPLES::</span>
+
+<span class="sd">        sage: from stallings_graphs.about_automata import bouquet, transitions</span>
+<span class="sd">        sage: L = [[4,1,1,-4], [-4, -2, -1, 2, -1]]</span>
+<span class="sd">        sage: G = bouquet(L)</span>
+<span class="sd">        sage: transitions(G)</span>
+<span class="sd">        {1: [{7}, {2}, {3}, None, None, None, {5}, None],</span>
+<span class="sd">         2: [None, None, None, None, None, {4}, {7}, None],</span>
+<span class="sd">         4: [{1, 3}, None, None, None, {0}, None, None, None]}</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">alphabet</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">digr</span><span class="o">.</span><span class="n">edge_labels</span><span class="p">():</span>
+        <span class="n">alphabet</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">emptyset</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="n">transitions_dict</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">alphabet</span><span class="p">:</span>
+        <span class="n">transitions_dict</span><span class="p">[</span><span class="n">x</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="nb">set</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">digr</span><span class="o">.</span><span class="n">vertices</span><span class="p">()]</span>
+    <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">digr</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+        <span class="n">transitions_dict</span><span class="p">[</span><span class="n">e</span><span class="p">[</span><span class="mi">2</span><span class="p">]][</span><span class="n">e</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">e</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">alphabet</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">digr</span><span class="o">.</span><span class="n">vertices</span><span class="p">():</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">transitions_dict</span><span class="p">[</span><span class="n">x</span><span class="p">][</span><span class="n">v</span><span class="p">])</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">transitions_dict</span><span class="p">[</span><span class="n">x</span><span class="p">][</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">transitions_dict</span></div>
+
+<div class="viewcode-block" id="is_deterministic"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.is_deterministic">[docs]</a><span class="k">def</span> <span class="nf">is_deterministic</span><span class="p">(</span><span class="n">digr</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return whether this ``DiGraph`` is deterministic.</span>
+<span class="sd">    </span>
+<span class="sd">    ``digr`` is expected to be a ``DiGraph`` with labeled edges and with vertex set of</span>
+<span class="sd">    the form `[0..n]`. It is said to be deterministic if for each vertex `v` and each</span>
+<span class="sd">    label `a`, there is at most one `a`-labeled edge out of `v`.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">        - ``digr`` -- ``DiGraph``</span>
+
+<span class="sd">    OUTPUT:</span>
+
+<span class="sd">        - boolean</span>
+<span class="sd">                </span>
+<span class="sd">    EXAMPLES ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: from stallings_graphs.about_automata import bouquet, is_deterministic</span>
+<span class="sd">        sage: L = [[3,1,1,-3], [-3, -2, -1, 2, -1]]</span>
+<span class="sd">        sage: digr = bouquet(L)</span>
+<span class="sd">        sage: is_deterministic(digr)</span>
+<span class="sd">        False</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+<span class="c1">#    all(all(len(x) == 1 for x in L if x != None) for L in transitions(digr).values())</span>
+    <span class="n">determin</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">for</span> <span class="n">L</span> <span class="ow">in</span> <span class="n">transitions</span><span class="p">(</span><span class="n">digr</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">L</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">x</span> <span class="o">!=</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">determin</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="n">determin</span></div>
+    
+<div class="viewcode-block" id="transition_function"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.transition_function">[docs]</a><span class="k">def</span> <span class="nf">transition_function</span><span class="p">(</span><span class="n">digr</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return a dictionary of the transitions (edges) of this ``DiGraph``.</span>
+<span class="sd">    </span>
+<span class="sd">    ``digr`` is expected to be a deterministic ``DiGraph`` (a ``ValueError`` is raised otherwise),</span>
+<span class="sd">    with edge labels positive integers. The output dictionary maps each edge label to a list:</span>
+<span class="sd">    the image of edge label `a` is a list indexed by the vertex set, where</span>
+<span class="sd">    the `v`-entry is ``None`` if one cannot read `a` from `v`, and the result of the</span>
+<span class="sd">    `a`-transition from `v` otherwise.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">        - ``digr`` -- ``DiGraph``</span>
+
+<span class="sd">    OUTPUT:</span>
+
+<span class="sd">        - dictionary</span>
+<span class="sd">                </span>
+<span class="sd">    EXAMPLES ::</span>
+
+<span class="sd">        sage: from stallings_graphs.about_automata import bouquet, transition_function</span>
+<span class="sd">        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[-1,2,-3,-3,1]]</span>
+<span class="sd">        sage: digr = bouquet(L)</span>
+<span class="sd">        sage: transition_function(digr)</span>
+<span class="sd">        {1: [5, 2, None, None, 3, None, None, 6, 9, None, 0, None, None, 0],</span>
+<span class="sd">         2: [None, None, None, 2, None, 6, None, None, 7, 0, 11, None, None, None],</span>
+<span class="sd">         3: [1, None, None, None, 0, None, None, None, None, None, None, None, 11, 12]}</span>
+<span class="sd">         &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_deterministic</span><span class="p">(</span><span class="n">digr</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the argument is not a deterministic DiGraph&#39;</span><span class="p">)</span>
+    <span class="n">D</span> <span class="o">=</span> <span class="n">transitions</span><span class="p">(</span><span class="n">digr</span><span class="p">)</span>
+    <span class="n">E</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">D</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+        <span class="n">M</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">D</span><span class="p">[</span><span class="n">a</span><span class="p">]]</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">D</span><span class="p">[</span><span class="n">a</span><span class="p">]):</span>
+            <span class="k">if</span> <span class="n">x</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">M</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="n">E</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">=</span> <span class="n">M</span>
+    <span class="k">return</span> <span class="n">E</span></div>
+
+<div class="viewcode-block" id="is_folded"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.is_folded">[docs]</a><span class="k">def</span> <span class="nf">is_folded</span><span class="p">(</span><span class="n">G</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return whether this ``DiGraph`` is folded (deterministic and co-deterministic).</span>
+<span class="sd">    </span>
+<span class="sd">    ``G`` is expected to be a ``DiGraph`` with labeled edges and with vertex set of</span>
+<span class="sd">    the form `[0..n]`. It is said to be deterministic if for each vertex `v` and each</span>
+<span class="sd">    label `a`, there is at most one `a`-labeled edge out of `v`; and co-deterministic if</span>
+<span class="sd">    for each vertex `v` and label `a`, there is at most one `a`-labeled edge into `v`.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">        - ``G`` -- ``DiGraph``</span>
+
+<span class="sd">    OUTPUT:</span>
+
+<span class="sd">        - boolean</span>
+<span class="sd">                </span>
+<span class="sd">    EXAMPLES ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: from stallings_graphs.about_automata import bouquet, is_folded</span>
+<span class="sd">        sage: L = [[-3,1,2,1], [3,2,1]]</span>
+<span class="sd">        sage: G = bouquet(L)</span>
+<span class="sd">        sage: is_folded(G)</span>
+<span class="sd">        False</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    
+    <span class="k">if</span> <span class="n">is_deterministic</span><span class="p">(</span><span class="n">G</span><span class="p">)</span><span class="o">==</span><span class="kc">False</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">L</span> <span class="o">=</span> <span class="n">transition_function</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">all</span><span class="p">(</span><span class="n">is_valid_partial_injection</span><span class="p">(</span><span class="n">L</span><span class="p">[</span><span class="n">a</span><span class="p">])</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">L</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span></div>
+    
+
+<div class="viewcode-block" id="DiGraph_to_list_of_PartialInjection"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.DiGraph_to_list_of_PartialInjection">[docs]</a><span class="k">def</span> <span class="nf">DiGraph_to_list_of_PartialInjection</span><span class="p">(</span><span class="n">G</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return the list of partial injections (in fact: objects of class ``PartialInjection``)</span>
+<span class="sd">    on the set of vertices of this graph.</span>
+<span class="sd">    </span>
+<span class="sd">    ``G`` is expected to be a folded ``DiGraph`` (a ``ValueError`` is raised otherwise)</span>
+<span class="sd">    with edge labels in `[1..r]` and vertex set equal to `[0..n-1]` (`r` and `n` not given).</span>
+<span class="sd">    Folded means that the graph is deterministic and co-deterministic or, equivalently,</span>
+<span class="sd">    that every edge label defines a partial injection on the vertex set. The list returned</span>
+<span class="sd">    has size `r`, and represents the partial injections (from the class ``PartialInjection``)</span>
+<span class="sd">    induced by edge labels `1, 2, \dots, r`, respectively.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">        - ``G`` -- ``DiGraph``</span>
+
+<span class="sd">    OUTPUT:</span>
+
+<span class="sd">        - List of lists</span>
+<span class="sd">                </span>
+<span class="sd">    EXAMPLES ::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs import PartialInjection</span>
+<span class="sd">        sage: from stallings_graphs.about_automata import bouquet, DiGraph_to_list_of_PartialInjection</span>
+<span class="sd">        sage: from stallings_graphs.about_folding import NT_fold</span>
+<span class="sd">        sage: from stallings_graphs import PartialInjection</span>
+<span class="sd">        sage: L = [[3,1,-2,-1,-3],[-1,2,-1,-2,1,2],[3,2,-3,-3,1]]</span>
+<span class="sd">        sage: G = bouquet(L)</span>
+<span class="sd">        sage: GG = NT_fold(G)</span>
+<span class="sd">        sage: DiGraph_to_list_of_PartialInjection(GG)</span>
+<span class="sd">        [A partial injection of size 10, whose domain has size 4,</span>
+<span class="sd">         A partial injection of size 10, whose domain has size 5,</span>
+<span class="sd">         A partial injection of size 10, whose domain has size 3]</span>
+<span class="sd">         </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: L = [[3,1,-2,-1,-3],[-1,2,-1,-2,1,2],[3,2,-3,-3,1],[5]]</span>
+<span class="sd">        sage: G = bouquet(L)</span>
+<span class="sd">        sage: GG = NT_fold(G)</span>
+<span class="sd">        sage: DiGraph_to_list_of_PartialInjection(GG)</span>
+<span class="sd">        [A partial injection of size 10, whose domain has size 4,</span>
+<span class="sd">         A partial injection of size 10, whose domain has size 5,</span>
+<span class="sd">         A partial injection of size 10, whose domain has size 3,</span>
+<span class="sd">         A partial injection of size 10, whose domain has size 0,</span>
+<span class="sd">         A partial injection of size 10, whose domain has size 1]</span>
+<span class="sd">    </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_folded</span><span class="p">(</span><span class="n">G</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the argument is not a folded DiGraph&#39;</span><span class="p">)</span>
+    <span class="n">EL</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">edge_labels</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">EL</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">NV</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">())</span>
+    <span class="n">pinj</span> <span class="o">=</span> <span class="p">[[</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">NV</span><span class="p">)]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">r</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">EL</span><span class="p">:</span>
+        <span class="n">pinj</span><span class="p">[</span><span class="n">a</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">transition_function</span><span class="p">(</span><span class="n">G</span><span class="p">)[</span><span class="n">a</span><span class="p">]</span>
+    <span class="n">pinj</span> <span class="o">=</span> <span class="p">[</span><span class="n">PartialInjection</span><span class="p">(</span><span class="n">pinj</span><span class="p">[</span><span class="n">x</span><span class="p">])</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">r</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="n">pinj</span></div>
+
+
+<div class="viewcode-block" id="image_of_word"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.image_of_word">[docs]</a><span class="k">def</span> <span class="nf">image_of_word</span><span class="p">(</span><span class="n">G</span><span class="p">,</span><span class="n">w</span><span class="p">,</span><span class="n">qinitial</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="n">trace</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return the vertex reached after reading this word in this graph (``None`` if it cannot be read).</span>
+<span class="sd">    </span>
+<span class="sd">    ``G`` is expected to be a ``DiGraph`` whose edges are labeled deterministically and</span>
+<span class="sd">    codeterministically (folded ``DiGraph``) by a numerical alphabet (typically, ``G`` is a Stallings</span>
+<span class="sd">    graph) [not verified], ``w`` is a ``Word`` on a numerical alphabet and ``qinitial``</span>
+<span class="sd">    is a vertex of ``G``. If one can read ``w`` from ``qinitial`` in ``G``, the output is the vertex</span>
+<span class="sd">    reached. If one cannot, the output is ``None``. The option ``trace=True`` documents</span>
+<span class="sd">    the situation if ``w`` cannot be read in ``G``: the output is the triple</span>
+<span class="sd">    (``None``, ``length_read``, ``last_vertex_visited``) where ``length_read`` is the length</span>
+<span class="sd">    of the longest prefix ``u`` of ``w`` which can be read in ``G`` starting at ``qinitial`` and</span>
+<span class="sd">    ``last_vertex_visited`` is the vertex reached after reading ``u``.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">        - ``G`` -- ``DiGraph``</span>
+
+<span class="sd">        - ``w`` -- ``Word``</span>
+
+<span class="sd">        - ``qinitial`` -- integer (state of ``G``)</span>
+<span class="sd">        </span>
+<span class="sd">        - ``trace`` -- boolean</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">        - integer or ``None`` if ``trace=False``; and if ``trace=True``, a triple consisting of three integers or ``None`` and two integers</span>
+
+<span class="sd">    EXAMPLES ::</span>
+
+<span class="sd">        sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">        sage: from stallings_graphs.about_automata import image_of_word</span>
+<span class="sd">        sage: L = [&#39;ab&#39;,&#39;ba&#39;, &#39;aBaa&#39;]</span>
+<span class="sd">        sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = &#39;abc&#39;)</span>
+<span class="sd">        sage: G = H.stallings_graph()</span>
+<span class="sd">        sage: w = Word([1,-2,1,-1,1])</span>
+<span class="sd">        sage: image_of_word(G,w, qinitial = 0,trace = True)</span>
+<span class="sd">        (2, 5, 2)</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: image_of_word(G,w)</span>
+<span class="sd">        2</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: ww = Word([1,2,-1,-2])</span>
+<span class="sd">        sage: image_of_word(G,ww)</span>
+<span class="sd">        0</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: w = Word([2,2,-1])</span>
+<span class="sd">        sage: image_of_word(G,w, qinitial = 0,trace = True)</span>
+<span class="sd">        (None, 1, 2)</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: image_of_word(G,w) is None</span>
+<span class="sd">        True</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: w = Word()</span>
+<span class="sd">        sage: image_of_word(G,w, qinitial = 0,trace = True)</span>
+<span class="sd">        (0, 0, 0)</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: H = FinitelyGeneratedSubgroup([])</span>
+<span class="sd">        sage: G = H.stallings_graph()</span>
+<span class="sd">        sage: w = Word([2,2,-1])</span>
+<span class="sd">        sage: image_of_word(G,w, qinitial = 0,trace = True)</span>
+<span class="sd">        (None, 0, 0)</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: w = Word()</span>
+<span class="sd">        sage: image_of_word(G,w, qinitial = 0,trace = True)</span>
+<span class="sd">        (0, 0, 0)</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">PI</span> <span class="o">=</span> <span class="n">transition_function</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">PI</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span><span class="n">qinitial</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">qinitial</span><span class="p">)</span> <span class="k">if</span> <span class="n">trace</span> <span class="k">else</span> <span class="n">qinitial</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">qinitial</span><span class="p">)</span> <span class="k">if</span> <span class="n">trace</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="c1"># now if prePI is not the empty list</span>
+    <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="n">rank</span><span class="p">(</span><span class="n">w</span><span class="p">)</span><span class="o">+</span><span class="mi">1</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">a</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">PI</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="n">PI</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">()]</span>
+    <span class="n">PIinv</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">PI</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+        <span class="n">pinj1</span> <span class="o">=</span> <span class="n">PartialInjection</span><span class="p">(</span><span class="n">PI</span><span class="p">[</span><span class="n">a</span><span class="p">])</span>
+        <span class="n">pinj2</span> <span class="o">=</span> <span class="n">pinj1</span><span class="o">.</span><span class="n">inverse_partial_injection</span><span class="p">()</span>        
+        <span class="n">PIinv</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">=</span> <span class="n">pinj2</span><span class="o">.</span><span class="n">_list_of_images</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">qinitial</span>
+    <span class="n">length_read</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">last_vertex_visited</span> <span class="o">=</span> <span class="n">qinitial</span>
+    <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">w</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">a</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">nextq</span> <span class="o">=</span> <span class="n">PI</span><span class="p">[</span><span class="n">a</span><span class="p">][</span><span class="n">q</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">a</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">nextq</span> <span class="o">=</span> <span class="n">PIinv</span><span class="p">[</span><span class="o">-</span><span class="n">a</span><span class="p">][</span><span class="n">q</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the word w contains 0, an illegal character&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">nextq</span> <span class="o">==</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">length_read</span><span class="p">,</span> <span class="n">last_vertex_visited</span><span class="p">)</span> <span class="k">if</span> <span class="n">trace</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">q</span> <span class="o">=</span> <span class="n">nextq</span>
+            <span class="n">last_vertex_visited</span> <span class="o">=</span> <span class="n">q</span>
+            <span class="n">length_read</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">),</span> <span class="n">q</span><span class="p">)</span> <span class="k">if</span> <span class="n">trace</span> <span class="k">else</span> <span class="n">q</span></div>
+
+
+<span class="c1">#######################################</span>
+<span class="c1">### Equality as rooted unlabeled graphs</span>
+<span class="c1">#######################################</span>
+
+<div class="viewcode-block" id="are_equal_as_rooted_unlabeled"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.are_equal_as_rooted_unlabeled">[docs]</a><span class="k">def</span> <span class="nf">are_equal_as_rooted_unlabeled</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">certificate</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return whether two folded ``DiGraph`` are the Stallings graphs of the same subgroup, possibly with different vertex labels.</span>
+
+<span class="sd">    The two first arguments are expected to be folded ``DiGraph``. They represent the same subgroup if</span>
+<span class="sd">    the corresponding tuples of ``PartialInjection`` coincide, up to a relabeling of the vertices which</span>
+<span class="sd">    fixes the base vertex (vertex 0). That is: if the partial injections defining the second</span>
+<span class="sd">    argument are obtained by conjugating the partial injections defining the first argument</span>
+<span class="sd">    by a permutation which fixes 0.</span>
+<span class="sd">    In ``verbose`` mode: details are given as to why the graphs do not represent the same subgroup or, if they</span>
+<span class="sd">    do, which permutation fixing 0 maps one to the other.</span>
+<span class="sd">    In ``certificate`` mode: if the subgroups are the same, the output is ``(True,sigma)``</span>
+<span class="sd">    where ``sigma`` is a conjugating permutation; otherwise the output is ``(False,None)``.</span>
+
+<span class="sd">    INPUT:</span>
+
+<span class="sd">    - ``G`` -- ``DiGraph``</span>
+
+<span class="sd">    - ``H`` -- ``DiGraph``</span>
+
+<span class="sd">    - ``certificate`` -- boolean</span>
+
+<span class="sd">    - ``verbose`` -- boolean</span>
+
+<span class="sd">    OUTPUT: If ``certificate`` is set to ``False``:</span>
+
+<span class="sd">    - a boolean, if ``certificate`` is set to ``False``; and if ``certificate`` is set to ``True``, </span>
+<span class="sd">      a tuple of the form ``(False,None)`` or ``(True,sigma)`` where ``sigma`` is the</span>
+<span class="sd">      conjugating permutation</span>
+
+<span class="sd">    EXAMPLES ::</span>
+
+<span class="sd">        sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection</span>
+<span class="sd">        sage: from stallings_graphs.about_automata import are_equal_as_rooted_unlabeled</span>
+<span class="sd">        sage: L1 = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,3,4,None,None,None])]</span>
+<span class="sd">        sage: H1 = FinitelyGeneratedSubgroup(L1)</span>
+<span class="sd">        sage: G1 = H1.stallings_graph()</span>
+<span class="sd">        sage: L2 = [PartialInjection([1,2,None,5,4,3]), PartialInjection([0,3,5,None,None,None])]</span>
+<span class="sd">        sage: H2 = FinitelyGeneratedSubgroup(L2)</span>
+<span class="sd">        sage: G2 = H2.stallings_graph()</span>
+<span class="sd">        sage: L3 = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,5,3,None,None,None])]</span>
+<span class="sd">        sage: H3 = FinitelyGeneratedSubgroup(L3)</span>
+<span class="sd">        sage: G3 = H3.stallings_graph()</span>
+<span class="sd">        sage: are_equal_as_rooted_unlabeled(G1,G2)</span>
+<span class="sd">        False</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: are_equal_as_rooted_unlabeled(G1,G3)</span>
+<span class="sd">        True</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: (b, tau) = are_equal_as_rooted_unlabeled(G1,G3,certificate=True)</span>
+<span class="sd">        sage: tau</span>
+<span class="sd">        [0, 1, 2, 5, 3, 4]</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: H = FinitelyGeneratedSubgroup([])</span>
+<span class="sd">        sage: G1 = H.stallings_graph()</span>
+<span class="sd">        sage: K = FinitelyGeneratedSubgroup.from_generators([])</span>
+<span class="sd">        sage: G2 = K.stallings_graph()</span>
+<span class="sd">        sage: b,tau = are_equal_as_rooted_unlabeled(G1,G2,certificate=True)</span>
+<span class="sd">        sage: (b,tau)</span>
+<span class="sd">        (True, [0])</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: H1 = FinitelyGeneratedSubgroup.from_generators([&#39;a&#39;,&#39;b&#39;],alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: G1 = H1.stallings_graph()</span>
+<span class="sd">        sage: H2 = FinitelyGeneratedSubgroup.from_generators([&#39;ab&#39;,&#39;ba&#39;,&#39;aba&#39;],alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: G2 = H2.stallings_graph()</span>
+<span class="sd">        sage: are_equal_as_rooted_unlabeled(G1,G2)</span>
+<span class="sd">        True</span>
+
+<span class="sd">    ALGORITHM:</span>
+
+<span class="sd">    One first checks whether both inputs represent subgroups in the same free group (same maximum</span>
+<span class="sd">    value of a label) and have the same size (number of vertices). Then whether there is a</span>
+<span class="sd">    permutation of the vertices other than the base</span>
+<span class="sd">    vertex (vertex 0) which maps each transition (a partial injection) of the first argument to the</span>
+<span class="sd">    corresponding partial injection of the second. Since a ``True`` output is least</span>
+<span class="sd">    likely, the algorithm eliminates the most common and superficial reason for</span>
+<span class="sd">    not being the same: different profiles of partial injections (ordered lists of lengths</span>
+<span class="sd">    of sequences, resp. cycles, in the two subgroups. Then the algorithm attempts to build</span>
+<span class="sd">    a conjugating permutation (unique if it exists).        </span>
+<span class="sd">    This results in a long code,  experimentally much faster to run (on randomly generated</span>
+<span class="sd">    subgroups constructed to be conjugated) than the shorter code relying on</span>
+<span class="sd">    labeled graph isomorphism. </span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="p">(</span><span class="ow">not</span> <span class="n">is_folded</span><span class="p">(</span><span class="n">G</span><span class="p">))</span> <span class="ow">or</span> <span class="p">(</span><span class="ow">not</span> <span class="n">is_folded</span><span class="p">(</span><span class="n">H</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;both arguments must be folded&#39;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+        <span class="n">rG</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">edge_labels</span><span class="p">())</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">rG</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">if</span> <span class="n">H</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+        <span class="n">rH</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">H</span><span class="o">.</span><span class="n">edge_labels</span><span class="p">())</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">rH</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">if</span> <span class="n">rG</span> <span class="o">!=</span> <span class="n">rH</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;the ambient free groups of the arguments are different.&#39;</span><span class="p">)</span>        
+        <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">certificate</span> <span class="o">==</span> <span class="kc">True</span><span class="p">)</span> <span class="k">else</span> <span class="kc">False</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">())</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">H</span><span class="o">.</span><span class="n">vertices</span><span class="p">()):</span>
+        <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;the Stallings graphs of the subgroups have different sizes.&#39;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">certificate</span> <span class="o">==</span> <span class="kc">True</span><span class="p">)</span> <span class="k">else</span> <span class="kc">False</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">())</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">H</span><span class="o">.</span><span class="n">edges</span><span class="p">()):</span>
+        <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;the Stallings graphs of the subgroups have different numbers of edges.&#39;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">certificate</span> <span class="o">==</span> <span class="kc">True</span><span class="p">)</span> <span class="k">else</span> <span class="kc">False</span>
+    <span class="c1">#</span>
+    <span class="c1"># Now self and other are FinitelyGeneratedSubgroup, with the same ambient_group_rank,</span>
+    <span class="c1"># the same stallings_graph_size and the same number of edges.</span>
+    <span class="c1"># A common reason for not being identical subgroups is that the partial </span>
+    <span class="c1"># injections cannot be translated to one another because they</span>
+    <span class="c1"># have different orbit profiles (lists of lengths of sequences and of cycles).       </span>
+    <span class="n">ambient_rank</span> <span class="o">=</span> <span class="n">rG</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">())</span>
+    <span class="n">PIG</span> <span class="o">=</span> <span class="n">DiGraph_to_list_of_PartialInjection</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+    <span class="n">PIH</span> <span class="o">=</span> <span class="n">DiGraph_to_list_of_PartialInjection</span><span class="p">(</span><span class="n">H</span><span class="p">)</span>
+    <span class="n">s_list1</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+    <span class="n">c_list1</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+    <span class="n">s_list2</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+    <span class="n">c_list2</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">):</span>
+        <span class="n">s_list1</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">PIG</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">orbit_decomposition</span><span class="p">()</span>
+        <span class="n">s_list2</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="n">c_list2</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">PIH</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">orbit_decomposition</span><span class="p">()</span>
+    <span class="c1">#</span>
+    <span class="n">c_lengths1</span> <span class="o">=</span> <span class="p">[</span><span class="nb">sorted</span><span class="p">([</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">]])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+    <span class="n">s_lengths1</span> <span class="o">=</span> <span class="p">[</span><span class="nb">sorted</span><span class="p">([</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">s_list1</span><span class="p">[</span><span class="n">i</span><span class="p">]])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+    <span class="n">c_lengths2</span> <span class="o">=</span> <span class="p">[</span><span class="nb">sorted</span><span class="p">([</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">c_list2</span><span class="p">[</span><span class="n">i</span><span class="p">]])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+    <span class="n">s_lengths2</span> <span class="o">=</span> <span class="p">[</span><span class="nb">sorted</span><span class="p">([</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">s_list2</span><span class="p">[</span><span class="n">i</span><span class="p">]])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+    <span class="c1">#</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">c_lengths1</span> <span class="o">!=</span> <span class="n">c_lengths2</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">s_lengths1</span> <span class="o">!=</span> <span class="n">s_lengths2</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;the orbit profiles of the partial injections are different.&#39;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">certificate</span> <span class="o">==</span> <span class="kc">True</span><span class="p">)</span> <span class="k">else</span> <span class="kc">False</span>
+    <span class="c1">#</span>
+    <span class="c1"># now try to build a permutation sigma, fixing 0 (the base vertex),</span>
+    <span class="c1"># which maps (conjugates) each partial injection of self to the</span>
+    <span class="c1"># corresponding partial injection of other</span>
+    <span class="c1">#</span>
+    <span class="c1"># first locate every point in the orbit decompositions of the</span>
+    <span class="c1"># partial injections of self and other.</span>
+    <span class="n">type1</span> <span class="o">=</span> <span class="p">[[</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">)]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+    <span class="n">type2</span> <span class="o">=</span> <span class="p">[[</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">)]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+    <span class="n">orbit1</span> <span class="o">=</span> <span class="p">[[</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">)]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+    <span class="n">orbit2</span> <span class="o">=</span> <span class="p">[[</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">)]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+    <span class="n">location1</span> <span class="o">=</span> <span class="p">[[</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">)]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+    <span class="n">location2</span> <span class="o">=</span> <span class="p">[[</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">)]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s_list1</span><span class="p">[</span><span class="n">i</span><span class="p">])):</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">])):</span>
+                <span class="n">type1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">s_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">][</span><span class="n">k</span><span class="p">]]</span> <span class="o">=</span> <span class="s1">&#39;seq&#39;</span>
+                <span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">s_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">][</span><span class="n">k</span><span class="p">]]</span> <span class="o">=</span> <span class="n">h</span>
+                <span class="n">location1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">s_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">][</span><span class="n">k</span><span class="p">]]</span> <span class="o">=</span> <span class="n">k</span>
+        <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">])):</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">])):</span>
+                <span class="n">type1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">][</span><span class="n">k</span><span class="p">]]</span> <span class="o">=</span> <span class="s1">&#39;cyc&#39;</span>
+                <span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">][</span><span class="n">k</span><span class="p">]]</span> <span class="o">=</span> <span class="n">h</span>
+                <span class="n">location1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">][</span><span class="n">k</span><span class="p">]]</span> <span class="o">=</span> <span class="n">k</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s_list2</span><span class="p">[</span><span class="n">i</span><span class="p">])):</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s_list2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">])):</span>
+                <span class="n">type2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">s_list2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">][</span><span class="n">k</span><span class="p">]]</span> <span class="o">=</span> <span class="s1">&#39;seq&#39;</span>
+                <span class="n">orbit2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">s_list2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">][</span><span class="n">k</span><span class="p">]]</span> <span class="o">=</span> <span class="n">h</span>
+                <span class="n">location2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">s_list2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">][</span><span class="n">k</span><span class="p">]]</span> <span class="o">=</span> <span class="n">k</span>
+        <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">c_list2</span><span class="p">[</span><span class="n">i</span><span class="p">])):</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">c_list2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">])):</span>
+                <span class="n">type2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">c_list2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">][</span><span class="n">k</span><span class="p">]]</span> <span class="o">=</span> <span class="s1">&#39;cyc&#39;</span>
+                <span class="n">orbit2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">c_list2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">][</span><span class="n">k</span><span class="p">]]</span> <span class="o">=</span> <span class="n">h</span>
+                <span class="n">location2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">c_list2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">h</span><span class="p">][</span><span class="n">k</span><span class="p">]]</span> <span class="o">=</span> <span class="n">k</span>
+    <span class="c1"># now attempt to construct the conjugation permutation (unique if</span>
+    <span class="c1"># it exists): start with sigma[0] = 0, and then explore along the</span>
+    <span class="c1"># orbits of 0 under the partial injections of self, to extend the</span>
+    <span class="c1"># domain of sigma. Every new element of the domain of sigma is</span>
+    <span class="c1"># added to new_domain, and elements of new_domain are popped one at</span>
+    <span class="c1"># a time to explore their own orbits and further extend the domain.</span>
+    <span class="c1"># Since the Stallings graphs of self and other are connected, this </span>
+    <span class="c1"># results in exploring all vertices and, either finding a contradiction</span>
+    <span class="c1"># or constructing a permutation</span>
+    <span class="n">sigma</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">sigma</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="kc">None</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="n">size</span><span class="p">)])</span>
+    <span class="n">new_domain</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="n">new_domain</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">while</span> <span class="n">new_domain</span><span class="p">:</span>        
+        <span class="n">x</span> <span class="o">=</span> <span class="n">new_domain</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ambient_rank</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">type1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;seq&#39;</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">type2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">sigma</span><span class="p">[</span><span class="n">x</span><span class="p">]]</span> <span class="o">==</span> <span class="s1">&#39;cyc&#39;</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+                        <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.&#39;</span><span class="p">)</span>
+                    <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">certificate</span> <span class="o">==</span> <span class="kc">True</span><span class="p">)</span> <span class="k">else</span> <span class="kc">False</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">s_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]])</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">s_list2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">sigma</span><span class="p">[</span><span class="n">x</span><span class="p">]]]):</span>
+                    <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+                        <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.&#39;</span><span class="p">)</span>
+                    <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">certificate</span> <span class="o">==</span> <span class="kc">True</span><span class="p">)</span> <span class="k">else</span> <span class="kc">False</span>
+                <span class="k">if</span> <span class="n">location1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]</span> <span class="o">!=</span> <span class="n">location2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">sigma</span><span class="p">[</span><span class="n">x</span><span class="p">]]:</span>
+                    <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+                        <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.&#39;</span><span class="p">)</span>
+                    <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">certificate</span> <span class="o">==</span> <span class="kc">True</span><span class="p">)</span> <span class="k">else</span> <span class="kc">False</span>
+                <span class="c1"># now these causes for failure are eliminated</span>
+                <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]])):</span>
+                    <span class="k">if</span> <span class="n">sigma</span><span class="p">[</span><span class="n">s_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]][</span><span class="n">y</span><span class="p">]]</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="n">sigma</span><span class="p">[</span><span class="n">s_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]][</span><span class="n">y</span><span class="p">]]</span> <span class="o">!=</span> <span class="n">s_list2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">sigma</span><span class="p">[</span><span class="n">x</span><span class="p">]]][</span><span class="n">y</span><span class="p">]:</span>
+                            <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+                                <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.&#39;</span><span class="p">)</span>
+                            <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">certificate</span> <span class="o">==</span> <span class="kc">True</span><span class="p">)</span> <span class="k">else</span> <span class="kc">False</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">sigma</span><span class="p">[</span><span class="n">s_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]][</span><span class="n">y</span><span class="p">]]</span> <span class="o">=</span> <span class="n">s_list2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">sigma</span><span class="p">[</span><span class="n">x</span><span class="p">]]][</span><span class="n">y</span><span class="p">]</span>
+                        <span class="n">new_domain</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">s_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]][</span><span class="n">y</span><span class="p">])</span>
+            <span class="c1">#                    </span>
+            <span class="k">if</span> <span class="n">type1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;cyc&#39;</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">type2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">sigma</span><span class="p">[</span><span class="n">x</span><span class="p">]]</span> <span class="o">==</span> <span class="s1">&#39;seq&#39;</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+                        <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.&#39;</span><span class="p">)</span>
+                    <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">certificate</span> <span class="o">==</span> <span class="kc">True</span><span class="p">)</span> <span class="k">else</span> <span class="kc">False</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]])</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">c_list2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">sigma</span><span class="p">[</span><span class="n">x</span><span class="p">]]]):</span>
+                    <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+                        <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.&#39;</span><span class="p">)</span>
+                    <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">certificate</span> <span class="o">==</span> <span class="kc">True</span><span class="p">)</span> <span class="k">else</span> <span class="kc">False</span>
+                <span class="k">if</span> <span class="n">location1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">location2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">sigma</span><span class="p">[</span><span class="n">x</span><span class="p">]]:</span>
+                    <span class="n">cycle3</span> <span class="o">=</span> <span class="p">[</span><span class="n">c_list2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">sigma</span><span class="p">[</span><span class="n">x</span><span class="p">]]][</span><span class="n">z</span><span class="p">]</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">location2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">sigma</span><span class="p">[</span><span class="n">x</span><span class="p">]]</span> <span class="o">-</span> <span class="n">location1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]])</span> <span class="o">+</span> <span class="n">location2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">sigma</span><span class="p">[</span><span class="n">x</span><span class="p">]]</span> <span class="o">-</span> <span class="n">location1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">])]</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">cycle3</span> <span class="o">=</span> <span class="p">[</span><span class="n">c_list2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">sigma</span><span class="p">[</span><span class="n">x</span><span class="p">]]][</span><span class="n">z</span><span class="p">]</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">location2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">sigma</span><span class="p">[</span><span class="n">x</span><span class="p">]]</span> <span class="o">-</span> <span class="n">location1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]]),</span> <span class="n">location2</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">sigma</span><span class="p">[</span><span class="n">x</span><span class="p">]]</span> <span class="o">-</span> <span class="n">location1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">])]</span>
+                <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]])):</span>
+                    <span class="k">if</span> <span class="n">sigma</span><span class="p">[</span><span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]][</span><span class="n">y</span><span class="p">]]</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="n">sigma</span><span class="p">[</span><span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]][</span><span class="n">y</span><span class="p">]]</span> <span class="o">!=</span> <span class="n">cycle3</span><span class="p">[</span><span class="n">y</span><span class="p">]:</span>
+                            <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+                                <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;ambient group rank, Stallings graph size and orbit profiles are the same, but there is no conjugating permutation.&#39;</span><span class="p">)</span>
+                            <span class="k">return</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">certificate</span> <span class="o">==</span> <span class="kc">True</span><span class="p">)</span> <span class="k">else</span> <span class="kc">False</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">sigma</span><span class="p">[</span><span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]][</span><span class="n">y</span><span class="p">]]</span> <span class="o">=</span> <span class="n">cycle3</span><span class="p">[</span><span class="n">y</span><span class="p">]</span>
+                        <span class="n">new_domain</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">c_list1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">orbit1</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">x</span><span class="p">]][</span><span class="n">y</span><span class="p">])</span>
+<span class="c1">#</span>
+    <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;The permutation </span><span class="si">{}</span><span class="s1"> conjugates H1 to H2.&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">sigma</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span><span class="n">sigma</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">certificate</span> <span class="o">==</span> <span class="kc">True</span><span class="p">)</span> <span class="k">else</span> <span class="kc">True</span></div>
+
+
+
+<span class="c1">################################################################</span>
+<span class="c1">### Misc graphs and automata: relabeling, normalize vertex names</span>
+<span class="c1">################################################################</span>
+
+<div class="viewcode-block" id="relabeling"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.relabeling">[docs]</a><span class="k">def</span> <span class="nf">relabeling</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">R</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Relabels this ``DiGraph`` using the given permutation.</span>
+<span class="sd">    </span>
+<span class="sd">    ``G`` is expected to a ``DiGraph`` with vertices labeled in `[0..n]`. ``R`` is expected to be</span>
+<span class="sd">    a permutation of `[0..n]`. (No verification is made of that fact.) The output ``DiGraph`` is</span>
+<span class="sd">    obtained from ``G`` by relabeling the vertices of ``G`` using the permutation ``R``. </span>
+<span class="sd">            </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">        - ``G`` -- ``DiGraph``</span>
+
+<span class="sd">        - ``R`` -- List</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">        - ``DiGraph``</span>
+
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.about_automata import relabeling</span>
+<span class="sd">        sage: G = DiGraph([[0,1,2,3,4],[(0,0,1), (0,1,2), (0,4,3), (1,0,2), (1,2,1), (1,2,3), (2,3,2), (2,3,3), (4,3,1)]], format=&#39;vertices_and_edges&#39;, loops=True, multiedges=True)</span>
+<span class="sd">        sage: R = [4,1,0,3,2]</span>
+<span class="sd">        sage: GG = relabeling(G,R)</span>
+<span class="sd">        sage: GG</span>
+<span class="sd">        Looped multi-digraph on 5 vertices</span>
+<span class="sd">                </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    
+    <span class="n">new_edges</span> <span class="o">=</span> <span class="p">[(</span><span class="n">R</span><span class="p">[</span><span class="n">u</span><span class="p">],</span><span class="n">R</span><span class="p">[</span><span class="n">v</span><span class="p">],</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="n">v</span><span class="p">,</span><span class="n">x</span><span class="p">)</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">()]</span>
+    <span class="k">return</span> <span class="n">DiGraph</span><span class="p">([</span><span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">(),</span> <span class="n">new_edges</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;vertices_and_edges&#39;</span><span class="p">,</span> <span class="n">loops</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">multiedges</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+<div class="viewcode-block" id="exchange_labels"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.exchange_labels">[docs]</a><span class="k">def</span> <span class="nf">exchange_labels</span><span class="p">(</span><span class="n">G</span><span class="p">,</span><span class="n">i</span><span class="p">,</span><span class="n">j</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Exchanges the given vertex names in this ``DiGraph``.</span>
+<span class="sd">    </span>
+<span class="sd">    ``G`` is expected to be a ``DiGraph`` with vertices `0,\dots,n-1`, and ``i``, ``j``</span>
+<span class="sd">    are expected to be vertices of `G`. Outputs an isomorphic ``DiGraph``, where the names of the vertices</span>
+<span class="sd">    `i` and `j` have been exchanged.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">        - ``G`` -- ``DiGraph``</span>
+<span class="sd">        </span>
+<span class="sd">        - ``i`` -- integer</span>
+<span class="sd">        </span>
+<span class="sd">        - ``j`` -- integer</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">        - ``DiGraph``</span>
+
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.about_automata import exchange_labels</span>
+<span class="sd">        sage: G = DiGraph([[0,1,2,3,4],[(0,0,1), (0,1,2), (0,4,3), (1,0,2), (1,2,1), (1,2,3), (2,3,2), (2,3,3), (4,3,1)]], format=&#39;vertices_and_edges&#39;, loops=True, multiedges=True)</span>
+<span class="sd">        sage: G = exchange_labels(G,0,3)</span>
+<span class="sd">        sage: G</span>
+<span class="sd">        Looped multi-digraph on 5 vertices</span>
+<span class="sd">        </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">j</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">G</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="n">j</span><span class="p">)</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="n">j</span><span class="p">)</span>
+    <span class="n">R</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">u</span><span class="p">))</span> <span class="o">+</span> <span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">+</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">u</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span><span class="n">v</span><span class="p">))</span> <span class="o">+</span> <span class="p">[</span><span class="n">u</span><span class="p">]</span> <span class="o">+</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">v</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span><span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">())))</span>
+    <span class="k">return</span> <span class="n">relabeling</span><span class="p">(</span><span class="n">G</span><span class="p">,</span><span class="n">R</span><span class="p">)</span></div>
+    
+
+<div class="viewcode-block" id="normalize_vertex_names"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.normalize_vertex_names">[docs]</a><span class="k">def</span> <span class="nf">normalize_vertex_names</span><span class="p">(</span><span class="n">G</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Rename the vertices of this ``DiGraph`` so they are of the form `[0..n-1]`.</span>
+<span class="sd">    </span>
+<span class="sd">    ``G`` is expected to be a ``DiGraph`` with vertex set a set of integers (or at least</span>
+<span class="sd">    sortable elements). The output ``DiGraph`` is isomorphic to ``G``, with vertices labeled</span>
+<span class="sd">    `[0..n-1]`, where the new vertex names respect the original order on vertex identifiers.</span>
+<span class="sd">            </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">        - ``G`` -- ``DiGraph``</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">        - ``DiGraph``</span>
+
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.about_automata import normalize_vertex_names</span>
+<span class="sd">        sage: G = DiGraph([[1,3,7,10,11],[(1,1,1), (1,3,2), (1,11,3), (3,1,2), (3,7,1), (3,7,3), (7,10,2), (7,10,3), (11,10,1)]], format=&#39;vertices_and_edges&#39;, loops=True, multiedges=True)</span>
+<span class="sd">        sage: GG = normalize_vertex_names(G)</span>
+<span class="sd">        sage: GG.vertices()</span>
+<span class="sd">        [0, 1, 2, 3, 4]</span>
+<span class="sd">        </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">V</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">()</span>
+    <span class="n">V</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+    <span class="n">D</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">p</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">V</span><span class="p">):</span>
+        <span class="n">D</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="o">=</span> <span class="n">i</span>
+    <span class="n">newedgelist</span> <span class="o">=</span> <span class="p">[(</span><span class="n">D</span><span class="p">[</span><span class="n">p</span><span class="p">],</span><span class="n">D</span><span class="p">[</span><span class="n">q</span><span class="p">],</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="n">q</span><span class="p">,</span><span class="n">i</span><span class="p">)</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">()]</span>
+    <span class="k">return</span> <span class="n">DiGraph</span><span class="p">([</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">V</span><span class="p">)),</span><span class="n">newedgelist</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;vertices_and_edges&#39;</span><span class="p">,</span> <span class="n">loops</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">multiedges</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+
+
+<span class="c1">################################</span>
+<span class="c1">### pruning, cyclically reducing</span>
+<span class="c1">################################</span>
+
+<div class="viewcode-block" id="pruning"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.pruning">[docs]</a><span class="k">def</span> <span class="nf">pruning</span><span class="p">(</span><span class="n">G</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Prune a ``DiGraph``, by iteratively removing degree 1 vertices other than the base vertex (vertex 0).</span>
+<span class="sd">    </span>
+<span class="sd">    ``G`` is expected to be a ``DiGraph`` with numerical edge labels, with vertex set of</span>
+<span class="sd">    the form `[0..n]`. The output is another ``DiGraph``, obtained from `G` by iteratively</span>
+<span class="sd">    removing the degree 1 vertices other than vertex 0 -- and relabeling the vertices other than 0</span>
+<span class="sd">    so that the vertex set is of the form `[0..m]`.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">        - ``G`` -- ``DiGraph``</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">        - ``DiGraph``</span>
+
+<span class="sd">    EXAMPLES ::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.about_automata import bouquet, pruning</span>
+<span class="sd">        sage: from stallings_graphs.about_folding import NT_fold</span>
+<span class="sd">        sage: L = [[2,1,-2,2,1,-2], [2,3,1,-3,3,1,-2]]</span>
+<span class="sd">        sage: G = bouquet(L)</span>
+<span class="sd">        sage: GG = NT_fold(G)</span>
+<span class="sd">        sage: GG</span>
+<span class="sd">        Looped multi-digraph on 5 vertices</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: GGG = pruning(GG)</span>
+<span class="sd">        sage: GGG</span>
+<span class="sd">        Looped multi-digraph on 3 vertices</span>
+<span class="sd">    </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="kn">from</span> <span class="nn">stallings_graphs.about_bases</span> <span class="kn">import</span> <span class="n">spanning_tree_and_paths</span>
+    <span class="n">T</span><span class="p">,</span><span class="n">list_of_leaves</span><span class="p">,</span><span class="n">D</span> <span class="o">=</span> <span class="n">spanning_tree_and_paths</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">root</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">())</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">while</span> <span class="n">list_of_leaves</span><span class="p">:</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="n">list_of_leaves</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+<span class="c1">#            if len(G.neighbors_in(v)) + len(G.neighbors_out(v)) == 1:</span>
+            <span class="k">if</span> <span class="n">G</span><span class="o">.</span><span class="n">in_degree</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">+</span> <span class="n">G</span><span class="o">.</span><span class="n">out_degree</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">w</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">neighbors</span><span class="p">(</span><span class="n">v</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="n">G</span><span class="o">.</span><span class="n">delete_vertex</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+                <span class="n">T</span><span class="o">.</span><span class="n">delete_vertex</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">w</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">T</span><span class="o">.</span><span class="n">in_degree</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">+</span> <span class="n">T</span><span class="o">.</span><span class="n">out_degree</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">list_of_leaves</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+    <span class="n">GG</span> <span class="o">=</span> <span class="n">normalize_vertex_names</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">GG</span></div>
+        
+<div class="viewcode-block" id="cyclic_reduction"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.cyclic_reduction">[docs]</a><span class="k">def</span> <span class="nf">cyclic_reduction</span><span class="p">(</span><span class="n">G</span><span class="p">,</span><span class="n">trace</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return the cyclic reduction of this ``DiGraph``.</span>
+<span class="sd">    </span>
+<span class="sd">    ``G`` is expected to be a ``DiGraph`` with numerical edge labels and vertex set of the</span>
+<span class="sd">    form `[0..n]`.</span>
+<span class="sd">    The cyclic reduction is obtained by iteratively deleting vertices of degree 1 (including the</span>
+<span class="sd">    base vertex -- that is the difference with the ``prune`` method). Its vertex set is</span>
+<span class="sd">    normalized to be of the form `[0..m]`. Note that the vertex labeled `0` in the cyclic</span>
+<span class="sd">    reduction need not be the same as in the ``G`` (but it will be the same if the base vertex</span>
+<span class="sd">    of `G` belongs to the cyclic reduction). If ``trace`` is set to ``True``, the output includes,</span>
+<span class="sd">    in addition to the cyclic reduction of ``G``, the Word which labels the </span>
+<span class="sd">    shortest path from vertex 0 to a vertex that is preserved in the algorithm. </span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+<span class="sd">    </span>
+<span class="sd">    - ``G``-- ``DiGraph``</span>
+<span class="sd">    </span>
+<span class="sd">    - ``trace``-- boolean</span>
+<span class="sd">      </span>
+<span class="sd">    OUTPUT: </span>
+<span class="sd">    </span>
+<span class="sd">    - a ``Digraph`` if ``trace`` is set to ``False``; and a pair ``(GG, w)`` of a ``DiGraph``</span>
+<span class="sd">      and a ``Word`` otherwise.</span>
+<span class="sd">    </span>
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">        sage: from stallings_graphs.about_automata import cyclic_reduction, pruning, normalize_vertex_names</span>
+<span class="sd">        sage: L = [&#39;ababA&#39;, &#39;aBabbabA&#39;, &#39;aababABAA&#39;]</span>
+<span class="sd">        sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">        sage: G = H.stallings_graph()</span>
+<span class="sd">        sage: G</span>
+<span class="sd">        Looped multi-digraph on 6 vertices</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: G2 = cyclic_reduction(G)</span>
+<span class="sd">        sage: G2</span>
+<span class="sd">        Looped multi-digraph on 5 vertices</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: G2,w = cyclic_reduction(G,trace=True)</span>
+<span class="sd">        sage: w</span>
+<span class="sd">        word: 1</span>
+<span class="sd">        </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">())</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">GG</span> <span class="o">=</span> <span class="n">pruning</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+        <span class="n">extremity</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">()</span>
+        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">GG</span><span class="o">.</span><span class="n">neighbors_in</span><span class="p">(</span><span class="n">extremity</span><span class="p">))</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">GG</span><span class="o">.</span><span class="n">neighbors_out</span><span class="p">(</span><span class="n">extremity</span><span class="p">))</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">vv</span> <span class="o">=</span> <span class="n">GG</span><span class="o">.</span><span class="n">neighbors</span><span class="p">(</span><span class="n">extremity</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">vv</span> <span class="ow">in</span> <span class="n">GG</span><span class="o">.</span><span class="n">neighbors_in</span><span class="p">(</span><span class="n">extremity</span><span class="p">):</span>
+                <span class="n">a</span> <span class="o">=</span> <span class="n">GG</span><span class="o">.</span><span class="n">edge_label</span><span class="p">(</span><span class="n">vv</span><span class="p">,</span><span class="n">extremity</span><span class="p">)</span>
+                <span class="n">ww</span> <span class="o">=</span> <span class="n">group_inverse</span><span class="p">(</span><span class="n">Word</span><span class="p">(</span><span class="n">a</span><span class="p">))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">a</span> <span class="o">=</span> <span class="n">GG</span><span class="o">.</span><span class="n">edge_label</span><span class="p">(</span><span class="n">extremity</span><span class="p">,</span><span class="n">vv</span><span class="p">)</span>
+                <span class="n">ww</span> <span class="o">=</span> <span class="n">Word</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+            <span class="n">GG</span><span class="o">.</span><span class="n">delete_vertex</span><span class="p">(</span><span class="n">extremity</span><span class="p">)</span>
+            <span class="n">extremity</span> <span class="o">=</span> <span class="n">vv</span>
+            <span class="n">w</span> <span class="o">=</span> <span class="n">w</span> <span class="o">+</span> <span class="n">ww</span>
+    <span class="n">GGG</span> <span class="o">=</span> <span class="n">normalize_vertex_names</span><span class="p">(</span><span class="n">GG</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">GGG</span><span class="p">,</span><span class="n">w</span><span class="p">)</span> <span class="k">if</span> <span class="n">trace</span> <span class="k">else</span> <span class="n">GGG</span></div>
+
+
+<span class="c1">###############################</span>
+<span class="c1">### Operations: fibered product</span>
+<span class="c1">###############################</span>
+
+<div class="viewcode-block" id="fibered_product"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.fibered_product">[docs]</a><span class="k">def</span> <span class="nf">fibered_product</span><span class="p">(</span><span class="n">G1</span><span class="p">,</span><span class="n">G2</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Compute the fibered product (a.k.a. direct product) of two edge-labeled graphs.</span>
+<span class="sd">    </span>
+<span class="sd">    ``G1`` and ``G2`` are assumed to be of class ``DiGraph``, with edges labeled by positive integers.</span>
+<span class="sd">    Their fibered product is the ``DiGraph`` whose vertex set is the Cartesian product of the sets of</span>
+<span class="sd">    vertices of ``G1`` and ``G2`` and whose edges are as follows:</span>
+<span class="sd">    there is an `a`-labeled edge from `(u_1,u_2)` to `(v_1,v_2)` if and only if ``G1`` has an</span>
+<span class="sd">    `a`-labeled edge from `u_1` to `v_1` and ``G2`` has an `a`-labeled edge from `u_2` to `v_2`.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">        - ``G1`` -- ``DiGraph``</span>
+
+<span class="sd">        - ``G2`` -- ``DiGraph``</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">        - ``DiGraph``</span>
+
+<span class="sd">    EXAMPLES ::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.about_automata import fibered_product</span>
+<span class="sd">        sage: V1 = range(3)</span>
+<span class="sd">        sage: E1 = [(i,j,abs(i-j)) for i in V1 for j in V1]</span>
+<span class="sd">        sage: G1 = DiGraph([V1,E1], format=&#39;vertices_and_edges&#39;, loops=True, multiedges=True)</span>
+<span class="sd">        sage: V2 = range(3)</span>
+<span class="sd">        sage: E2 = [(i,j,abs(i-j+1)) for i in V2 for j in V2]</span>
+<span class="sd">        sage: G2 = DiGraph([V2,E2], format=&#39;vertices_and_edges&#39;, loops=True, multiedges=True)</span>
+<span class="sd">        sage: G12 = fibered_product(G1,G2)</span>
+<span class="sd">        sage: G12.vertices()</span>
+<span class="sd">        [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2)]</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: len(G12.edges())</span>
+<span class="sd">        26</span>
+<span class="sd">    </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">G1</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+        <span class="n">r1</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">G1</span><span class="o">.</span><span class="n">edge_labels</span><span class="p">())</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">r1</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">if</span> <span class="n">G2</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+        <span class="n">r2</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">G2</span><span class="o">.</span><span class="n">edge_labels</span><span class="p">())</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">r2</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">vertices</span> <span class="o">=</span> <span class="p">[(</span><span class="n">u1</span><span class="p">,</span><span class="n">u2</span><span class="p">)</span> <span class="k">for</span> <span class="n">u1</span> <span class="ow">in</span> <span class="n">G1</span><span class="o">.</span><span class="n">vertices</span><span class="p">()</span> <span class="k">for</span> <span class="n">u2</span> <span class="ow">in</span> <span class="n">G2</span><span class="o">.</span><span class="n">vertices</span><span class="p">()]</span>
+    <span class="n">edges</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="p">(</span><span class="n">u1</span><span class="p">,</span><span class="n">v1</span><span class="p">,</span><span class="n">i</span><span class="p">)</span> <span class="ow">in</span> <span class="n">G1</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+        <span class="k">for</span>  <span class="p">(</span><span class="n">u2</span><span class="p">,</span><span class="n">v2</span><span class="p">,</span><span class="n">j</span><span class="p">)</span> <span class="ow">in</span> <span class="n">G2</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">j</span><span class="p">:</span>
+                <span class="n">edges</span><span class="o">.</span><span class="n">append</span><span class="p">(((</span><span class="n">u1</span><span class="p">,</span><span class="n">u2</span><span class="p">),(</span><span class="n">v1</span><span class="p">,</span><span class="n">v2</span><span class="p">),</span><span class="n">i</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">DiGraph</span><span class="p">([</span><span class="n">vertices</span><span class="p">,</span><span class="n">edges</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;vertices_and_edges&#39;</span><span class="p">,</span> <span class="n">loops</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">multiedges</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+<span class="c1">############################</span>
+<span class="c1">### Displaying an automaton</span>
+<span class="c1">############################</span>
+
+<div class="viewcode-block" id="prepare4visualization_graph"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.prepare4visualization_graph">[docs]</a><span class="k">def</span> <span class="nf">prepare4visualization_graph</span><span class="p">(</span><span class="n">G</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">,</span><span class="n">visu_tool</span><span class="o">=</span><span class="s1">&#39;tikz&#39;</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return a ``DiGraph`` ready for visualization, with good-looking edge labels.</span>
+<span class="sd">    </span>
+<span class="sd">    ``G`` is expected to be a ``DiGraph`` with numerical edge labels. The value of</span>
+<span class="sd">    ``alphabet_type`` decides whether these labels will appear as `a_1,...,a_r`</span>
+<span class="sd">    (``alphabet_type=&#39;123&#39;``) or as `a,b,c,...,z` (``alphabet_type=&#39;abc&#39;``)`. The argument</span>
+<span class="sd">    ``visu_tool`` prepares the usage of the ``plot`` method for graphs (``visu_tool=&#39;plot&#39;``) or of Sébastien Labbé&#39;s</span>
+<span class="sd">    ``TikzPicture`` method (``visu_tool=&#39;tikz&#39;``). </span>
+<span class="sd">        </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">        - ``G`` -- ``DiGraph``</span>
+
+<span class="sd">        - ``alphabet_type`` -- string, which can be either ``&#39;abc&#39;`` or ``&#39;123&#39;``</span>
+
+<span class="sd">        - ``visu_tool`` -- string, which can be either ``&#39;plot&#39;`` or ``&#39;tikz&#39;``</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">        - ``DiGraph``</span>
+
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.about_automata import prepare4visualization_graph, bouquet, show_rooted_graph</span>
+<span class="sd">        sage: from stallings_graphs.about_folding import NT_fold</span>
+<span class="sd">        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]</span>
+<span class="sd">        sage: G = bouquet(L)</span>
+<span class="sd">        sage: GG = NT_fold(G)</span>
+<span class="sd">        sage: GGG = prepare4visualization_graph(GG,alphabet_type=&#39;abc&#39;,visu_tool=&#39;plot&#39;)</span>
+<span class="sd">        sage: show_rooted_graph(GGG,0)</span>
+<span class="sd">        Graphics object consisting of 41 graphics primitives</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: GGG = prepare4visualization_graph(GG,alphabet_type=&#39;abc&#39;,visu_tool=&#39;tikz&#39;)</span>
+<span class="sd">        sage: from slabbe import TikzPicture</span>
+<span class="sd">        sage: t = TikzPicture.from_graph(GGG, merge_multiedges=False, edge_labels=True, color_by_label=False, prog=&#39;dot&#39;)</span>
+<span class="sd">        sage: t.tex()         # not tested</span>
+<span class="sd">        sage: t.pdf()         # not tested</span>
+<span class="sd">        sage: t.png()         # not tested</span>
+<span class="sd">    </span>
+<span class="sd">    TESTS:</span>
+
+<span class="sd">    Dear User, we made sure that production of images works::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: _ = t.tex()</span>
+<span class="sd">        sage: _ = t.pdf(view=False)</span>
+<span class="sd">        sage: _ = t.png(view=False)</span>
+<span class="sd">    </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;123&#39;</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">visu_tool</span> <span class="o">==</span> <span class="s1">&#39;plot&#39;</span><span class="p">:</span>
+            <span class="n">edges</span> <span class="o">=</span> <span class="p">[(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="s1">&#39;$a_</span><span class="si">{}</span><span class="s1">$&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">c</span><span class="p">))</span> <span class="k">for</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">c</span><span class="p">)</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">()]</span>
+        <span class="k">elif</span> <span class="n">visu_tool</span> <span class="o">==</span> <span class="s1">&#39;tikz&#39;</span><span class="p">:</span>
+            <span class="n">edges</span> <span class="o">=</span> <span class="p">[(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">LatexExpr</span><span class="p">(</span><span class="s1">&#39;a_</span><span class="si">{}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">c</span><span class="p">)))</span> <span class="k">for</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">c</span><span class="p">)</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">()]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the 3rd argument must be &quot;plot&quot; or &quot;tikz&quot;&#39;</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;abc&#39;</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">visu_tool</span> <span class="o">==</span> <span class="s1">&#39;plot&#39;</span><span class="p">:</span>
+            <span class="n">edges</span> <span class="o">=</span> <span class="p">[(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">translate_numeric_to_character</span><span class="p">(</span><span class="n">c</span><span class="p">))</span> <span class="k">for</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">c</span><span class="p">)</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">()]</span>
+        <span class="k">elif</span> <span class="n">visu_tool</span> <span class="o">==</span> <span class="s1">&#39;tikz&#39;</span><span class="p">:</span>
+            <span class="n">edges</span> <span class="o">=</span> <span class="p">[(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">LatexExpr</span><span class="p">(</span><span class="n">translate_numeric_to_character</span><span class="p">(</span><span class="n">c</span><span class="p">)))</span> <span class="k">for</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">c</span><span class="p">)</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">()]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the 3rd argument must be &quot;plot&quot; or &quot;tikz&quot;&#39;</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the 2rd argument must be &quot;123&quot; or &quot;abc&quot;&#39;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">DiGraph</span><span class="p">([</span><span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">(),</span><span class="n">edges</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;vertices_and_edges&#39;</span><span class="p">,</span> <span class="n">loops</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">multiedges</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+<div class="viewcode-block" id="show_rooted_graph"><a class="viewcode-back" href="../../about_automata.html#stallings_graphs.about_automata.show_rooted_graph">[docs]</a><span class="k">def</span> <span class="nf">show_rooted_graph</span><span class="p">(</span><span class="n">G</span><span class="p">,</span><span class="n">base_vertex</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Show this rooted ``DiGraph``, emphasizing its base vertex, using the ``graph.plot`` method.</span>
+<span class="sd">    </span>
+<span class="sd">    ``G`` is expected to be a ``DiGraph`` with at least one vertex, with a distinguished</span>
+<span class="sd">    ``base_vertex``. The ``graph.plot`` function is used to show ``G``.</span>
+<span class="sd">    The declared ``base_vertex`` is colored green, the other vertices are colored white.</span>
+<span class="sd">        </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">        - ``G`` -- ``DiGraph``</span>
+
+<span class="sd">        - ``base_vertex`` -- an object which is a vertex of ``G``</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">        - A ``graphics`` object</span>
+
+<span class="sd">    EXAMPLES ::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.about_automata import prepare4visualization_graph, bouquet, show_rooted_graph</span>
+<span class="sd">        sage: from stallings_graphs.about_folding import NT_fold</span>
+<span class="sd">        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]</span>
+<span class="sd">        sage: G = bouquet(L)</span>
+<span class="sd">        sage: GG = NT_fold(G)</span>
+<span class="sd">        sage: show_rooted_graph(GG, base_vertex=0)</span>
+<span class="sd">        Graphics object consisting of 41 graphics primitives</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">V</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">vertices</span><span class="p">()</span>
+    <span class="n">V</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">base_vertex</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">G</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">vertex_colors</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;green&quot;</span> <span class="p">:</span> <span class="p">[</span><span class="n">base_vertex</span><span class="p">],</span> <span class="s2">&quot;white&quot;</span> <span class="p">:</span> <span class="n">V</span><span class="p">},</span> <span class="n">edge_labels</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">spring</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span></div>
+
+
+
+
+</pre></div>
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../index.html">stallings_graphs</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../finitely_generated_subgroup.html">The class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_words.html">Ancillary functions about words</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_automata.html">Ancillary functions about automata</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_folding.html">The folding algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_bases.html">Ancillary functions about bases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_TC_morphisms.html">About morphisms between free groups: connecting with the <code class="docutils literal notranslate"><span class="pre">train_track</span></code> package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_free_factors.html">Ancillary functions about free factors</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../partial_injections.html">The class <code class="docutils literal notranslate"><span class="pre">PartialInjection</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../partial_injections_misc.html">Ancillary functions about partial injections</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../index.html">Module code</a><ul>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3>Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" />
+      <input type="submit" value="Go" />
+      <input type="hidden" name="check_keywords" value="yes" />
+      <input type="hidden" name="area" value="default" />
+    </form>
+    </div>
+</div>
+<script type="text/javascript">$('#searchbox').show(0);</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2019, Pascal Weil.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 1.8.5</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.12</a>
+      
+    </div>
+
+    
+
+    
+  </body>
+</html>

@@ -1,0 +1,855 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Ancillary functions about words &#8212; stallings_graphs 0.2 documentation</title>
+    <link rel="stylesheet" href="_static/alabaster.css" type="text/css" />
+    <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+    <script type="text/javascript" id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
+    <script type="text/javascript" src="_static/jquery.js"></script>
+    <script type="text/javascript" src="_static/underscore.js"></script>
+    <script type="text/javascript" src="_static/doctools.js"></script>
+    <script type="text/javascript" src="_static/language_data.js"></script>
+    <script async="async" type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Ancillary functions about automata" href="about_automata.html" />
+    <link rel="prev" title="The class FinitelyGeneratedSubgroup" href="finitely_generated_subgroup.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <div class="section" id="module-stallings_graphs.about_words">
+<span id="ancillary-functions-about-words"></span><h1>Ancillary functions about words<a class="headerlink" href="#module-stallings_graphs.about_words" title="Permalink to this headline">¶</a></h1>
+<p>The methods for the class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code> use a number of ancillary functions. These are the functions which deal with words (actually, objects of class <code class="docutils literal notranslate"><span class="pre">Word</span></code>) in the context of group theory.</p>
+<p>A word is a string of characters from either a numerical or an alphabetical set
+of letters: <code class="docutils literal notranslate"><span class="pre">alphabet_type='123'</span></code> or <code class="docutils literal notranslate"><span class="pre">'abc'</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">alphabet_type='123'</span></code>: The positive letters form an interval <span class="math notranslate nohighlight">\([1,r]\)</span>. Their inverses (a.k.a.
+negative letters) are the corresponding negative integers. The symmetrized
+alphabet is the union of positive and negative letters (zero is NOT a letter).
+The <span class="math notranslate nohighlight">\(\textit{rank}\)</span> of a word is the maximal absolute value of a letter occurring in the word.
+When represented in a (say LaTeX) file (<code class="docutils literal notranslate"><span class="pre">.tex</span></code>, <code class="docutils literal notranslate"><span class="pre">.pdf</span></code>), the letters are written
+<span class="math notranslate nohighlight">\(a_i\)</span>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">alphabet_type='abc'</span></code>: positive letters are lower case (at most 26 letters, <span class="math notranslate nohighlight">\(a\)</span>:<span class="math notranslate nohighlight">\(z\)</span>)
+and their inverses are the corresponding upper case letters (<span class="math notranslate nohighlight">\(A\)</span>:<span class="math notranslate nohighlight">\(Z\)</span>).</p>
+<p>We have functions to:</p>
+<ul class="simple">
+<li>translate a word or a list of words from one <code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code> to the other</li>
+<li>test whether a word of <code class="docutils literal notranslate"><span class="pre">alphabet_type</span> <span class="pre">'123'</span></code> is (freely) reduced or cyclically reduced</li>
+<li>freely reduce a word of <code class="docutils literal notranslate"><span class="pre">alphabet_type</span> <span class="pre">'123'</span></code></li>
+<li>computes the cyclic reduction of a word of <code class="docutils literal notranslate"><span class="pre">alphabet_type</span> <span class="pre">'123'</span></code></li>
+<li>produce a random word of <code class="docutils literal notranslate"><span class="pre">alphabet_type</span> <span class="pre">'123'</span></code> of given length on an alphabet of given rank (given a positive integer <span class="math notranslate nohighlight">\(r\)</span>).</li>
+</ul>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">group_inverse</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">(</span><span class="s1">&#39;aBabbaBA&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">group_inverse</span><span class="p">(</span><span class="n">w</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="n">word</span><span class="p">:</span> <span class="n">abABBAbA</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">free_group_reduction</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">free_group_reduction</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="n">word</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">random_reduced_word</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">random_reduced_word</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span>   <span class="c1">#random</span>
+<span class="n">Word</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>AUTHOR:</p>
+<ul class="simple">
+<li>Pascal WEIL, CNRS, Univ. Bordeaux, LaBRI &lt;<a class="reference external" href="mailto:pascal&#46;weil&#37;&#52;&#48;cnrs&#46;fr">pascal<span>&#46;</span>weil<span>&#64;</span>cnrs<span>&#46;</span>fr</a>&gt; (2018-06-09): initial version.</li>
+</ul>
+<dl class="function">
+<dt id="stallings_graphs.about_words.alphabetic_inverse">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">alphabetic_inverse</code><span class="sig-paren">(</span><em>x</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#alphabetic_inverse"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.alphabetic_inverse" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the inverse of an alphabetic letter.</p>
+<p><span class="math notranslate nohighlight">\(x\)</span> is expected to be a character in <span class="math notranslate nohighlight">\(a\)</span>:<span class="math notranslate nohighlight">\(z\)</span> or <span class="math notranslate nohighlight">\(A\)</span>:<span class="math notranslate nohighlight">\(Z\)</span>. Taking the inverse toggles between
+upper and lower case letters.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">x</span></code> – character</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>character</li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">alphabetic_inverse</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">alphabetic_inverse</span><span class="p">(</span><span class="s1">&#39;b&#39;</span><span class="p">)</span>
+<span class="s1">&#39;B&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">alphabetic_inverse</span><span class="p">(</span><span class="s1">&#39;D&#39;</span><span class="p">)</span>
+<span class="s1">&#39;d&#39;</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.cyclic_reduction_of_a_word">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">cyclic_reduction_of_a_word</code><span class="sig-paren">(</span><em>u</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#cyclic_reduction_of_a_word"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.cyclic_reduction_of_a_word" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the elements of the cyclically reduced decomposition of this word.</p>
+<p><span class="math notranslate nohighlight">\(u\)</span> is expected to be a <code class="docutils literal notranslate"><span class="pre">Word</span></code> on a numerical alphabet. The cyclically reduced
+decomposition of <span class="math notranslate nohighlight">\(u\)</span> is the pair of <code class="docutils literal notranslate"><span class="pre">Words</span></code> <span class="math notranslate nohighlight">\((v,w)\)</span> such that <span class="math notranslate nohighlight">\(v\)</span> is cyclically reduced,
+and <span class="math notranslate nohighlight">\(u = w^{-1}vw\)</span>.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">w</span></code> – <code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">check</span></code> – boolean</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>pair of objects of class <code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">cyclic_reduction_of_a_word</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">u</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">cyclic_reduction_of_a_word</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="p">(</span><span class="n">word</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">u</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">cyclic_reduction_of_a_word</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="p">(</span><span class="n">word</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">u</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">cyclic_reduction_of_a_word</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="p">(</span><span class="n">word</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">u</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">cyclic_reduction_of_a_word</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="p">(</span><span class="n">word</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">u</span> <span class="o">=</span> <span class="n">Word</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">cyclic_reduction_of_a_word</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="p">(</span><span class="n">word</span><span class="p">:</span> <span class="p">,</span> <span class="n">word</span><span class="p">:</span> <span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.free_group_reduction">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">free_group_reduction</code><span class="sig-paren">(</span><em>w</em>, <em>check=False</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#free_group_reduction"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.free_group_reduction" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the reduced word that is equivalent to this word.</p>
+<p><span class="math notranslate nohighlight">\(w\)</span> is expected to be a <code class="docutils literal notranslate"><span class="pre">Word</span></code> on a numerical alphabet. The option <code class="docutils literal notranslate"><span class="pre">check</span> <span class="pre">=</span> <span class="pre">True</span></code>
+verifies that this is the case. The reduced word equivalent to a word <span class="math notranslate nohighlight">\(w\)</span> is obtained
+from <span class="math notranslate nohighlight">\(w\)</span> by repeatedly deleting pairs of consecutive letters which are mutually
+inverse.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">w</span></code> – <code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">check</span></code> – boolean</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">free_group_reduction</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">free_group_reduction</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="n">word</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span>
+</pre></div>
+</div>
+<p>ALGORITHM:</p>
+<p>This method implements the classical algorithm, based on the usage of a pushdown
+automaton.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.group_inverse">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">group_inverse</code><span class="sig-paren">(</span><em>w</em>, <em>alphabet_type='123'</em>, <em>check=False</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#group_inverse"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.group_inverse" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the (free group) inverse of a word.</p>
+<p><span class="math notranslate nohighlight">\(w\)</span> is expected to be a <code class="docutils literal notranslate"><span class="pre">Word</span></code> on a numerical or letter alphabet, depending on the value
+of <code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code>. Its inverse is obtained in reading <span class="math notranslate nohighlight">\(w\)</span> in reverse order and replacing
+each letter by its inverse. If <code class="docutils literal notranslate"><span class="pre">check</span></code> is set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, <code class="docutils literal notranslate"><span class="pre">is_valid_Word</span></code> is run on <span class="math notranslate nohighlight">\(w\)</span>.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">w</span></code> – <code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code> – string, which must be either <code class="docutils literal notranslate"><span class="pre">'abc'</span></code> or <code class="docutils literal notranslate"><span class="pre">'123'</span></code></li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">group_inverse</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">9</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">5</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">group_inverse</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="n">word</span><span class="p">:</span> <span class="o">-</span><span class="mi">5</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">9</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">group_inverse</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="n">word</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">group_inverse</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="n">word</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">group_inverse</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="n">word</span><span class="p">:</span> 
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.inverse_letter">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">inverse_letter</code><span class="sig-paren">(</span><em>i</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#inverse_letter"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.inverse_letter" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the inverse of this (numerical) letter.</p>
+<p><span class="math notranslate nohighlight">\(i\)</span> is expected to be a non-zero integer.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">i</span></code> – integer</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>integer</li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">inverse_letter</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">inverse_letter</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="o">-</span><span class="mi">3</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">inverse_letter</span><span class="p">(</span><span class="o">-</span><span class="mi">4</span><span class="p">)</span>
+<span class="mi">4</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.is_cyclically_reduced">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">is_cyclically_reduced</code><span class="sig-paren">(</span><em>w</em>, <em>check=False</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#is_cyclically_reduced"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.is_cyclically_reduced" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return whether this word is cyclically reduced.</p>
+<p><span class="math notranslate nohighlight">\(w\)</span> is expected to be a <code class="docutils literal notranslate"><span class="pre">Word</span></code> on a numerical alphabet. The option <code class="docutils literal notranslate"><span class="pre">check</span></code> verifies
+that it is the case. A word is cyclically reduced if it is reduced and its first and
+last letters are not mutually inverse.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">w</span></code> – <code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">check</span></code> – boolean</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>boolean</li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">is_cyclically_reduced</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">is_cyclically_reduced</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="kc">False</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">u</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">3</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">is_cyclically_reduced</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.is_reduced">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">is_reduced</code><span class="sig-paren">(</span><em>w</em>, <em>check=False</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#is_reduced"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.is_reduced" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return whether this word is a reduced.</p>
+<p><span class="math notranslate nohighlight">\(w\)</span> is expected to be a <code class="docutils literal notranslate"><span class="pre">Word</span></code> on a numerical alphabet. A word <span class="math notranslate nohighlight">\(w\)</span> is reduced (in the
+group-theoretic sense) if it does not contain consecutive letters which are
+mutually inverse. The option <code class="docutils literal notranslate"><span class="pre">check</span></code> verifies whether <span class="math notranslate nohighlight">\(w\)</span> is a valid Word.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">w</span></code> – <code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">check</span></code> – boolean</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>boolean</li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">is_reduced</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">is_reduced</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">u</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">is_reduced</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="kc">False</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.is_valid_Word">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">is_valid_Word</code><span class="sig-paren">(</span><em>w</em>, <em>alphabet_type='123'</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#is_valid_Word"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.is_valid_Word" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return whether a <code class="docutils literal notranslate"><span class="pre">Word</span></code> is valid, in the sense of having a consistent alphabet.</p>
+<p><span class="math notranslate nohighlight">\(w\)</span> is expected to be a <code class="docutils literal notranslate"><span class="pre">Word</span></code>. It is <span class="math notranslate nohighlight">\(\textit{valid}\)</span> if all its letters are non-zero integers
+if <code class="docutils literal notranslate"><span class="pre">alphabet_type='123'</span></code>; or are in <span class="math notranslate nohighlight">\(a\)</span>:<span class="math notranslate nohighlight">\(z\)</span> <span class="math notranslate nohighlight">\(+\)</span> <span class="math notranslate nohighlight">\(A\)</span>:<span class="math notranslate nohighlight">\(Z\)</span> if <code class="docutils literal notranslate"><span class="pre">alphabet_type='abc'</span></code>.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">w</span></code> – <code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code> – string, which must be either <code class="docutils literal notranslate"><span class="pre">'abc'</span></code> or <code class="docutils literal notranslate"><span class="pre">'123'</span></code></li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>boolean</li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">is_valid_Word</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">is_valid_Word</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">is_valid_Word</span><span class="p">(</span><span class="n">Word</span><span class="p">(</span><span class="s1">&#39;bABcac&#39;</span><span class="p">),</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">is_valid_Word</span><span class="p">(</span><span class="n">Word</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">]))</span>
+<span class="kc">False</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.is_valid_list_of_Words">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">is_valid_list_of_Words</code><span class="sig-paren">(</span><em>L</em>, <em>alphabet_type='123'</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#is_valid_list_of_Words"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.is_valid_list_of_Words" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return whether a list of <code class="docutils literal notranslate"><span class="pre">Words</span></code> is valid, in the sense of <code class="docutils literal notranslate"><span class="pre">is_valid_Word</span></code>.</p>
+<p><span class="math notranslate nohighlight">\(L\)</span> is expected to be a list of objects of class <code class="docutils literal notranslate"><span class="pre">Word</span></code>. It is valid if all its components satisfy
+<code class="docutils literal notranslate"><span class="pre">is_valid_Word</span></code>.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">L</span></code> – <code class="docutils literal notranslate"><span class="pre">List</span></code> of objects of the class <code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">alphabet_type</span></code> – string, which must be either <code class="docutils literal notranslate"><span class="pre">'abc'</span></code> or <code class="docutils literal notranslate"><span class="pre">'123'</span></code></li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>boolean</li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">is_valid_list_of_Words</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="n">Word</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">]),</span> <span class="n">Word</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">])]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">is_valid_list_of_Words</span><span class="p">(</span><span class="n">L</span><span class="p">)</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<dl class="docutils">
+<dt>::</dt>
+<dd>sage: L = [Word(‘bABcac’),’abcBA’,’baaCB’]
+sage: is_valid_list_of_Words(L, alphabet_type=’abc’)
+True</dd>
+</dl>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.negative_letters">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">negative_letters</code><span class="sig-paren">(</span><em>r</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#negative_letters"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.negative_letters" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the set of negative (numerical) letters up to <span class="math notranslate nohighlight">\(-r\)</span>.</p>
+<p><span class="math notranslate nohighlight">\(r\)</span> is expected to be positive.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">r</span></code> – integer</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>the list of integers from <span class="math notranslate nohighlight">\(-1\)</span> to <span class="math notranslate nohighlight">\(-r\)</span></li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">negative_letters</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">negative_letters</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="o">-</span><span class="mi">6</span><span class="p">]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.positive_alphabetic_content">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">positive_alphabetic_content</code><span class="sig-paren">(</span><em>w</em>, <em>check=False</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#positive_alphabetic_content"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.positive_alphabetic_content" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the set of positive letters which occur, or their inverse occurs in <span class="math notranslate nohighlight">\(w\)</span>.</p>
+<p><span class="math notranslate nohighlight">\(w\)</span> is expected to be a <code class="docutils literal notranslate"><span class="pre">Word</span></code> on a numerical alphabet. If <code class="docutils literal notranslate"><span class="pre">check</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>,
+<code class="docutils literal notranslate"><span class="pre">is_valid_Word(w,alphabet_type='123')</span></code> is run.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">w</span></code> – <code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">check</span></code> – Boolean</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>list of positive integers</li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">positive_alphabetic_content</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">positive_alphabetic_content</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">}</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">positive_alphabetic_content</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="nb">set</span><span class="p">()</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.positive_letters">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">positive_letters</code><span class="sig-paren">(</span><em>r</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#positive_letters"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.positive_letters" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the list of positive (numerical) letters up to <span class="math notranslate nohighlight">\(r\)</span>.</p>
+<p><span class="math notranslate nohighlight">\(r\)</span> is expected to be positive.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">r</span></code> – integer</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>list</li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">positive_letters</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">positive_letters</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.positive_value">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">positive_value</code><span class="sig-paren">(</span><em>i</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#positive_value"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.positive_value" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the positive value of a (numerical) letter.</p>
+<p><span class="math notranslate nohighlight">\(i\)</span> is expected to be a non-zero integer.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">i</span></code> – integer</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>integer</li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">positive_value</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">positive_value</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="mi">3</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">positive_value</span><span class="p">(</span><span class="o">-</span><span class="mi">4</span><span class="p">)</span>
+<span class="mi">4</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.random_letter">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">random_letter</code><span class="sig-paren">(</span><em>r</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#random_letter"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.random_letter" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return a random letter in the symmetric alphabet of this size.</p>
+<p><span class="math notranslate nohighlight">\(r\)</span> is expected to be a positive integer. The symmetric alphabet of size <span class="math notranslate nohighlight">\(r\)</span>
+is the set of non-zero integers between <span class="math notranslate nohighlight">\(-r\)</span> and <span class="math notranslate nohighlight">\(r\)</span>. The probability distribution is
+uniform.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">r</span></code> – integer</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>integer</li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">random_letter</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">random_letter</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>   <span class="c1"># random</span>
+<span class="mi">2</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.random_reduced_word">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">random_reduced_word</code><span class="sig-paren">(</span><em>n</em>, <em>r</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#random_reduced_word"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.random_reduced_word" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return a random reduced word of length <span class="math notranslate nohighlight">\(n\)</span> in the symmetric alphabet of size <span class="math notranslate nohighlight">\(r\)</span>.</p>
+<p><span class="math notranslate nohighlight">\(n\)</span> is expected to be a non-negative integer and <span class="math notranslate nohighlight">\(r\)</span> is expected to be a positive
+integer. A word is reduced if it does not contain consecutive letters which are mutually
+inverse. The probability distribution is uniform.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">n</span></code> – integer</li>
+<li><code class="docutils literal notranslate"><span class="pre">r</span></code> – integer</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">random_reduced_word</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">random_reduced_word</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">)</span>   <span class="c1"># random</span>
+<span class="n">Word</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.random_word">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">random_word</code><span class="sig-paren">(</span><em>n</em>, <em>r</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#random_word"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.random_word" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return a random word of length <span class="math notranslate nohighlight">\(n\)</span> in the symmetric alphabet of size <span class="math notranslate nohighlight">\(r\)</span>.</p>
+<p><span class="math notranslate nohighlight">\(n\)</span> is expected to be a non-negative integer and <span class="math notranslate nohighlight">\(r\)</span> is expected to be a positive
+integer. The word produced on the symmetric alphabet of size <span class="math notranslate nohighlight">\(r\)</span> is not necessarily
+reduced. The probability distribution is uniform.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">n</span></code> – integer</li>
+<li><code class="docutils literal notranslate"><span class="pre">r</span></code> – integer</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">random_word</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">random_word</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">)</span>   <span class="c1"># random</span>
+<span class="n">Word</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.rank">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">rank</code><span class="sig-paren">(</span><em>w</em>, <em>check=False</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#rank"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.rank" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the least rank of a free group containing this <code class="docutils literal notranslate"><span class="pre">Word</span></code>.</p>
+<p><span class="math notranslate nohighlight">\(w\)</span> is expected to be a <code class="docutils literal notranslate"><span class="pre">Word</span></code> on a numerical alphabet. The least rank of a free group
+containing <span class="math notranslate nohighlight">\(w\)</span> is the max of the positive values of its letters. If <code class="docutils literal notranslate"><span class="pre">check</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>,
+<code class="docutils literal notranslate"><span class="pre">is_valid_Word(w,alphabet_type='123')</span></code> is run.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">w</span></code> – <code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+<li><code class="docutils literal notranslate"><span class="pre">check</span></code> – boolean</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>integer</li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">rank</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="o">-</span><span class="mi">3</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">rank</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="mi">5</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">w</span> <span class="o">=</span> <span class="n">Word</span><span class="p">([])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">rank</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="mi">0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.symmetric_alphabet">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">symmetric_alphabet</code><span class="sig-paren">(</span><em>r</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#symmetric_alphabet"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.symmetric_alphabet" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the full symmetric (numerical) alphabet.</p>
+<p><span class="math notranslate nohighlight">\(r\)</span> is expected to be positive.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">r</span></code> – integer</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>the list of integers from <span class="math notranslate nohighlight">\(1\)</span> to <span class="math notranslate nohighlight">\(r\)</span> and from <span class="math notranslate nohighlight">\(-1\)</span> to <span class="math notranslate nohighlight">\(-r\)</span></li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">symmetric_alphabet</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">symmetric_alphabet</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="o">-</span><span class="mi">6</span><span class="p">]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.translate_alphabetic_Word_to_numeric">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">translate_alphabetic_Word_to_numeric</code><span class="sig-paren">(</span><em>w</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#translate_alphabetic_Word_to_numeric"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.translate_alphabetic_Word_to_numeric" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the numerical equivalent of a <code class="docutils literal notranslate"><span class="pre">Word</span></code> of <code class="docutils literal notranslate"><span class="pre">alphabet_type</span> <span class="pre">=</span> <span class="pre">'abc'</span></code>.</p>
+<p><span class="math notranslate nohighlight">\(w\)</span> is expected to be a <code class="docutils literal notranslate"><span class="pre">Word</span></code> on alphabet <span class="math notranslate nohighlight">\(a\)</span>:<span class="math notranslate nohighlight">\(z\)</span> <span class="math notranslate nohighlight">\(+\)</span> <span class="math notranslate nohighlight">\(A\)</span>:<span class="math notranslate nohighlight">\(Z\)</span>. The output is a <code class="docutils literal notranslate"><span class="pre">Word</span></code>
+on alphabet <span class="math notranslate nohighlight">\(\{\pm 1, ..., \pm 26\}\)</span>.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">w</span></code> – <code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">translate_alphabetic_Word_to_numeric</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">translate_alphabetic_Word_to_numeric</span><span class="p">(</span><span class="n">Word</span><span class="p">(</span><span class="s1">&#39;aBBaAc&#39;</span><span class="p">))</span>
+<span class="n">word</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">translate_alphabetic_Word_to_numeric</span><span class="p">(</span><span class="n">Word</span><span class="p">(</span><span class="s1">&#39;&#39;</span><span class="p">))</span>
+<span class="n">word</span><span class="p">:</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">translate_alphabetic_Word_to_numeric</span><span class="p">(</span><span class="n">Word</span><span class="p">([]))</span>
+<span class="n">word</span><span class="p">:</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.translate_character_to_numeric">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">translate_character_to_numeric</code><span class="sig-paren">(</span><em>x</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#translate_character_to_numeric"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.translate_character_to_numeric" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the numeric equivalent of a character in <span class="math notranslate nohighlight">\(a\)</span>:<span class="math notranslate nohighlight">\(z\)</span> or <span class="math notranslate nohighlight">\(A\)</span>:<span class="math notranslate nohighlight">\(Z\)</span>.</p>
+<p><span class="math notranslate nohighlight">\(x\)</span> is expected to be a character in <span class="math notranslate nohighlight">\(a\)</span>:<span class="math notranslate nohighlight">\(z\)</span> or <span class="math notranslate nohighlight">\(A\)</span>:<span class="math notranslate nohighlight">\(Z\)</span>. The numeric equivalent is
+1-26 for <span class="math notranslate nohighlight">\(a\)</span>:<span class="math notranslate nohighlight">\(z\)</span> and the opposite for <span class="math notranslate nohighlight">\(A\)</span>:<span class="math notranslate nohighlight">\(Z\)</span>.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">x</span></code> – character</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>integer</li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">translate_character_to_numeric</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">translate_character_to_numeric</span><span class="p">(</span><span class="s1">&#39;b&#39;</span><span class="p">)</span>
+<span class="mi">2</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">translate_character_to_numeric</span><span class="p">(</span><span class="s1">&#39;D&#39;</span><span class="p">)</span>
+<span class="o">-</span><span class="mi">4</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.translate_numeric_Word_to_alphabetic">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">translate_numeric_Word_to_alphabetic</code><span class="sig-paren">(</span><em>w</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#translate_numeric_Word_to_alphabetic"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.translate_numeric_Word_to_alphabetic" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the alphabetic equivalent of a numeric word.</p>
+<p><span class="math notranslate nohighlight">\(w\)</span> is expected to be a <code class="docutils literal notranslate"><span class="pre">Word</span></code> on a numerical alphabet <span class="math notranslate nohighlight">\(\{\pm 1, \dots, \pm 26\}\)</span>. The output
+is a <code class="docutils literal notranslate"><span class="pre">Word</span></code> on alphabet  <span class="math notranslate nohighlight">\(a\)</span>:<span class="math notranslate nohighlight">\(z\)</span> <span class="math notranslate nohighlight">\(+\)</span> <span class="math notranslate nohighlight">\(A\)</span>:<span class="math notranslate nohighlight">\(Z\)</span>.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">w</span></code> – <code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">Word</span></code></li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">translate_numeric_Word_to_alphabetic</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">translate_numeric_Word_to_alphabetic</span><span class="p">(</span><span class="n">Word</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">]))</span>
+<span class="n">word</span><span class="p">:</span> <span class="n">bABcac</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="stallings_graphs.about_words.translate_numeric_to_character">
+<code class="descclassname">stallings_graphs.about_words.</code><code class="descname">translate_numeric_to_character</code><span class="sig-paren">(</span><em>x</em><span class="sig-paren">)</span><a class="reference internal" href="_modules/stallings_graphs/about_words.html#translate_numeric_to_character"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#stallings_graphs.about_words.translate_numeric_to_character" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the character equivalent of a numerical letter.</p>
+<p><span class="math notranslate nohighlight">\(x\)</span> is expected to be a non-zero integer in the interval <span class="math notranslate nohighlight">\([-26;26]\)</span>. A
+ValueError is raised otherwise. The numeric equivalent is a lower case character
+if <span class="math notranslate nohighlight">\(x &gt; 0\)</span> and an upper case character otherwise.</p>
+<p>INPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="docutils literal notranslate"><span class="pre">x</span></code> – integer</li>
+</ul>
+</div></blockquote>
+<p>OUTPUT:</p>
+<blockquote>
+<div><ul class="simple">
+<li>character</li>
+</ul>
+</div></blockquote>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">translate_numeric_to_character</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">translate_numeric_to_character</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span>
+<span class="s1">&#39;p&#39;</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">translate_numeric_to_character</span><span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">)</span>
+<span class="s1">&#39;J&#39;</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</div>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">stallings_graphs</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="finitely_generated_subgroup.html">The class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Ancillary functions about words</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_automata.html">Ancillary functions about automata</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_folding.html">The folding algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_bases.html">Ancillary functions about bases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_TC_morphisms.html">About morphisms between free groups: connecting with the <code class="docutils literal notranslate"><span class="pre">train_track</span></code> package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_free_factors.html">Ancillary functions about free factors</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="partial_injections.html">The class <code class="docutils literal notranslate"><span class="pre">PartialInjection</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="partial_injections_misc.html">Ancillary functions about partial injections</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="finitely_generated_subgroup.html" title="previous chapter">The class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></a></li>
+      <li>Next: <a href="about_automata.html" title="next chapter">Ancillary functions about automata</a></li>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3>Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" />
+      <input type="submit" value="Go" />
+      <input type="hidden" name="check_keywords" value="yes" />
+      <input type="hidden" name="area" value="default" />
+    </form>
+    </div>
+</div>
+<script type="text/javascript">$('#searchbox').show(0);</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2019, Pascal Weil.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 1.8.5</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.12</a>
+      
+      |
+      <a href="_sources/about_words.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

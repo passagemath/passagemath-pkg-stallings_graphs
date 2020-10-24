@@ -1,0 +1,468 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>stallings_graphs.about_bases &#8212; stallings_graphs 0.2 documentation</title>
+    <link rel="stylesheet" href="../../_static/alabaster.css" type="text/css" />
+    <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+    <script type="text/javascript" id="documentation_options" data-url_root="../../" src="../../_static/documentation_options.js"></script>
+    <script type="text/javascript" src="../../_static/jquery.js"></script>
+    <script type="text/javascript" src="../../_static/underscore.js"></script>
+    <script type="text/javascript" src="../../_static/doctools.js"></script>
+    <script type="text/javascript" src="../../_static/language_data.js"></script>
+    <script async="async" type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Source code for stallings_graphs.about_bases</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">The methods for the class ``FinitelyGeneratedSubgroup`` use a number of ancillary functions. These are the functions which deal with bases: determining one, parsing a word along a given basis.</span>
+
+<span class="sd">A word is a string of characters from either a numerical or an alphabetical set</span>
+<span class="sd">of letters: ``alphabet_type=&#39;123&#39;`` or ``&#39;abc&#39;``.</span>
+
+<span class="sd">``alphabet_type=&#39;123&#39;``: The positive letters form an interval `[1,r]`. Their inverses (aka</span>
+<span class="sd">negative letters) are the corresponding negative integers. The symmetrized</span>
+<span class="sd">alphabet is the union of positive and negative letters (zero is NOT a letter).</span>
+<span class="sd">The `\textit{rank}` of a word is the maximal absolute value of a letter occurring in the word.</span>
+<span class="sd">When represented in a (say LaTeX) file (``.tex``, ``.pdf``), the letters are written</span>
+<span class="sd">`a_i`.</span>
+
+<span class="sd">``alphabet_type=&#39;abc&#39;``: positive letters are lower case (at most 26 letters, `a`:`z`)</span>
+<span class="sd">and their inverses are the corresponding upper case letters (`A`:`Z`).</span>
+
+<span class="sd">Automata are objects of class ``DiGraph`` whose edge labels are positive letters (always numerical).</span>
+<span class="sd">When automata are visualized, the value of ``alphabet_type`` determines how these edge labels will appear. In most cases, the vertex set of a ``DiGraph`` is a set of integers, usually of the form `[0..n]`.</span>
+
+<span class="sd">We have functions to:</span>
+
+<span class="sd">- compute a spanning tree</span>
+
+<span class="sd">- compute a basis specified by a spanning tree</span>
+
+<span class="sd">- express a Word in a basis specified by a spanning tree</span>
+
+<span class="sd">EXAMPLES::</span>
+
+<span class="sd">    sage: from stallings_graphs.about_words import random_reduced_word</span>
+<span class="sd">    sage: L = [&#39;aBABBaaaab&#39;, &#39;BBAbbABABA&#39;, &#39;bbAbAbaabb&#39;]</span>
+<span class="sd">    sage: from stallings_graphs.about_automata import bouquet</span>
+<span class="sd">    sage: G = bouquet(L, alphabet_type=&#39;abc&#39;)</span>
+<span class="sd">    sage: from stallings_graphs.about_folding import NT_fold</span>
+<span class="sd">    sage: GG = NT_fold(G)</span>
+<span class="sd">    sage: GG</span>
+<span class="sd">    Looped multi-digraph on 23 vertices</span>
+
+
+<span class="sd">AUTHOR:</span>
+
+<span class="sd">- Pascal WEIL (2018-06-09): initial version</span>
+<span class="sd">  CNRS, Univ. Bordeaux, LaBRI &lt;pascal.weil@cnrs.fr&gt;</span>
+
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="c1">#from sage.misc.prandom import randint</span>
+<span class="kn">from</span> <span class="nn">sage.combinat.words.word</span> <span class="kn">import</span> <span class="n">Word</span>
+<span class="kn">from</span> <span class="nn">sage.graphs.digraph</span> <span class="kn">import</span> <span class="n">DiGraph</span>
+<span class="c1">#from sage.sets.disjoint_set import DisjointSet</span>
+<span class="c1">#from sage.misc.latex import LatexExpr</span>
+<span class="c1">#</span>
+<span class="kn">from</span> <span class="nn">stallings_graphs.partial_injections</span> <span class="kn">import</span> <span class="n">PartialInjection</span>
+<span class="c1">#from stallings_graphs.partial_injections_misc import *</span>
+<span class="c1">#from about_words import *</span>
+
+
+<div class="viewcode-block" id="spanning_tree_and_paths"><a class="viewcode-back" href="../../about_bases.html#stallings_graphs.about_bases.spanning_tree_and_paths">[docs]</a><span class="k">def</span> <span class="nf">spanning_tree_and_paths</span><span class="p">(</span><span class="n">G</span><span class="p">,</span><span class="n">root</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return a spanning tree `T` of this ``DiGraph``, a list of the leaves of `T`, and shortest paths in `T`, from the root to each vertex.</span>
+<span class="sd">    </span>
+<span class="sd">    ``G`` is expected to be a ``DiGraph`` with numerical edge labels. Computes a spanning tree `T`</span>
+<span class="sd">    (also a ``DiGraph``) by `\textit{breadth first search}` starting at vertex ``root`` --, along with a list of the non-root</span>
+<span class="sd">    leaves of `T`, and a dictionary associating with each vertex `v` the word labeling the geodesic path in `T`</span>
+<span class="sd">    from ``root`` to `v`.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">    - ``G`` -- ``DiGraph``</span>
+<span class="sd">    - ``root`` -- a vertex of ``G``</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">    - a triple consisting of a ``DiGraph``, a list and a dictionary</span>
+
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs import FinitelyGeneratedSubgroup</span>
+<span class="sd">        sage: from stallings_graphs.about_bases import spanning_tree_and_paths</span>
+<span class="sd">        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]</span>
+<span class="sd">        sage: H = FinitelyGeneratedSubgroup.from_generators(L)</span>
+<span class="sd">        sage: G = H.stallings_graph()</span>
+<span class="sd">        sage: T,list_of_leaves,path_in_tree = spanning_tree_and_paths(G)</span>
+<span class="sd">        sage: T</span>
+<span class="sd">        Multi-digraph on 12 vertices</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: list_of_leaves</span>
+<span class="sd">        [2, 10, 3, 6, 5]</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: path_in_tree</span>
+<span class="sd">        {0: word: ,</span>
+<span class="sd">         1: word: 3,</span>
+<span class="sd">         2: word: 31,</span>
+<span class="sd">         3: word: -3,1,</span>
+<span class="sd">         4: word: -3,</span>
+<span class="sd">         5: word: 1,2,-1,</span>
+<span class="sd">         6: word: -2,-1,</span>
+<span class="sd">         7: word: -2,</span>
+<span class="sd">         8: word: 1,</span>
+<span class="sd">         9: word: 12,</span>
+<span class="sd">         10: word: -1,3,</span>
+<span class="sd">         11: word: -1}</span>
+<span class="sd">        </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">to_be_handled</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">to_be_handled</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="n">visited_vertices</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="n">visited_edges</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">list_of_leaves</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">path_in_tree</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">path_in_tree</span><span class="p">[</span><span class="n">root</span><span class="p">]</span> <span class="o">=</span> <span class="n">Word</span><span class="p">()</span>
+    <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">inverse_letter</span>
+    <span class="k">while</span> <span class="n">to_be_handled</span><span class="p">:</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">to_be_handled</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">to_be_handled</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">visited_vertices</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+        <span class="n">is_leaf</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="o">==</span> <span class="n">root</span><span class="p">:</span>
+            <span class="n">is_leaf</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">neighbors_out</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">w</span> <span class="o">!=</span> <span class="n">v</span> <span class="ow">and</span> <span class="n">w</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">visited_vertices</span><span class="p">:</span>
+                <span class="n">visited_vertices</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+                <span class="n">to_be_handled</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+                <span class="n">x</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">edge_label</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="n">w</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="n">visited_edges</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">v</span><span class="p">,</span><span class="n">w</span><span class="p">,</span><span class="n">x</span><span class="p">))</span>
+                <span class="n">path_in_tree</span><span class="p">[</span><span class="n">w</span><span class="p">]</span> <span class="o">=</span> <span class="n">path_in_tree</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">+</span> <span class="n">Word</span><span class="p">([</span><span class="n">x</span><span class="p">])</span>
+                <span class="n">is_leaf</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">neighbors_in</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">w</span> <span class="o">!=</span> <span class="n">v</span> <span class="ow">and</span> <span class="n">w</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">visited_vertices</span><span class="p">:</span>
+                <span class="n">visited_vertices</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+                <span class="n">to_be_handled</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+                <span class="n">x</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">edge_label</span><span class="p">(</span><span class="n">w</span><span class="p">,</span><span class="n">v</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="n">visited_edges</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">w</span><span class="p">,</span><span class="n">v</span><span class="p">,</span><span class="n">x</span><span class="p">))</span>
+                <span class="n">path_in_tree</span><span class="p">[</span><span class="n">w</span><span class="p">]</span> <span class="o">=</span> <span class="n">path_in_tree</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">+</span> <span class="n">Word</span><span class="p">([</span><span class="n">inverse_letter</span><span class="p">(</span><span class="n">x</span><span class="p">)])</span>
+                <span class="n">is_leaf</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="n">is_leaf</span><span class="p">:</span>
+            <span class="n">list_of_leaves</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">DiGraph</span><span class="p">(</span><span class="n">visited_edges</span><span class="p">,</span><span class="n">multiedges</span> <span class="o">=</span> <span class="kc">True</span><span class="p">),</span> <span class="n">list_of_leaves</span><span class="p">,</span> <span class="n">path_in_tree</span></div>
+
+<div class="viewcode-block" id="basis_from_spanning_tree"><a class="viewcode-back" href="../../about_bases.html#stallings_graphs.about_bases.basis_from_spanning_tree">[docs]</a><span class="k">def</span> <span class="nf">basis_from_spanning_tree</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">D</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;abc&#39;</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return the basis (of the space of loops of ``G``at the ``root`` vertex) specified by the spanning tree ``T``.</span>
+
+<span class="sd">    ``G`` is expected to be a folded ``DiGraph`` with numerical edge labels. ``T`` (also a ``DiGraph``)</span>
+<span class="sd">    is expected to be a spanning tree of ``G``. ``D`` is expected to be a dictionary associating with each</span>
+<span class="sd">    vertex `v` of ``G`` (and ``T``) the word labeling the geodesic path in ``T``</span>
+<span class="sd">    from ``root`` to `v`. The output basis is a list of objects of class ``Word`` on a numerical alphabet, one</span>
+<span class="sd">    for each edge of ``G`` that is not in ``T``.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">    - ``G`` -- ``DiGraph``</span>
+<span class="sd">    - ``T`` -- ``DiGraph``       </span>
+<span class="sd">    - ``D`` -- dictionary (the keys are the vertices of ``G`` and the values are of class ``Word``)</span>
+<span class="sd">    - ``root`` -- a vertex of ``G``</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">    - a list of objects of class ``Word`` (in numerical or alphabetic form)</span>
+
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.about_automata import bouquet</span>
+<span class="sd">        sage: from stallings_graphs.about_bases import spanning_tree_and_paths, basis_from_spanning_tree</span>
+<span class="sd">        sage: from stallings_graphs.about_folding import NT_fold</span>
+<span class="sd">        sage: generators = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]</span>
+<span class="sd">        sage: G = NT_fold(bouquet(generators))</span>
+<span class="sd">        sage: T,L,D = spanning_tree_and_paths(G)</span>
+<span class="sd">        sage: basis_from_spanning_tree(G,T,D,alphabet_type=&#39;123&#39;)</span>
+<span class="sd">        [word: -3,1,2,-1,-3, word: -2,-1,2,1,-2,-1, word: -1,3,3,-2,-1]</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: basis_from_spanning_tree(T,T,D)</span>
+<span class="sd">        []</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">basis</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">edge_set</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">())</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">edges</span><span class="p">()))</span>
+    <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">group_inverse</span>
+    <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">e</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">T</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+            <span class="n">w</span> <span class="o">=</span> <span class="n">D</span><span class="p">[</span><span class="n">e</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">+</span> <span class="n">Word</span><span class="p">([</span><span class="n">e</span><span class="p">[</span><span class="mi">2</span><span class="p">]])</span> <span class="o">+</span> <span class="n">group_inverse</span><span class="p">(</span><span class="n">D</span><span class="p">[</span><span class="n">e</span><span class="p">[</span><span class="mi">1</span><span class="p">]])</span>
+            <span class="n">basis</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;abc&#39;</span><span class="p">:</span>
+        <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">translate_numeric_Word_to_alphabetic</span>
+        <span class="n">basis</span> <span class="o">=</span> <span class="p">[</span><span class="n">translate_numeric_Word_to_alphabetic</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">basis</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">basis</span></div>
+
+<div class="viewcode-block" id="tree_based_interpreter"><a class="viewcode-back" href="../../about_bases.html#stallings_graphs.about_bases.tree_based_interpreter">[docs]</a><span class="k">def</span> <span class="nf">tree_based_interpreter</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Return the expression of the Word ``w`` in the basis (of the space of loops</span>
+<span class="sd">    of ``G``at the ``root`` vertex) specified by the spanning tree ``T``.</span>
+
+<span class="sd">    ``w`` is expected to be a Word in alphabetic or numerical form, depending on</span>
+<span class="sd">    ``alphabet_type&#39;&#39;. In addition, ``w``is expected to label a loop at vertex</span>
+<span class="sd">    ``root`` in the folded ``DiGraph`` ``G`` (with numerical edge labels).</span>
+<span class="sd">    ``T`` (also a ``DiGraph``) is expected to be a spanning tree of ``G``.</span>
+<span class="sd">    The output is a numerical Word which is the translation of ``w`` in the alphabet</span>
+<span class="sd">    of the basis defined by ``T``.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">    - ``G`` -- ``DiGraph``</span>
+<span class="sd">    - ``T`` -- ``DiGraph``        </span>
+<span class="sd">    - ``w`` -- ``Word``        </span>
+<span class="sd">    - ``root`` -- a vertex of ``G``</span>
+<span class="sd">    - ``alphabet_type`` -- string, which can be either ``&#39;abc&#39;`` or ``&#39;123&#39;``</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">    - ``Word`` (in numerical form)</span>
+
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.about_automata import bouquet</span>
+<span class="sd">        sage: from stallings_graphs.about_bases import spanning_tree_and_paths, basis_from_spanning_tree, tree_based_interpreter</span>
+<span class="sd">        sage: from stallings_graphs.about_folding import NT_fold</span>
+<span class="sd">        sage: generators = [&#39;abaa&#39;,&#39;ababb&#39;,&#39;ababab&#39;]</span>
+<span class="sd">        sage: G = NT_fold(bouquet(generators,alphabet_type = &#39;abc&#39;))</span>
+<span class="sd">        sage: T,L,D = spanning_tree_and_paths(G)</span>
+<span class="sd">        sage: basis_from_spanning_tree(G,T,D)</span>
+<span class="sd">        [word: abaa, word: Abb, word: Bab]</span>
+
+<span class="sd">    ::</span>
+
+<span class="sd">        sage: w = Word(&#39;AbaabAABABab&#39;)</span>
+<span class="sd">        sage: tree_based_interpreter(w,G,T)</span>
+<span class="sd">        word: 2,3,3,-1,3</span>
+
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">alphabet_type</span> <span class="o">==</span> <span class="s1">&#39;abc&#39;</span><span class="p">:</span>
+        <span class="kn">from</span> <span class="nn">stallings_graphs.about_words</span> <span class="kn">import</span> <span class="n">translate_alphabetic_Word_to_numeric</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="n">translate_alphabetic_Word_to_numeric</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="n">w</span>
+    <span class="kn">from</span> <span class="nn">stallings_graphs.about_automata</span> <span class="kn">import</span> <span class="n">DiGraph_to_list_of_PartialInjection</span>
+    <span class="n">PI</span> <span class="o">=</span> <span class="n">DiGraph_to_list_of_PartialInjection</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+    <span class="n">PIinv</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">inverse_partial_injection</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">PI</span><span class="p">]</span>
+    <span class="n">translated</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">basis_list</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">e</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">T</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+            <span class="n">basis_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+    <span class="n">current_state</span> <span class="o">=</span> <span class="n">root</span>
+    <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">u</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">current_state</span> <span class="o">==</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the 1st argument does not label a loop at the root&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">a</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">mapping</span> <span class="o">=</span> <span class="n">PI</span><span class="p">[</span><span class="n">a</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">next_state</span> <span class="o">=</span> <span class="n">mapping</span><span class="o">.</span><span class="n">_list_of_images</span><span class="p">[</span><span class="n">current_state</span><span class="p">]</span>
+            <span class="n">current_transition</span> <span class="o">=</span> <span class="p">(</span><span class="n">current_state</span><span class="p">,</span><span class="n">next_state</span><span class="p">,</span><span class="n">a</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">current_transition</span> <span class="ow">in</span> <span class="n">basis_list</span><span class="p">:</span>
+                <span class="n">next_letter</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">basis_list</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">current_transition</span><span class="p">)</span>
+                <span class="n">translated</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">next_letter</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">a</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">mapping</span> <span class="o">=</span> <span class="n">PIinv</span><span class="p">[</span><span class="o">-</span><span class="n">a</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>            
+            <span class="n">next_state</span> <span class="o">=</span> <span class="n">mapping</span><span class="o">.</span><span class="n">_list_of_images</span><span class="p">[</span><span class="n">current_state</span><span class="p">]</span>
+            <span class="n">current_transition</span> <span class="o">=</span> <span class="p">(</span><span class="n">next_state</span><span class="p">,</span><span class="n">current_state</span><span class="p">,</span><span class="o">-</span><span class="n">a</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">current_transition</span> <span class="ow">in</span> <span class="n">basis_list</span><span class="p">:</span>
+                <span class="n">next_letter</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">basis_list</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">current_transition</span><span class="p">)</span>
+                <span class="n">translated</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="o">-</span><span class="n">next_letter</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">a</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the 1st argument is not a proper numerical Word (contains a non acceptable character&#39;</span><span class="p">)</span>
+        <span class="n">current_state</span> <span class="o">=</span> <span class="n">next_state</span>
+    <span class="k">if</span> <span class="n">current_state</span> <span class="o">!=</span> <span class="n">root</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the 1st argument does not label a loop at the root&#39;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Word</span><span class="p">(</span><span class="n">translated</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="basis_interpreter"><a class="viewcode-back" href="../../about_bases.html#stallings_graphs.about_bases.basis_interpreter">[docs]</a><span class="k">def</span> <span class="nf">basis_interpreter</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;abc&#39;</span><span class="p">,</span> <span class="n">check</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
+    <span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Returns the translations of a list of words into words (in numerical form) on basis ``C``.</span>
+
+<span class="sd">    ``L``and ``C`` are expected to be lists of words in the same format, alphabetic</span>
+<span class="sd">    or numerical, specified by ``alphabet_type&#39;&#39;. Each word in ``L`` is expected to be in</span>
+<span class="sd">    the subgroup generated by ``C``. This is verified if ``check`` is set to ``True``.</span>
+<span class="sd">    </span>
+<span class="sd">    INPUT:</span>
+
+<span class="sd">    - ``L`` -- list of objects of type ``Word``</span>
+<span class="sd">    - ``C`` -- list of objects of type ``Word``</span>
+<span class="sd">    - ``alphabet_type`` -- string, which can be either ``&#39;abc&#39;`` or ``&#39;123&#39;``</span>
+<span class="sd">    - ``check``-- boolean</span>
+
+<span class="sd">    OUTPUT: </span>
+
+<span class="sd">    - list of objects of type ``Word`` (in numerical form)</span>
+
+<span class="sd">    EXAMPLES::</span>
+<span class="sd">    </span>
+<span class="sd">        sage: from stallings_graphs.finitely_generated_subgroup import FinitelyGeneratedSubgroup</span>
+<span class="sd">        sage: from stallings_graphs.about_bases import basis_interpreter</span>
+<span class="sd">        sage: generators = [&#39;abbC&#39;,&#39;aabCa&#39;,&#39;aaCBA&#39;,&#39;cBa&#39;]</span>
+<span class="sd">        sage: w = Word(&#39;abcbCbCabcAA&#39;)</span>
+<span class="sd">        sage: basis_interpreter([Word([])], generators, alphabet_type = &#39;abc&#39;, check = False)</span>
+<span class="sd">        [word: ]</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: basis_interpreter([w], generators, alphabet_type = &#39;abc&#39;, check = False)</span>
+<span class="sd">        [word: -3,2,-4,-3]</span>
+<span class="sd">        </span>
+<span class="sd">    ::</span>
+<span class="sd">        </span>
+<span class="sd">        sage: ww = Word(&#39;abcbCcBabcAA&#39;)</span>
+<span class="sd">        sage: basis_interpreter([w,Word([])], generators, alphabet_type = &#39;abc&#39;, check = False)</span>
+<span class="sd">        [word: -3,2,-4,-3, word: ]</span>
+
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="kn">from</span> <span class="nn">stallings_graphs.finitely_generated_subgroup</span> <span class="kn">import</span> <span class="n">FinitelyGeneratedSubgroup</span>
+    <span class="n">H</span> <span class="o">=</span> <span class="n">FinitelyGeneratedSubgroup</span><span class="o">.</span><span class="n">from_generators</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="n">alphabet_type</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">check</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">C</span><span class="p">)</span> <span class="o">!=</span> <span class="n">H</span><span class="o">.</span><span class="n">rank</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the 2nd argument is not a basis of the subgroup it generates&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">H</span><span class="o">.</span><span class="n">contains_element</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="n">alphabet_type</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">L</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;the 1st argument is not a list of elements of the subgroup generated by the 2nd argument&#39;</span><span class="p">)</span>
+<span class="c1">#        </span>
+    <span class="n">G</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">stallings_graph</span><span class="p">()</span>
+<span class="c1">#    r = H.rank()</span>
+    <span class="n">T</span><span class="p">,</span><span class="n">Leaves</span><span class="p">,</span><span class="n">D</span> <span class="o">=</span> <span class="n">spanning_tree_and_paths</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+    <span class="n">B</span> <span class="o">=</span> <span class="n">basis_from_spanning_tree</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">D</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="n">alphabet_type</span><span class="o">=</span><span class="n">alphabet_type</span><span class="p">)</span>
+    <span class="n">LB</span> <span class="o">=</span> <span class="p">[</span><span class="n">tree_based_interpreter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="n">alphabet_type</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">L</span><span class="p">]</span>
+<span class="c1">#    if alphabet_type == &#39;abc&#39;:</span>
+<span class="c1">#        from stallings_graphs.about_words import translate_alphabetic_Word_to_numeric</span>
+<span class="c1">#        B = [translate_alphabetic_Word_to_numeric(w) for w in B]</span>
+    <span class="n">TrC</span> <span class="o">=</span> <span class="p">[</span><span class="n">tree_based_interpreter</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="n">alphabet_type</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">C</span><span class="p">]</span>
+<span class="c1">#    for i in range(r):</span>
+<span class="c1">#        value = tree_based_interpreter(B[i], G, T, root=0, alphabet_type=alphabet_type)</span>
+<span class="c1">#        TrB[&quot;x%s&quot; % i] = translate_numeric_Word_to_x0_list(value)</span>
+    <span class="kn">from</span> <span class="nn">stallings_graphs.about_TC_morphisms</span> <span class="kn">import</span> <span class="n">FGendomorphism</span><span class="p">,</span> <span class="n">image_of_Word_by_endomorphism</span>
+    <span class="n">psiC</span> <span class="o">=</span> <span class="n">FGendomorphism</span><span class="p">(</span><span class="n">TrC</span><span class="p">,</span> <span class="n">alphabet_type</span><span class="o">=</span><span class="s1">&#39;123&#39;</span><span class="p">)</span>
+<span class="c1">#    phiB = FGendomorphism(B, alphabet_type=alphabet_type)</span>
+<span class="c1">#    TrC = {}</span>
+<span class="c1">#    for i in range(r):</span>
+<span class="c1">#        value = tree_based_interpreter(C[i], G, T, root=0, alphabet_type=alphabet_type)</span>
+    
+<span class="c1">#    phi = FGendomorphism(B, alphabet_type=&#39;123&#39;)</span>
+<span class="c1">#    chi = psiC.inverse()*phi</span>
+    <span class="n">chi</span> <span class="o">=</span> <span class="n">psiC</span><span class="o">.</span><span class="n">inverse</span><span class="p">()</span>
+<span class="c1">#    </span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">image_of_Word_by_endomorphism</span><span class="p">(</span><span class="n">chi</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">alphabet_type</span> <span class="o">=</span> <span class="s1">&#39;123&#39;</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">LB</span><span class="p">]</span></div>
+
+
+
+
+</pre></div>
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../index.html">stallings_graphs</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../finitely_generated_subgroup.html">The class <code class="docutils literal notranslate"><span class="pre">FinitelyGeneratedSubgroup</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_words.html">Ancillary functions about words</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_automata.html">Ancillary functions about automata</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_folding.html">The folding algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_bases.html">Ancillary functions about bases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_TC_morphisms.html">About morphisms between free groups: connecting with the <code class="docutils literal notranslate"><span class="pre">train_track</span></code> package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../about_free_factors.html">Ancillary functions about free factors</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../partial_injections.html">The class <code class="docutils literal notranslate"><span class="pre">PartialInjection</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../partial_injections_misc.html">Ancillary functions about partial injections</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../index.html">Module code</a><ul>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3>Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" />
+      <input type="submit" value="Go" />
+      <input type="hidden" name="check_keywords" value="yes" />
+      <input type="hidden" name="area" value="default" />
+    </form>
+    </div>
+</div>
+<script type="text/javascript">$('#searchbox').show(0);</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2019, Pascal Weil.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 1.8.5</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.12</a>
+      
+    </div>
+
+    
+
+    
+  </body>
+</html>
