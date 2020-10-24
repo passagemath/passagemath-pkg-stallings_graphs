@@ -57,8 +57,11 @@ clean-doc:
 dist:
 	$(SAGE) -python setup.py sdist
 
+check: dist
+	VERSION=`cat VERSION`; $(SAGE) -sh -c "twine check dist/$(PACKAGE)-$$VERSION.tar.gz"
+
 upload: dist
 	VERSION=`cat VERSION`; $(SAGE) -sh -c "twine upload dist/$(PACKAGE)-$$VERSION.tar.gz"
 
 
-.PHONY: all install develop test coverage clean clean-doc doc doc-pdf
+.PHONY: all install develop test coverage clean clean-doc doc doc-pdf dist upload

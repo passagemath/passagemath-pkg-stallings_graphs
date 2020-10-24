@@ -26,21 +26,26 @@ Methods implemented in this file:
 
 - ``eq``, to check whether two objects represent the same finitely generated subgroup
 
-- ``has_index``, to compute the index of the subgroup
-
 - ``basis``
-
-- ``intersection``
-
-- ``is_malnormal``, to check whether the subgroup is malnormal and, optionally, compute a witness of its non-malnormality
 
 - ``contains_element``, to check whether the subgroup contains a given word
 
 - ``contains_subgroup``, to check whether the subgroup contains a given subgroup
 
+- ``intersection``
+
+- ``has_index``, to compute the index of the subgroup
+
 - ``conjugated_by``, to compute the conjugate of a subgroup by a given word
 
 - ``is_conjugated_to``, to check whether two subgroups are conjugated and, optionally, compute a conjugating word
+
+- ``is_malnormal``, to check whether the subgroup is malnormal and, optionally, compute a witness of its non-malnormality
+
+- ``is_free_factor_of_ambient``, to check whether the subgroup is a free factor of the ambient group and, optionally, to compute a complement
+
+- ``is_free_factor_of_``, to check whether the subgroup is a free factor of another and, optionally, to compute a complement
+
 
 
 EXAMPLES::
@@ -51,14 +56,14 @@ EXAMPLES::
     sage: G
     A subgroup of the free group of rank 2, whose Stallings graph has 3 vertices
     
-    ::
+::
 
     sage: gens = [[1,2,5,-1,-2,2,1],[-1,-2,2,3],[1,2,3]]
     sage: G = FinitelyGeneratedSubgroup.from_generators(gens)
     sage: G
     A subgroup of the free group of rank 5, whose Stallings graph has 3 vertices
     
-    ::
+::
 
     sage: from stallings_graphs import FinitelyGeneratedSubgroup
     sage: from stallings_graphs.about_words import random_reduced_word
@@ -69,7 +74,7 @@ EXAMPLES::
     sage: H    # random
     A subgroup of the free group of rank 2, whose Stallings graph has 965 vertices
     
-    ::
+::
     
     sage: H = FinitelyGeneratedSubgroup.random_instance(15)
     sage: H
@@ -103,14 +108,16 @@ class FinitelyGeneratedSubgroup(SageObject):
     Define the class ``FinitelyGeneratedSubgroup``, which represents subgroups of free groups.
     
     The representation of a finitely generated subgroup is by means of the partial
-    injections (on a set of the form `[0..(n-1)]`, one per generator of the ambient free group) which define its Stallings
-    graph, with base vertex 0. The Stallings graph of a subgroup is a uniquely defined finite directed graph,
+    injections (on a set of the form `[0..n-1]`, one per generator of the ambient free group)
+    which describes its Stallings graph, with base vertex 0. The Stallings graph of a subgroup is
+    a uniquely defined finite directed graph,
     whose edges are labeled by positive letters, rooted in a designated
     vertex, subject to three conditions: it must be connected, folded (no two edges
     with the same label share the same initial (resp. terminal) vertex),
     and every vertex must have valency 2 (in the underlying non-directed graph),
-    except possibly for the root (also known as base vertex). That is: a tuple of
-    partial injections.
+    except possibly for the root (also known as base vertex). That is: a subgroup is represented by
+    a tuple of partial injections on `[0..n-1]`, up to a relabeling of the elements of `[0..n-1]`
+    fixing the base vertex (namely 0).
 
     A ``FinitelyGeneratedSubgroup`` can be created from:
     
@@ -237,13 +244,10 @@ class FinitelyGeneratedSubgroup(SageObject):
         - ``ambient_rank`` -- integer, default value 2
         - ``verbose`` -- a boolean, default value False
 
-        OUTPUT: if ``verbose = False``
+        OUTPUT:
 
-        - an object of the class ``FinitelyGeneratedSubgroup``
-        
-        otherwise
-        
-        - a tuple of an object of the class ``FinitelyGeneratedSubgroup`` and an integer
+        - an object of the class ``FinitelyGeneratedSubgroup`` if ``verbose = False``,
+          and a tuple of an object of the class ``FinitelyGeneratedSubgroup`` and an integer otherwise
 
         EXAMPLES::
         
@@ -252,19 +256,19 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H
             A subgroup of the free group of rank 2, whose Stallings graph has 12 vertices
             
-            ::
+        ::
             
             sage: H = FinitelyGeneratedSubgroup.random_instance(2, ambient_rank = 0)
             sage: H
             A subgroup of the free group of rank 0, whose Stallings graph has 1 vertices
             
-            ::
+        ::
             
             sage: H,c = FinitelyGeneratedSubgroup.random_instance(12,3,verbose=True)
             sage: H
             A subgroup of the free group of rank 3, whose Stallings graph has 12 vertices
             
-            ::
+        ::
             
             sage: c #random
             1
@@ -323,7 +327,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H
             A subgroup of the free group of rank 3, whose Stallings graph has 14 vertices
             
-            ::
+        ::
             
             sage: V = [0]
             sage: E = []
@@ -332,7 +336,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H
             A subgroup of the free group of rank 0, whose Stallings graph has 1 vertices
             
-            ::
+        ::
             
             sage: V = [0]
             sage: E = [(0,0,1)]
@@ -341,7 +345,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H
             A subgroup of the free group of rank 1, whose Stallings graph has 1 vertices
 
-            ::
+        ::
             
             sage: V = [0]
             sage: E = [(0,0,3)]
@@ -366,8 +370,8 @@ class FinitelyGeneratedSubgroup(SageObject):
         r"""
         Return the ``FinitelyGeneratedSubgroup`` specified by a set of generators.
         
-        ``generators`` is expected to be a list of valid ``Word`` objects, either numerical (on alphabet
-        `[1..r]` and inverse letters `[-r..-1]`) or alphabetical (`a`:`z` / `A`:`Z`).
+        ``generators`` is expected to be a list of valid ``Word`` objects, either numerical or
+        alphabetical, in accordanc with the value of ``alphabet_type``.
         The ``FinitelyGeneratedSubgroup`` produced represents the subgroup generated by these words.
         It is computed by operating a free group reduction on the elements of generators, computing the
         bouquet of these words and then creating the ``FinitelyGeneratedSubgroup`` specified by the bouquet.
@@ -388,21 +392,21 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H
             A subgroup of the free group of rank 2, whose Stallings graph has 3 vertices
             
-            ::
+        ::
             
             sage: gens = [[1,2,5,-1,-2,2,1],[-1,-2,2,3],[1,2,3]]
             sage: H = FinitelyGeneratedSubgroup.from_generators(gens)
             sage: H
             A subgroup of the free group of rank 5, whose Stallings graph has 3 vertices
             
-            ::
+        ::
             
             sage: L = []
             sage: H = FinitelyGeneratedSubgroup.from_generators(L)
             sage: H
             A subgroup of the free group of rank 0, whose Stallings graph has 1 vertices
             
-            ::
+        ::
             
             sage: L = [[2]]
             sage: H = FinitelyGeneratedSubgroup.from_generators(L)
@@ -411,7 +415,7 @@ class FinitelyGeneratedSubgroup(SageObject):
 
         .. WARNING::
 
-            No exception will be raised if the input is not of the expected type.
+            No exception will be raised if the input is not of the expected type. Also:
             ``generators`` can be an empty list.
 
 
@@ -432,8 +436,8 @@ class FinitelyGeneratedSubgroup(SageObject):
         r"""
         Return the rank of the ambient free group of this ``FinitelyGeneratedSubgroup`` object.
         
-        The rank of the ambient free group is the number of partial injections which
-        specify this ``FinitelyGeneratedSubgroup``.
+        Exploits the fact that the rank of the ambient free group is the number of partial
+        injections which specify this ``FinitelyGeneratedSubgroup``.
         
         INPUT:
 
@@ -451,7 +455,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H.ambient_group_rank()
             2
             
-            ::
+        ::
             
             sage: L = []
             sage: H = FinitelyGeneratedSubgroup.from_generators(L)
@@ -485,7 +489,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H.stallings_graph_size()
             6
             
-            ::
+        ::
             
             sage: L = []
             sage: H = FinitelyGeneratedSubgroup.from_generators(L)
@@ -522,6 +526,8 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H = FinitelyGeneratedSubgroup(L)
             sage: H.rank()
             3
+            
+        :
             
             sage: L = []
             sage: H = FinitelyGeneratedSubgroup.from_generators(L)
@@ -589,7 +595,8 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         Edge labels can be of the form `a_1,...,a_r` (``alphabet_type='123'``) or of the form
         `a,b,c,...,z` (``alphabet_type='abc'``). The visualization tool can be ``graph.plot``
-        (with a color coding for the base vertex) or Sébastien Labbé's ``TikzPicture`` `method <http://www.slabbe.org/Sage>`_. 
+        (with a color coding for the base vertex) or Sébastien Labbé's ``TikzPicture``
+        `method <http://www.slabbe.org/Sage>`_. 
 
         INPUT:
 
@@ -599,14 +606,11 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         - ``visu_tool`` -- a string which is either ``'plot'`` or ``'tikz'``
         
-        OUTPUT: if ``visu_tool`` is set to ``'plot'``
+        OUTPUT:
 
-        - a visualization of the Stallings graph using ``graph.plot``
-        
-        if ``visu_tool`` is set to ``'tikz'``
-        
-        - a visualization of the Stallings graph using ``TikzPicture``. In this case, the output can be saved as a ``.png``, ``.pdf`` or ``.tex`` file.
-        
+        - a visualization of the Stallings graph using ``graph.plot`` or using ``TikzPicture``,
+          according to the value of ``visu_tool``. In the ``'tikz'`` case, the output can be saved
+          as a ``.png``, ``.pdf`` or ``.tex`` file        
 
         EXAMPLES ::
         
@@ -616,7 +620,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H.show_Stallings_graph(alphabet_type='abc',visu_tool='plot')
             Graphics object consisting of 28 graphics primitives
             
-            ::
+        ::
             
             sage: t = H.show_Stallings_graph(alphabet_type='abc',visu_tool='tikz')
             sage: # one can then type t.png, t.tex, t.pdf
@@ -647,7 +651,7 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         OUTPUT:
         
-        - boolean
+        - a boolean if ``verbose`` is set to ``False``; a pair of a boolean and a string otherwise
 
         EXAMPLES::
         
@@ -657,7 +661,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H.is_valid()
             True
             
-            ::
+        ::
             
             sage: M = [PartialInjection([1,2,None,4,5,3]), PartialInjection([0,2,1,None,4,3])]
             sage: K = FinitelyGeneratedSubgroup(M)
@@ -782,7 +786,9 @@ class FinitelyGeneratedSubgroup(SageObject):
 
         - ``self`` -- a ``FinitelyGeneratedSubgroup``
         
-        OUTPUT: an integer or ``+Infinity``
+        OUTPUT:
+        
+        - an integer or ``+Infinity``
         
     
         EXAMPLES::
@@ -793,15 +799,15 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H.has_index()
             +Infinity
             
-            ::
+        ::
             
             sage: H = FinitelyGeneratedSubgroup([])
             sage: H.has_index()
             1
             
-            ::
+        ::
             
-            sage: HH = FinitelyGeneratedSubgroup.from_generators(['ab', 'ba', 'Abab'],alphabet_type = 'abc')
+            sage: HH = FinitelyGeneratedSubgroup.from_generators(['ab', 'ba', 'Abab'], alphabet_type = 'abc')
             sage: HH.has_index()
             2
             
@@ -817,7 +823,7 @@ class FinitelyGeneratedSubgroup(SageObject):
         r"""
         Return a basis of this subgroup.
         
-        The input semigroup is expected to be an object of the class ``FinitelyGeneratedSubgroup``.
+        The input is expected to be an object of the class ``FinitelyGeneratedSubgroup``.
         The variable ``alphabet_type`` determines whether the words in the output
         are numerical or alphabetic.
         
@@ -837,20 +843,20 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H.basis(alphabet_type = '123')
             [word: -3,1,2,-1,-3, word: -2,-1,2,1,-2,-1, word: -1,3,3,-2,-1]
             
-            ::
+        ::
             
             sage: H.basis()
             [word: CabAC, word: BAbaBA, word: AccBA]
             
-            ::
+        ::
             
             sage: H = FinitelyGeneratedSubgroup([])
             sage: H.basis()
             []
             
-            ::
+        ::
             
-            sage: H = FinitelyGeneratedSubgroup.from_generators(['a'],alphabet_type = 'abc')
+            sage: H = FinitelyGeneratedSubgroup.from_generators(['A'],alphabet_type = 'abc')
             sage: H.basis()
             [word: a]
             
@@ -890,7 +896,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H.intersection(K)
             A subgroup of the free group of rank 4, whose Stallings graph has 1 vertices
             
-            ::
+        ::
             
             sage: L = ['ab', 'aaBa', 'bbAb']
             sage: H = FinitelyGeneratedSubgroup.from_generators(L, alphabet_type = 'abc')
@@ -931,15 +937,13 @@ class FinitelyGeneratedSubgroup(SageObject):
 
         - ``self`` -- ``FinitelyGeneratedSubgroup``
         - ``alphabet_type`` -- a string which is either ``'abc'`` or ``'123'``
-        - ``witness``-- a boolean
+        - ``witness`` -- a boolean
         
-        OUTPUT: if ``witness`` is set to ``False``
+        OUTPUT: 
         
-        - a boolean
-        
-        if ``witness`` is set to ``True``
-        
-        - a tuple of the form ``(True, None, None)`` if this subgroup is malnormal, and of the form ``(False,s,t)`` if it is not, where `s` and `t` are of the class ``Word``.
+        - a boolean if ``witness`` is set to ``False``; and if ``witness`` is set to ``True``, then
+          a tuple of the form ``(True, None, None)`` if the subgroup is malnormal, and of the form
+          ``(False,s,t)`` if it is not, where `s` and `t` are of the class ``Word``.
 
         EXAMPLES ::
 
@@ -1120,8 +1124,8 @@ class FinitelyGeneratedSubgroup(SageObject):
 
         ::
 
-            sage: w = Word('abba')
-            sage: K = FinitelyGeneratedSubgroup.from_generators([w], alphabet_type = 'abc')
+            sage: LL = ['abba','bAbA']
+            sage: K = FinitelyGeneratedSubgroup.from_generators(LL, alphabet_type = 'abc')
             sage: H.contains_subgroup(K)
             True
 
@@ -1131,7 +1135,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: H.contains_subgroup(K)
             False
             
-            ::
+        ::
 
             sage: K.contains_subgroup(H)
             True
@@ -1168,11 +1172,6 @@ class FinitelyGeneratedSubgroup(SageObject):
             
         ::
         
-            sage: w = Word('abBA')
-            sage: K = H.conjugated_by(w, alphabet_type='abc')
-            sage: H == K
-            True
-        
             sage: w1 = Word('bA')
             sage: K1 = H.conjugated_by(w1, alphabet_type='abc')
             sage: K1
@@ -1184,6 +1183,15 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: K2 = H.conjugated_by(w2, alphabet_type='abc')
             sage: K2
             A subgroup of the free group of rank 2, whose Stallings graph has 5 vertices
+            
+        ::
+        
+            sage: w = Word('abba')
+            sage: K3 = H.conjugated_by(w, alphabet_type='abc')
+            sage: H == K3
+            True
+        
+
 
 
         """
@@ -1222,15 +1230,14 @@ class FinitelyGeneratedSubgroup(SageObject):
 
         INPUT:
 
-        - ``other``-- ``FinitelyGeneratedSubgroup``
-        - ``conjugator``-- boolean
+        - ``other`` -- ``FinitelyGeneratedSubgroup``
+        - ``conjugator`` -- boolean
         - ``alphabet_type`` -- a string which can be either ``'abc'`` or ``'123'``
 
         OUTPUT: 
         
-        - a boolean
-        
-        - or, if ``conjugator`` is ``True``, a tuple consisting of a boolean and a ``Word`` or ``None``.
+        - a boolean or, if ``conjugator`` is ``True``, a tuple consisting of a boolean and a
+          ``Word`` or ``None``.
 
         EXAMPLES::
 
@@ -1322,11 +1329,9 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         ALGORITHM:
     
-            The algorithm implemented is from [P. Silva, P. Weil. On an algorithm to decide whether
-            a free group is a free factor of another, Theoretical Informatics and Applications 42
-            (2008) 395-414]. Be aware that the worst-case complexity is polynomial in the size of
-            the argument subgroup but exponential in the rank difference between that subgroup and
-            the ambient group.
+            The algorithm implemented is from [SW2008]_. Be aware that the worst-case complexity
+            is polynomial in the size of the argument subgroup but exponential in the rank
+            difference between that subgroup and the ambient group.
         """
         from stallings_graphs.about_free_factors import SilvaWeil_free_factor_of_ambient
         if complement:
@@ -1350,7 +1355,7 @@ class FinitelyGeneratedSubgroup(SageObject):
         INPUT:
 
         - ``other`` -- ``FinitelyGeneratedSubgroup``
-        - ``complement``-- boolean
+        - ``complement`` -- boolean
         - ``alphabet_type`` -- a string which can be either ``'abc'`` or ``'123'``
 
         OUTPUT: 
@@ -1427,10 +1432,9 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         ALGORITHM:
     
-            The algorithm implemented is from [P. Silva, P. Weil. On an algorithm to decide whether
-            a free group is a free factor of another, Theoretical Informatics and Applications 42
-            (2008) 395-414]. Be aware that the worst-case complexity is polynomial in the size of the
-            two argument subgroups, but exponential in the difference between their ranks.
+            The algorithm implemented is from [SW2008]_. Be aware that the worst-case complexity
+            is polynomial in the size of the two argument subgroups, but exponential in the
+            difference between their ranks.
         """
 
         from stallings_graphs.about_free_factors import SilvaWeil_free_factor_of
@@ -1450,6 +1454,8 @@ class FinitelyGeneratedSubgroup(SageObject):
         lists of an algebraic extension, sets of keys corresponding to parents and children
         of this extension (not a Hasse diagram of the containment relation, but including such
         a diagram), and a boolean indicating whether the extension is e-algebraic.
+        
+        For a definition of algebraic and e-algebraic extensions, see [MVW2007]_.
         
         INPUT:
 

@@ -5,7 +5,7 @@ The methods for the class ``FinitelyGeneratedSubgroup`` use a number of ancillar
 A word is a string of characters from either a numerical or an alphabetical set
 of letters: ``alphabet_type='123'`` or ``'abc'``.
 
-``alphabet_type='123'``: The positive letters form an interval `[1,r]`. Their inverses (aka
+``alphabet_type='123'``: The positive letters form an interval `[1,r]`. Their inverses (a.k.a.
 negative letters) are the corresponding negative integers. The symmetrized
 alphabet is the union of positive and negative letters (zero is NOT a letter).
 The `\textit{rank}` of a word is the maximal absolute value of a letter occurring in the word.
@@ -16,7 +16,7 @@ When represented in a (say LaTeX) file (``.tex``, ``.pdf``), the letters are wri
 and their inverses are the corresponding upper case letters (`A`:`Z`).
 
 Automata are objects of class ``DiGraph`` whose edge labels are positive letters (always numerical).
-When automata are visualized, the value of ``alphabet_type`` determines how these edge labels will appear. In most cases, the vertex set of a ``DiGraph`` is a set of integers, usually of the form `[0..n]`.
+When automata are visualized, the value of ``alphabet_type`` determines how these edge labels will appear. In most cases, the vertex set of a ``DiGraph` is a set of integers, usually of the form `[0..n]`.
 
 We have functions to:
 
@@ -108,7 +108,7 @@ def bouquet(list_of_Words, alphabet_type='123', check=False):
         sage: G
         Looped multi-digraph on 8 vertices
         
-        ::
+    ::
 
         sage: GG = bouquet([[-1]])
         sage: GG
@@ -159,9 +159,9 @@ def transitions(digr):
     Return a dictionary of the transitions (edges) of this ``DiGraph``, organized by edge labels.
     
     ``digr`` is expected to be a ``DiGraph``, with labeled edges and with vertex set of
-    the form `range(n)`. The output dictionary maps each edge label to a List of sets:
-    the image of edge label `x` is a list indexed by the vertex set, where
-    the `v`-entry is the set of end vertices of `x`-labeled edges out of `v`, or
+    the form `[0..n]`. The output dictionary maps each edge label to a list of sets:
+    the image of edge label `a` is a list indexed by the vertex set, where
+    the `v`-entry is the set of end vertices of `a`-labeled edges out of `v`, or
     ``None`` if that set is empty.
     
     INPUT:
@@ -202,7 +202,7 @@ def is_deterministic(digr):
     Return whether this ``DiGraph`` is deterministic.
     
     ``digr`` is expected to be a ``DiGraph`` with labeled edges and with vertex set of
-    the form `range(n)`. It is said to be deterministic if for each vertex `v` and each
+    the form `[0..n]`. It is said to be deterministic if for each vertex `v` and each
     label `a`, there is at most one `a`-labeled edge out of `v`.
     
     INPUT:
@@ -233,8 +233,8 @@ def transition_function(digr):
     r"""
     Return a dictionary of the transitions (edges) of this ``DiGraph``.
     
-    ``digr`` is expected to be a deterministic ``DiGraph`` (a ``ValueError`` is raised otherwise), with edge labels
-    positive integers. The output dictionary maps each edge labels to a list:
+    ``digr`` is expected to be a deterministic ``DiGraph`` (a ``ValueError`` is raised otherwise),
+    with edge labels positive integers. The output dictionary maps each edge label to a list:
     the image of edge label `a` is a list indexed by the vertex set, where
     the `v`-entry is ``None`` if one cannot read `a` from `v`, and the result of the
     `a`-transition from `v` otherwise.
@@ -274,7 +274,7 @@ def is_folded(G):
     Return whether this ``DiGraph`` is folded (deterministic and co-deterministic).
     
     ``G`` is expected to be a ``DiGraph`` with labeled edges and with vertex set of
-    the form `range(n)`. It is said to be deterministic if for each vertex `v` and each
+    the form `[0..n]`. It is said to be deterministic if for each vertex `v` and each
     label `a`, there is at most one `a`-labeled edge out of `v`; and co-deterministic if
     for each vertex `v` and label `a`, there is at most one `a`-labeled edge into `v`.
     
@@ -335,7 +335,7 @@ def DiGraph_to_list_of_PartialInjection(G):
          A partial injection of size 10, whose domain has size 5,
          A partial injection of size 10, whose domain has size 3]
          
-        ::
+    ::
         
         sage: L = [[3,1,-2,-1,-3],[-1,2,-1,-2,1,2],[3,2,-3,-3,1],[5]]
         sage: G = bouquet(L)
@@ -368,14 +368,14 @@ def image_of_word(G,w,qinitial=0,trace=False):
     Return the vertex reached after reading this word in this graph (``None`` if it cannot be read).
     
     ``G`` is expected to be a ``DiGraph`` whose edges are labeled deterministically and
-    codeterministically (folded ``DiGraph``) by a numerical alphabet (typically, `G` is a Stallings
+    codeterministically (folded ``DiGraph``) by a numerical alphabet (typically, ``G`` is a Stallings
     graph) [not verified], ``w`` is a ``Word`` on a numerical alphabet and ``qinitial``
-    is a vertex of `G`. If one can read `w` from `qinitial` in `G`, the output is the vertex
+    is a vertex of ``G``. If one can read ``w`` from ``qinitial`` in ``G``, the output is the vertex
     reached. If one cannot, the output is ``None``. The option ``trace=True`` documents
-    the situation if `w` cannot be read in `G`: the output is the triple
-    (``None``, ``length_read``, ``last_vertex_visited``) where ``length_read`` is the length of the longest
-    prefix `u` of `w` which can be read in `G` starting at ``qinitial`` and ``last_vertex_visited``
-    is the vertex reached after reading `u`.
+    the situation if ``w`` cannot be read in ``G``: the output is the triple
+    (``None``, ``length_read``, ``last_vertex_visited``) where ``length_read`` is the length
+    of the longest prefix ``u`` of ``w`` which can be read in ``G`` starting at ``qinitial`` and
+    ``last_vertex_visited`` is the vertex reached after reading ``u``.
     
     INPUT:
 
@@ -387,17 +387,9 @@ def image_of_word(G,w,qinitial=0,trace=False):
         
         - ``trace`` -- boolean
 
-    OUTPUT: if ``trace=False``
+    OUTPUT: 
 
-        - integer or ``None``
-
-    if ``trace=True``, a triple consisting of
-        
-        - an integer or ``None``
-
-        - an integer
-        
-        - an integer
+        - integer or ``None`` if ``trace=False``; and if ``trace=True``, a triple consisting of three integers or ``None`` and two integers
 
     EXAMPLES ::
 
@@ -517,11 +509,9 @@ def are_equal_as_rooted_unlabeled(G, H, certificate=False, verbose=False):
 
     OUTPUT: If ``certificate`` is set to ``False``:
 
-    - a boolean
-
-    If ``certificate`` is set to ``True``:
-
-    - a tuple of the form ``(False,None)`` or ``(True,sigma)`` where ``sigma`` is the conjugating permutation
+    - a boolean, if ``certificate`` is set to ``False``; and if ``certificate`` is set to ``True``, 
+      a tuple of the form ``(False,None)`` or ``(True,sigma)`` where ``sigma`` is the
+      conjugating permutation
 
     EXAMPLES ::
 
@@ -539,18 +529,18 @@ def are_equal_as_rooted_unlabeled(G, H, certificate=False, verbose=False):
         sage: are_equal_as_rooted_unlabeled(G1,G2)
         False
 
-        ::
+    ::
 
         sage: are_equal_as_rooted_unlabeled(G1,G3)
         True
 
-        ::
+    ::
 
         sage: (b, tau) = are_equal_as_rooted_unlabeled(G1,G3,certificate=True)
         sage: tau
         [0, 1, 2, 5, 3, 4]
 
-        ::
+    ::
 
         sage: H = FinitelyGeneratedSubgroup([])
         sage: G1 = H.stallings_graph()
@@ -560,7 +550,7 @@ def are_equal_as_rooted_unlabeled(G, H, certificate=False, verbose=False):
         sage: (b,tau)
         (True, [0])
         
-        ::
+    ::
         
         sage: H1 = FinitelyGeneratedSubgroup.from_generators(['a','b'],alphabet_type='abc')
         sage: G1 = H1.stallings_graph()
@@ -746,9 +736,9 @@ def relabeling(G, R):
     r"""
     Relabels this ``DiGraph`` using the given permutation.
     
-    ``G`` is expected to a ``DiGraph`` with vertices labeled `0,\dots,n-1`. ``R`` is expected to be a permutation
-    of `0,\dots,n-1`. (No verification is made of that fact.) The output ``DiGraph`` is obtained from ``G`` by
-    relabeling the vertices of ``G`` using the permutation ``R``. 
+    ``G`` is expected to a ``DiGraph`` with vertices labeled in `[0..n]`. ``R`` is expected to be
+    a permutation of `[0..n]`. (No verification is made of that fact.) The output ``DiGraph`` is
+    obtained from ``G`` by relabeling the vertices of ``G`` using the permutation ``R``. 
             
     INPUT:
 
@@ -816,7 +806,7 @@ def normalize_vertex_names(G):
     Rename the vertices of this ``DiGraph`` so they are of the form `[0..n-1]`.
     
     ``G`` is expected to be a ``DiGraph`` with vertex set a set of integers (or at least
-    sortable elements). The output ``DiGraph`` is isomorphic to `G`, with vertices labeled
+    sortable elements). The output ``DiGraph`` is isomorphic to ``G``, with vertices labeled
     `[0..n-1]`, where the new vertex names respect the original order on vertex identifiers.
             
     INPUT:
@@ -878,7 +868,7 @@ def pruning(G):
         sage: GG
         Looped multi-digraph on 5 vertices
         
-        ::
+    ::
         
         sage: GGG = pruning(GG)
         sage: GGG
@@ -904,7 +894,8 @@ def cyclic_reduction(G,trace=False):
     r"""
     Return the cyclic reduction of this ``DiGraph``.
     
-    ``G`` is expected to be ``DiGraph`` with numerical edge labels and vertex set of the form `[0..n]`.
+    ``G`` is expected to be a ``DiGraph`` with numerical edge labels and vertex set of the
+    form `[0..n]`.
     The cyclic reduction is obtained by iteratively deleting vertices of degree 1 (including the
     base vertex -- that is the difference with the ``prune`` method). Its vertex set is
     normalized to be of the form `[0..m]`. Note that the vertex labeled `0` in the cyclic
@@ -919,13 +910,10 @@ def cyclic_reduction(G,trace=False):
     
     - ``trace``-- boolean
       
-    OUTPUT: if ``trace`` is set to ``False``:
+    OUTPUT: 
     
-    - ``Digraph``
-    
-    else:
-    
-    - a pair ``(GG, w)`` of a ``DiGraph`` and a ``Word``.
+    - a ``Digraph`` if ``trace`` is set to ``False``; and a pair ``(GG, w)`` of a ``DiGraph``
+      and a ``Word`` otherwise.
     
     EXAMPLES::
     
@@ -937,13 +925,13 @@ def cyclic_reduction(G,trace=False):
         sage: G
         Looped multi-digraph on 6 vertices
         
-        ::
+    ::
         
         sage: G2 = cyclic_reduction(G)
         sage: G2
         Looped multi-digraph on 5 vertices
         
-        ::
+    ::
         
         sage: G2,w = cyclic_reduction(G,trace=True)
         sage: w
@@ -975,7 +963,7 @@ def cyclic_reduction(G,trace=False):
 
 def fibered_product(G1,G2):
     r"""
-    Compute the fibered product (aka direct product) of two edge-labeled graphs.
+    Compute the fibered product (a.k.a. direct product) of two edge-labeled graphs.
     
     ``G1`` and ``G2`` are assumed to be of class ``DiGraph``, with edges labeled by positive integers.
     Their fibered product is the ``DiGraph`` whose vertex set is the Cartesian product of the sets of
@@ -1006,7 +994,7 @@ def fibered_product(G1,G2):
         sage: G12.vertices()
         [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2)]
         
-        ::
+    ::
         
         sage: len(G12.edges())
         26

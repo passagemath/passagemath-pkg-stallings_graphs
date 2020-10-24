@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 r"""
-The class ``PartialInjection`` is meant to represent partial injections on a set of the form `[0..(n-1)]`.
+The class ``PartialInjection`` is meant to represent partial injections on a set of the form `[0..n-1]`.
 
 The representation of a ``PartialInjection`` is the list of images of `0,\dots,n-1`, in that order, with ``None`` in places where the partial injection is not defined.
 
@@ -30,7 +30,7 @@ EXAMPLES::
     sage: p
     A partial injection of size 8, whose domain has size 6
     
-    ::
+::
     
     sage: pinj = PartialInjection.random_instance(10)
     sage: pinj # random
@@ -39,8 +39,7 @@ EXAMPLES::
 
 AUTHOR:
 
-- Pascal WEIL (2018-11-26): initial version
-  CNRS, Univ. Bordeaux, LaBRI <pascal.weil@cnrs.fr>
+- Pascal WEIL, CNRS, Univ. Bordeaux, LaBRI <pascal.weil@cnrs.fr>: initial version (2018-11-26)
 
 
 """
@@ -55,9 +54,9 @@ class PartialInjection(SageObject):
     r"""
     Define the class ``PartialInjection``.
     
-    The representation of a ``PartialInjection`` is a list of length `n`, whose entries are either elements of
-    `range(n)` without any repetition, or ``None`` (the list of images of the elements of ``range(n)``). The integer `n` is
-    seen as the size of the ``PartialInjection``.
+    The representation of a ``PartialInjection`` is a list of length `n`, whose entries are
+    either elements of `[0..n-1]` without any repetition, or ``None`` (the list of images of the
+    elements of `[0..n-1]`). The integer `n` is seen as the size of the ``PartialInjection``.
     
     A ``PartialInjection`` can be created from
     
@@ -75,7 +74,7 @@ class PartialInjection(SageObject):
         sage: p
         A partial injection of size 6, whose domain has size 4
         
-        ::
+    ::
         
         sage: PartialInjection.random_instance(1000)   # random
         A partial injection of size 1000, whose domain has size 969
@@ -238,7 +237,8 @@ class PartialInjection(SageObject):
         Return the size of the domain of this ``PartialInjection``.
         
         Computes the size of the domain of this partial injection. If it has size `n`, its domain size
-        is the number of elements of `range(n)` with an image, that is, `n - \ell`, where `\ell` is the number of ``None``.
+        is the number of elements of `[0..n-1]` with an image, that is, `n - \ell`, where `\ell`
+        is the number of ``None``.
         
         INPUT:
 
@@ -311,7 +311,7 @@ class PartialInjection(SageObject):
             sage: p.is_permutation()
             False
             
-            ::
+        ::
     
             sage: p = PartialInjection([6, 4, 5, 0, 11, 2, 8, 3, 9, 1, 7, 10])
             sage: p.is_permutation()
@@ -324,8 +324,9 @@ class PartialInjection(SageObject):
         r"""
         Return the orbit decomposition of a ``PartialInjection``.
         
-        A partial injection admits a unique decomposition into its `\textit{maximal orbits}`: a list of sequences
-        and a list of cycles. The particular case of a permutation is that where each orbit is a cycle.
+        A partial injection admits a unique decomposition into its `\textit{maximal orbits}`:
+        a list of sequences and a list of cycles. The particular case of a permutation is that
+        where each orbit is a cycle.
             
         INPUT:
 
@@ -333,7 +334,7 @@ class PartialInjection(SageObject):
         
         OUTPUT:
 
-        - List of Lists
+        - List of 2 lists
         
         EXAMPLES::
             
@@ -382,13 +383,10 @@ class PartialInjection(SageObject):
 
         - ``statistics`` -- boolean
 
-        OUTPUT: if ``statistics = False``:
+        OUTPUT: 
 
-        - an object of the class ``PartialInjection``
-        
-        otherwise:
-        
-        - a pair of an integer and an object of class ``PartialInjection``
+        - an object of the class ``PartialInjection`` if ``statistics = False``; and a pair of
+          an integer and an object of class ``PartialInjection`` otherwise
 
         EXAMPLES::
         
@@ -397,7 +395,7 @@ class PartialInjection(SageObject):
             sage: rand_inj._list_of_images   # random
             [0, 4, 2, None, 3, 9, 7, 8, 6, None]
             
-            ::
+        ::
             
             sage: rand_inj = PartialInjection.random_instance(10)
             sage: rand_inj._list_of_images   # random
@@ -405,9 +403,8 @@ class PartialInjection(SageObject):
             
         ALGORITHM:
         
-            Tha algorithm implemented here is that in [Bassino, Nicaud, Weil. Random generation of finitely
-            generated subgroups of a free group, International Journal of Algebra and Computation 18 (2008) 1-31].
-            It performs in linear time, except for a preprocessing which is cached.
+            Tha algorithm implemented here is that in [BNW2008]_. It performs in linear time,
+            except for a preprocessing which is cached.
         """
         
     # first: produce two lists, namely the list of sizes of cycle

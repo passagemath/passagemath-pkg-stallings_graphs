@@ -23,7 +23,7 @@ def is_valid_partial_injection(L):
     Return whether a list represents a ``PartialInjection``.
     
     ``L`` is expected to be a list. It properly defines a ``PartialInjection`` if its entries are
-    either ``None`` or in `range(n)`, where `n` is the length of ``L``, and if none of the integer entries is repeated.
+    either ``None`` or in `[0..n-1]`, where `n` is the length of ``L``, and if none of the integer entries is repeated.
     
     INPUT:
 
@@ -40,7 +40,7 @@ def is_valid_partial_injection(L):
         sage: is_valid_partial_injection(L)
         True
         
-        ::
+    ::
         
         sage: L = [3,1,5,None,None,1]
         sage: is_valid_partial_injection(L)
@@ -87,9 +87,7 @@ def number_of_partial_injections_list(n):
     
     ALGORITHM:
     
-        The algorithm implements a recurrence relation described in [BNW2008] F. Bassino,
-        C. Nicaud, P. Weil. Random generation of finitely generated subgroups of a free
-        group, International Journal of Algebra and Computation 18 (2008) 1-31.
+        The algorithm implements a recurrence relation described in [BNW2008]_.
         
     """
     

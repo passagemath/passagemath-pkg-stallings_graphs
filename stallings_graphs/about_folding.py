@@ -2,11 +2,9 @@
 r"""
 The methods for the class ``FinitelyGeneratedSubgroup`` use a number of ancillary functions. These are the functions which deal with the crucial operation of folding a ``DiGraph``.
 
-The algorithm used here is based on an
-article by Nicholas Touikan, Intern. J. Algebra and Computation, vol 16, 2006,
-pages 1031--1045], and it ought to have time complexity `O(n\ \log^*n)` -- that is: very
-efficient. It uses in a crucial way the Union-Find algorithm, implemented in the
-``DisjointSet`` class.
+The algorithm used here is based on Nicholas Touikan's article [T2006]_ and it ought to
+have time complexity `O(n\ \log^*n)` -- that is: very efficient. It uses in a crucial way the
+Union-Find algorithm, implemented in the ``DisjointSet`` class.
 
 The ``DiGraph`` to be folded is expected to have numerical edge labels and to have a
 vertex set of the form `[0..n]`.
@@ -45,12 +43,12 @@ def NT_data_structures_initialization(digr):
     r"""
     Return the necessary data to initiate the folding of a labeled ``DiGraph``.
     
-    ``digr`` is expected to be a labeled ``DiGraph``, with vertex set of the form `[0..n-1]`
+    ``digr`` is expected to be a labeled ``DiGraph``, with vertex set of the form `[0..n]`
     and edges labeled by integers in `[1..r]`. In this preliminary step of the folding
     algorithm, the edges of ``digr`` are organized in a dictionary of dictionaries
     and the vertices of ``digr`` are organized in a ``DisjointSet`` structure (to later use
     the union-find algorithm). The dictionary of dictionaries is a variant of the data
-    structure used by Nicholas Touikan in his folding algorithm.
+    structure used by Nicholas Touikan in [T2006]_.
     
     INPUT:
 
@@ -168,7 +166,7 @@ def NT_is_vertex_unfolded(v,NT_vertices,NT_edge_structure):
         sage: NT_is_vertex_unfolded(0,NT_vertices,NT_edge_structure)
         True
         
-        ::
+    ::
         
         sage: NT_is_vertex_unfolded(2,NT_vertices,NT_edge_structure)
         False
@@ -189,9 +187,8 @@ def NT_initially_unfolded_construction(digr,NT_vertices,NT_edge_structure):
     
     ``digr`` is expected to be a ``DiGraph``, ``NT_vertices`` is a ``DisjointSet`` structure based
     on the vertices of ``digr`` and ``NT_edge_structure`` is a dictionary based on the edges of ``digr``.
-    This method is meant to be used once, when the input defining a subgroup is a NFA with
-    one initial-final state. (If the ``DiGraph`` is a bouquet of freely reduced words,
-    then ``NT_initially_unfolded`` could be set immediately to ``set([0])``.)
+    This method is meant to be used once, when the input defining a subgroup is an NFA with
+    one initial-final state.
     
     INPUT:
 
@@ -239,7 +236,7 @@ def NT_fold_edge(NT_vertices,NT_edge_structure,NT_unfolded,u,v1,v2):
     
     INPUT:
 
-        - ``NT_vertices`` -- `DisjointSet`
+        - ``NT_vertices`` -- ``DisjointSet``
 
         - ``NT_edge_structure`` -- dictionary of dictionaries
         
@@ -295,8 +292,8 @@ def NT_fold(digr):
     
     ``digr`` is expected to be a ``DiGraph`` with vertex set of the form `[0..n]`. The base
     vertex after folding is still called 0. The set of vertices of the output ``DiGraph``
-    is of the form `[0..n]`: this is not reflecting the name of vertices in the original
-    ``DiGraph`` -- except for the base vertex.
+    is of the form `[0..m]`: this is not reflecting the name of vertices in the original
+    ``DiGraph`` -- except for the base vertex `0`.
     
     INPUT:
 

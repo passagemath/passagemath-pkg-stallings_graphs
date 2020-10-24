@@ -5,39 +5,7 @@ Stallings Graphs Research Code
 This is the reference manual for `Pascal Weil <http://www.labri.fr/perso/weil/>`_'s  ``stallings_graphs`` Research Code extension to the `Sage <http://sagemath.org/>`_ mathematical software system.  Sage is free open source math software that supports research and teaching in algebra, geometry, number theory, cryptography, and related areas.  
 
 
-``stallings_graphs`` Research Code implements tools to experiment with finitely generated subgroups of infinite groups in Sage, via a set of new Python classes. Many of the modules correspond to research code written for published articles (random generation, decision for various properties, etc). It is meant to be reused and reusable (full documentation including doctests).
-Comments are welcome.
-
-REFERENCES:
-
-.. [BNW2008] F. Bassino, C. Nicaud, P. Weil. Random generation of finitely generated subgroups of a free group, *International Journal of Algebra and Computation* **18** (2008) 1-31.
-
-To install this module, you do::
-
-    sage -pip install http://www.labri.fr/perso/weil/software/stallings_graphs-0.1.tar.gz
-
-and eventually::
-
-    sage -pip install stallings_graphs
-    
-.. Install latest development version::
-    replace the url by the mathrice url for the git repository once it is public
-
-    sage -pip install http://www.labri.fr/perso/weil/stallings_graphs-0.1.tar.gz
-
-To use this module, you need to import it:: 
-
-    from stallings_graphs import *
-
-This reference manual contains many examples that illustrate the usage of
-``stallings_graphs``. The examples are all tested with each release of ``stallings_graphs``, and
-should produce exactly the same output as in this manual, except for line
-breaks.
-
-This work is licensed under a `Creative Commons Attribution-Share Alike
-3.0 License`__.
-
-__ https://creativecommons.org/licenses/by-sa/3.0/
+.. include:: ../README.rst
 
 
 Finitely generated subgroups of free groups
@@ -50,7 +18,9 @@ Finitely generated subgroups of free groups
    about_words
    about_automata
    about_folding
+   about_bases
    about_TC_morphisms
+   about_free_factors
 
 
 Partial injections
@@ -65,8 +35,17 @@ Partial injections
 
 
 
-Indices and tables
-==================
+References, Indices and tables
+==============================
+
+.. [BNW2008] F. Bassino, C. Nicaud, P. Weil. Random generation of finitely generated subgroups of a free group, *International Journal of Algebra and Computation* **18** (2008) 1-31.
+
+.. [MVW2007] A. Miasnikov, E. Ventura, P. Weil. Algebraic extensions in free groups, in (G.N. Arzhantseva, L. Bartholdi, J. Burillo, E. Ventura eds.) *Geometric group theory, Geneva and Barcelona conferences, Trends in Mathematics, Birkhaüser* (2007), pp. 225-253. 
+
+.. [SW2008] P. Silva, P. Weil. On an algorithm to decide whether a free group is a free factor of another, *Theoretical Informatics and Applications* **42** (2008) 395-414.
+
+.. [T2006] N. Touikan, A Fast Algorithm for Stallings' Folding Process, *International Journal of Algebra and Computation* **16** 2006 1031-1045.
+
 
 * :ref:`genindex`
 * :ref:`modindex`

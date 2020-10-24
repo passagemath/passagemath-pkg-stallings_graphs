@@ -85,12 +85,12 @@ def spanning_tree_and_paths(G,root=0):
         sage: T
         Multi-digraph on 12 vertices
         
-        ::
+    ::
         
         sage: list_of_leaves
         [2, 10, 3, 6, 5]
         
-        ::
+    ::
         
         sage: path_in_tree
         {0: word: ,
@@ -174,7 +174,7 @@ def basis_from_spanning_tree(G, T, D, root=0,alphabet_type='abc'):
         sage: basis_from_spanning_tree(G,T,D,alphabet_type='123')
         [word: -3,1,2,-1,-3, word: -2,-1,2,1,-2,-1, word: -1,3,3,-2,-1]
 
-        ::
+    ::
 
         sage: basis_from_spanning_tree(T,T,D)
         []
@@ -227,7 +227,7 @@ def tree_based_interpreter(w, G, T, root=0, alphabet_type = 'abc'):
         sage: basis_from_spanning_tree(G,T,D)
         [word: abaa, word: Abb, word: Bab]
 
-        ::
+    ::
 
         sage: w = Word('AbaabAABABab')
         sage: tree_based_interpreter(w,G,T)
@@ -302,12 +302,12 @@ def basis_interpreter(L, C, alphabet_type = 'abc', check = False):
         sage: basis_interpreter([Word([])], generators, alphabet_type = 'abc', check = False)
         [word: ]
         
-        ::
+    ::
         
         sage: basis_interpreter([w], generators, alphabet_type = 'abc', check = False)
         [word: -3,2,-4,-3]
         
-        ::
+    ::
         
         sage: ww = Word('abcbCcBabcAA')
         sage: basis_interpreter([w,Word([])], generators, alphabet_type = 'abc', check = False)

@@ -23,9 +23,10 @@ setup(
     version = readfile("VERSION"), # the VERSION file is shared with the documentation
     description='Stallings graph representation of finitely generated subgroups of free groups',
     long_description = readfile("README.rst"), # get the long description from the README
-    url='https://github.com/...',
+    long_description_content_type='text/x-rst',
+    url='https://plmlab.math.cnrs.fr/pascalweil/stallings_graphs',
     author='Pascal Weil',
-    author_email='pascal.weil@labri.fr', # choose a main contact email
+    author_email='pascal.weil@cnrs.fr', # choose a main contact email
     license='GPLv2+', # This should be consistent with the LICENCE file
     classifiers=[
       # How mature is this project? Common values are
@@ -41,7 +42,7 @@ setup(
     ], # classifiers list: https://pypi.python.org/pypi?%3Aaction=list_classifiers
     keywords = "SageMath Stallings Graphs Finitely Generated Subgroups Free Groups",
     packages = ['stallings_graphs'],
-    install_requires = ['slabbe'],
+    install_requires = ['slabbe','train_track'],
     cmdclass = {'test': SageTest} # adding a special setup command for tests
 )
 

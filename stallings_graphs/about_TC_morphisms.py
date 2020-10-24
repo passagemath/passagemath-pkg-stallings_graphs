@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 r"""
-The methods for the class ``FinitelyGeneratedSubgroup`` use a number of ancillary functions. These are the functions which deal with morphisms between ambient free groups.
+The methods for the class ``FinitelyGeneratedSubgroup`` use a number of ancillary functions. These are the functions which deal with morphisms between free groups.
 
 More precisely, morphisms and automorphisms are handled by Thierry Coulbois's ``train_track`` package. Here we provide mutual translations between objects of class ``Word``, as used in ``stallings_graphs``, and words as used in the ``train_track`` package. Specifically, we stick to words on a numerical alphabet (``alphabet_type='123'``) and to the ``train_track`` format ``type='x0'``.
 
@@ -25,7 +25,7 @@ EXAMPLES::
     sage: phi
     Morphism from Free Group on generators {x0, x1} to Free Group on generators {x0, x1}: x0->x0*x1,x1->x0
     
-    ::
+::
     
     sage: from stallings_graphs.about_TC_morphisms import image_of_Word_by_endomorphism
     sage: w = 'abAbA'
@@ -67,7 +67,7 @@ def translate_numeric_to_x0_character(i):
         sage: translate_numeric_to_x0_character(7)
         'x6'
 
-        ::
+    ::
 
         sage: translate_numeric_to_x0_character(-7)
         'X6'
@@ -102,7 +102,7 @@ def translate_x0_character_to_numeric(letter):
         sage: translate_x0_character_to_numeric('x100')
         101
 
-        ::
+    ::
 
         sage: translate_x0_character_to_numeric('X100')
         -101
@@ -150,7 +150,7 @@ def translate_x0_word_to_numeric_Word(u):
     r"""
     Return the corresponding numeric Word.
 
-    ``u`` is expected to be a Free Group element in the sense of the ``train_track`` package, written with
+    ``u`` is expected to be a ``FreeGroup`` element in the sense of the ``train_track`` package, written with
     letters of the form ``xj`` or ``Xj``, where ``j`` is a non-negative integer in decimal expansion.
     
     INPUT:
@@ -173,7 +173,7 @@ def translate_x0_word_to_numeric_Word(u):
         sage: translate_x0_word_to_numeric_Word(w)
         word: -2,-1,2
 
-        ::
+    ::
 
         sage: w = phi([])
         sage: translate_x0_word_to_numeric_Word(w)
@@ -200,7 +200,7 @@ def FGendomorphism(L, alphabet_type='abc'):
     by the given list.
     
     ``L`` is expected to be a list of objects of class Word, on a numerical or letter alphabet
-    according to the value of ``alphabet_type``. The output is a ``FreeGroupMorphism``
+    according to the value of ``alphabet_type``.
     
     INPUT:
     
