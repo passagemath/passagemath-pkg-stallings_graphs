@@ -8,8 +8,6 @@ Methods implemented in this file:
 
 - definition of a ``PartialInjection`` from its list of images
 
-- random instance
-
 - ``size`` -- the length of the list of images (that is, the integer `n` mentioned above)
 
 - ``domain_size`` -- the number of entries different from ``None``
@@ -19,6 +17,16 @@ Methods implemented in this file:
 - ``is_permutation``
 
 - ``orbit_decomposition``
+
+- conjugation of a PartialInjection by a permutation (a.k.a. relabeling)
+
+- random instance of a ``PartialInjection``
+
+- random instance of a ``PartialInjection`` which is a permutation
+
+- random instance of a ``PartialInjection`` with a given profile
+
+- random instance of a ``PartialInjection`` which is a fixpoint-free permutation with regular profile
 
 
 
@@ -375,7 +383,8 @@ class PartialInjection(SageObject):
         
         ``size`` is expected to be a positive integer. If ``statistics`` is set to ``True``,
         the method also returns the number of orbits of the partial injection that are sequences.
-        This number is expected to be asymptotically equivalent to `\sqrt n`, with standard deviation `o(\sqrt n)`, where `n` is equal to ``size``.
+        This number is expected to be asymptotically equivalent to `\sqrt n`, with standard deviation `o(\sqrt n)`,
+        where `n` is equal to ``size``.
     
         INPUT:
 
@@ -403,7 +412,7 @@ class PartialInjection(SageObject):
             
         ALGORITHM:
         
-            Tha algorithm implemented here is that in [BNW2008]_. It performs in linear time,
+            The algorithm implemented here is that in [BNW2008]_. It performs in linear time,
             except for a preprocessing which is cached.
         """
         
@@ -431,36 +440,139 @@ class PartialInjection(SageObject):
             size = size - k
         # when the while loop is over, we have two lists: the sizes of cycle components and the sizes of stick components.
         
-    # Now turn the lists of sizes of cycles and sticks to a scheme of a permutation
-        schema_of_rand_inj = []
-        it = itertools.count(0)
-        b = next(it)
-        for a in cycles:
-            for _ in range(a-1):
-                schema_of_rand_inj.append(next(it))
-            schema_of_rand_inj.append(b)
-            b = next(it)
-        for a in sticks:
-            for _ in range(a-1):
-                schema_of_rand_inj.append(next(it))
-            schema_of_rand_inj.append(None)
-            b = next(it)
+        return(PartialInjection.random_instance_by_profile(sticks,cycles))            
     
-    # Finally, randomly label the places in this partial injection
-        R = list(range(n0))
-#        R = [i for i in range(n0)]
-        shuffle(R)
-        rand_inj = [0 for _ in range(n0)]
-        for i,a in enumerate(schema_of_rand_inj):
-            if a is None:
-                rand_inj[R[i]] = None
-            else:
-                rand_inj[R[i]] = R[a]
-        if statistics:
-            return len(sticks), PartialInjection(rand_inj)
-        else:
-            return PartialInjection(rand_inj)
+    def conjugate_partial_injection(self,R):
+        r"""
+        Outputs the ``PartialInjection`` `R^{-1} P R', where ``P`` is ``self``.
+        
+        ``R`` is expected to be of type ``PartialInjection``, of the same size as ``self``,
+        which is a permutation.
+        
+        INPUT:
+
+        - ``self`` -- ``PartialInjection``
+
+        - ``R`` -- ``PartialInjection``
+
+        OUTPUT: 
+
+        - ``PartialInjection``
+
+        EXAMPLES::
+        
+            sage: from stallings_graphs import PartialInjection
+            sage: P = PartialInjection([1, None, None, 4, 3, 6, 7, 5])
+            sage: R = PartialInjection([3, 6, 1, 0, 5, 4, 2, 7])
+            sage: Q = P.conjugate_partial_injection(R)
+            sage: Q._list_of_images
+            [5, 7, None, 2, 1, 0, None, 4]
+        
+        """
+        Rinv = R.inverse_partial_injection()
+        ImP = self._list_of_images
+        n = len(ImP)
+        ImR = R._list_of_images
+        ImRinv = Rinv._list_of_images
+        ImQ = [None for _ in range(n)]
+        for i in range(n):
+            if ImP[ImR[i]] != None:
+                ImQ[i] = ImRinv[ImP[ImR[i]]]
+        return PartialInjection(ImQ)
+
+    @staticmethod
+    def random_permutation(n):
+        r"""
+        Returns a ``PartialInjection`` which is a permutation, of size ``n``.
+
+        ``n`` is expected to be a positive integer.
+        
+        INPUT:
+        
+        - ``n`` -- integer
+        
+        OUTPUT:
+        
+        - ``PartialInjection``
+        
+        EXAMPLES::
+        
+            sage: from stallings_graphs import PartialInjection
+            sage: R = PartialInjection.random_permutation(8)
+            sage: R._list_of_images      # random
+            [3, 6, 1, 0, 5, 4, 2, 7]
+        
+        """
+        R = list(range(n))
+        shuffle(R)    
+        return PartialInjection(R)
+
     
-    
+    @staticmethod
+    def random_instance_by_profile(sequence_profile,cycle_profile):
+        r"""
+        Returns a randomly chosen ``PartialInjection`` of given profile, that is with
+        ``sequence_profile`` as the list of sequence sizes, and ``cycle_profile`` as the list of cycle sizes.
+        
+        ``sequence_profile`` and ``cycle_profile`` are expected to be lists of positive integers, possibly empty,
+        such as the total sum of their entries is > 0.
+            
+        INPUT:
+
+        - ``sequence_profile`` -- List
+
+        - ``cycle_profile`` -- List
+
+        OUTPUT: 
+
+        - ``PartialInjection``
+
+        EXAMPLES::
+        
+            sage: from stallings_graphs import PartialInjection
+            sage: P = PartialInjection.random_instance_by_profile([1,3,2],[3,4])
+            sage: P._list_of_images   # random
+            [5, 0, 1, 8, 3, 2, None, None, 4, 6, 12, 10, None]
+            
+        """
+        
+        P = schema_of_partial_injection(sequence_profile,cycle_profile)
+        R = PartialInjection.random_permutation(sum(sequence_profile)+sum(cycle_profile))
+        return P.conjugate_partial_injection(R)
+
+    @staticmethod
+    def random_fixpoint_free_permutation_by_regular_profile(r,n):
+        r"""
+        Returns a randomly chosen ``PartialInjection`` which is a permutation of size `n`
+        with all orbits of size `r`. First verifies first that `n` is a multiple of `r`.
+        
+        ``r`` and ``n`` are expected to be positive integers.
+            
+        INPUT:
+
+        - ``r`` -- Integer
+
+        - ``n`` -- Integer
+
+        OUTPUT: 
+
+        - ``PartialInjection``
+
+        EXAMPLES::
+        
+            sage: from stallings_graphs import PartialInjection
+            sage: P = PartialInjection.random_fixpoint_free_permutation_by_regular_profile(3,12)
+            sage: P._list_of_images   # random
+            [2, 4, 9, 10, 6, 7, 1, 8, 5, 0, 11, 3]
+            
+        """
+        
+        if n % r != 0:
+            raise ValueError('the second argument should be a positive multiple of the first')
+        q = n // r
+        cycle_sizes = [r for _ in range(q)]
+        return PartialInjection.random_instance_by_profile([],cycle_sizes)
+
+        
 
 

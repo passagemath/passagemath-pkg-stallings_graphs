@@ -8,6 +8,9 @@ We have the functions
 
 - ``number_of_partial_injections_list``, to compute the number of partial injections of a given size.
 
+- ``schema_of_partial_injection``, to produce a particular partial injections with a given profile (list of 
+  sequence sizes and list of cycle sizes).
+
 
 AUTHOR:
 
@@ -17,6 +20,10 @@ AUTHOR:
 
 from sage.rings.integer_ring import ZZ
 from sage.misc.cachefunc import cached_function
+import itertools
+# from stallings_graphs.partial_injections import PartialInjection
+            
+
 
 def is_valid_partial_injection(L):
     r"""
@@ -102,6 +109,50 @@ def number_of_partial_injections_list(n):
         for t in range(2, n):
             P.append(2 * t * P[-1] - (t - 1)**2 * P[-2])
     return P
+
+def schema_of_partial_injection(sequence_profile,cycle_profile):
+    r"""
+    Reurns a particular ``PartialInjection`` whose profile is the given lists of sequence sizes and cycle sizes.
+    
+    ``sequence_profile`` and ``cycle_profile`` are expected to be lists of positive integers,
+    possibly empty, such as the total sum of their entries is positive.
+    
+    INPUT:
+    
+        - ``sequence_profile`` -- List
+        
+        - ``cycle_profile`` -- List
+        
+    OUTPUT:
+    
+        - ``PartialInjection``
+        
+    EXAMPLES::
+        sage: from stallings_graphs.partial_injections_misc import schema_of_partial_injection
+        sage: P = schema_of_partial_injection([2,1],[2,3])
+        sage: P
+        A partial injection of size 8, whose domain has size 6
+        
+    ::
+        sage: P._list_of_images
+        [1, None, None, 4, 3, 6, 7, 5]
+        
+    """
+    from stallings_graphs.partial_injections import PartialInjection
+    schema = []
+    sommets = itertools.count(0)
+    for s in sequence_profile:
+        b = next(sommets)
+        for _ in range(1,s):
+            schema.append(next(sommets))
+        schema.append(None)
+    #
+    for s in cycle_profile:
+        b = next(sommets)
+        for _ in range(1,s):
+            schema.append(next(sommets))
+        schema.append(b)
+    return PartialInjection(schema)
 
 
 
