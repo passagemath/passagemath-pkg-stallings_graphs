@@ -850,6 +850,173 @@ def random_reduced_word(n,r):
     return Word(v)
 
 
+#################
+## word stuff for modular groups 
+#################
+
+def is_valid_Word_for_modular(w):
+    r"""
+    Return whether ``w`` is a valid Word for the modular group: is of type ``Word`` and has letters
+    `a`, `A`, `b`, `B`.
+    
+    INPUT:
+    
+        - ``w`` -- ``Word``
+    
+    OUTPUT:
+    
+        - boolean
+        
+    EXAMPLES::
+    
+        sage: from stallings_graphs.about_words import is_valid_Word_for_modular
+        sage: w = Word([1,2,-2,1])
+        sage: is_valid_Word_for_modular(w)
+        False
+        
+        ::
+        
+        sage: w = Word('baBbA')
+        sage: is_valid_Word_for_modular(w)
+        True
+        
+        ::
+        
+        sage: w = Word()
+        sage: is_valid_Word_for_modular(w)
+        True
+        
+    """
+    if is_valid_Word(w, alphabet_type='abc') and rank(translate_alphabetic_Word_to_numeric(w)) <= 2:
+        return True
+    return False
+    
+
+def is_in_modular_normal_form(w):
+    r"""
+    Return whether this word is in modular normal form. A normal form is an alternation of
+    `a` and `b` or `B` (no `A`).
+    
+    `w` is expected to be a ``Word`` on the 2-letter alphabetical alphabet.
+    
+    INPUT:
+
+        - ``w`` -- ``Word``
+        - ``check`` -- boolean
+
+    OUTPUT:
+
+        - boolean
+                
+    EXAMPLES ::
+    
+        sage: from stallings_graphs.about_words import is_in_modular_normal_form
+        sage: w = Word('abaBabaB')
+        sage: is_in_modular_normal_form(w)
+        True
+        
+    ::
+        
+        sage: u = Word('abABabaB')
+        sage: is_in_modular_normal_form(u)
+        False
+        
+    ::
+        
+        sage: u = Word('abaBBabaB')
+        sage: is_in_modular_normal_form(u)
+        False
+        
+    ::
+        
+        sage: u = Word('A')
+        sage: is_in_modular_normal_form(u)
+        False
+        
+    ::
+        
+        sage: u = Word('a')
+        sage: is_in_modular_normal_form(u)
+
+    ::
+        
+        sage: u = Word()
+        sage: is_in_modular_normal_form(u)
+        True
+        
+    """
+    if not is_valid_Word_for_modular(w):
+        raise ValueError('the argument is not a valid (alphabetic) Word for the modular group')
+    if len(w) == 0:
+        return True
+    if w[-1] == 'A':
+        return False
+    if len(w) > 1:
+        return not any(w[i] == 'A' or w[i] == w[i+1] or alphabetic_inverse(w[i]) == w[i+1] for i in range(len(w)-1))
 
 
+def modular_group_normalization(w,check=False):
+    r"""
+    Return the reduced word that is equivalent to this word.
+    
+    `w` is expected to be a ``Word`` on alphabet `a, b, A, B`. The option ``check = True``
+    verifies that this is the case. The normal form equivalent to a word `w` is obtained
+    from `w` by repeatedly deleting pairs of consecutive letters which are mutually
+    inverse, replacing `A` by `a`, deleting pairs of consecutive `a`, replacing pairs of
+    consecutive `b` by `B` and pairs of consecutive `B` by `b`.
+    
+    INPUT:
 
+        - ``w`` -- ``Word``
+        - ``check`` -- boolean
+
+    OUTPUT:
+
+        - ``Word``
+                
+    EXAMPLES ::
+    
+        sage: from stallings_graphs.about_words import modular_group_normalization
+        sage: w = Word('abbABaabbA')
+        sage: modular_group_normalization(w)
+        word: aBaba
+    
+    ALGORITHM:
+    
+    This method implements the classical algorithm, based on the usage of a pushdown
+    automaton.
+            
+    """
+    if check == True:
+        if not(is_valid_Word_for_modular(w)):
+            raise ValueError('the argument is not a valid Word for the modular group')
+    if len(w) < 1:
+        return w
+    stack = []
+    for i in range(len(w)):
+        if w[i] == 'a' or w[i] == 'A':
+            if stack == [] or stack[-1] != 'a':
+                stack.append('a')
+            else:
+                stack = stack[:-1]
+        if w[i] == 'b':
+            if stack == [] or stack[-1] == 'a' or stack[-1] == 'A':
+                stack.append('b')
+            elif stack[-1] == 'B':
+                stack = stack[:-1]
+            else:
+                # now stack[-1] is 'b'
+                stack = stack[:-1]
+                stack.append('B')
+        if w[i] == 'B':
+            if stack == [] or stack[-1] == 'a' or stack[-1] == 'A':
+                stack.append('B')
+            elif stack[-1] == 'b':
+                stack = stack[:-1]
+            else:
+                # now stack[-1] is 'B'
+                stack = stack[:-1]
+                stack.append('b')
+    return Word(stack)
+
+                

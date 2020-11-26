@@ -46,6 +46,8 @@ Methods implemented in this file:
 
 - ``is_free_factor_of_``, to check whether the subgroup is a free factor of another and, optionally, to compute a complement
 
+- ``algebraic_extensions``, to compute the semilattice of algebraic extensions of a subgroup
+
 
 
 EXAMPLES::

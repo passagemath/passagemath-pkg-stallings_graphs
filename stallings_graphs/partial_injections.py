@@ -502,7 +502,7 @@ class PartialInjection(SageObject):
             sage: R._list_of_images      # random
             [3, 6, 1, 0, 5, 4, 2, 7]
         
-        """
+        """        
         R = list(range(n))
         shuffle(R)    
         return PartialInjection(R)
