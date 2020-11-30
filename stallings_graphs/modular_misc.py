@@ -14,7 +14,10 @@ AUTHOR:
 
 """
 
-from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+from sage.combinat.words.word import Word
+
+from stallings_graphs import *
+from stallings_graphs.about_words import is_valid_Word, rank, translate_alphabetic_Word_to_numeric, alphabetic_inverse
 
 def is_valid_for_modular(L,verbose=False):
     r"""
@@ -34,7 +37,7 @@ def is_valid_for_modular(L,verbose=False):
     
     EXAMPLES ::
     
-        sage: from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+        sage: from stallings_graphs import *
         sage: from stallings_graphs.modular_misc import is_valid_for_modular
         sage: L0 = PartialInjection([3, 8, 9, 0, 4, 7, None, 5, 1, 2, 11, 10])
         sage: L1 = PartialInjection([6, 3, None, 11, None, 10, 9, 4, None, 0, None, 1])
@@ -65,14 +68,433 @@ def is_valid_for_modular(L,verbose=False):
             if verbose:
                 print('problem with the first partial injections on input', h)
             check = False
+        elif L0[h] == False:
+            if verbose:
+                print('vertex ',h,' is not adjacent to an `a`-labeled edge')
+            check = False
         if L1[h] and L1[L1[h]] and L1[L1[L1[h]]] != h:
             if verbose:
                 print('problem with the second partial injections on input', h)
             check = False
-    if check:
-        H = FinitelyGeneratedSubgroup(L)
-        check = H.is_valid()
+        elif L1[h] == None and all(L1[i] == h for i in range(n)):
+            if verbose:
+                print('vertex ',h,' is not adjacent to a `b`-labeled edge')
+            check = False                      
+    # must still check connectedness
+    E = []
+    for i in range(n):
+        if L0[i]:
+            E.append((i,L0[i]))
+        if L1[i]:
+            E.append((i,L1[i]))
+    H = FinitelyGeneratedSubgroup(L)
+    G = H.stallings_graph()
+    check = G.is_connected()
     return check
+
+##########################
+### about words ##########
+##########################
+
+def is_valid_Word_for_modular(w):
+    r"""
+    Return whether ``w`` is a valid Word for the modular group: is of type ``Word`` and has letters
+    `a`, `A`, `b`, `B`.
+    
+    INPUT:
+    
+        - ``w`` -- ``Word``
+    
+    OUTPUT:
+    
+        - boolean
+        
+    EXAMPLES::
+    
+        sage: from stallings_graphs.modular_misc import is_valid_Word_for_modular, is_valid_Word
+        sage: w = Word([1,2,-2,1])
+        sage: is_valid_Word_for_modular(w)
+        False
+        
+        ::
+        
+        sage: w = Word('baBbA')
+        sage: is_valid_Word_for_modular(w)
+        True
+        
+        ::
+        
+        sage: w = Word()
+        sage: is_valid_Word_for_modular(w)
+        True
+        
+    """
+    if is_valid_Word(w, alphabet_type='abc') and rank(translate_alphabetic_Word_to_numeric(w)) <= 2:
+        return True
+    return False
+    
+
+def is_in_modular_normal_form(w):
+    r"""
+    Return whether this word is in modular normal form. A normal form is an alternation of
+    `a` and `b` or `B` (no `A`).
+    
+    `w` is expected to be a ``Word`` on the 2-letter alphabetical alphabet.
+    
+    INPUT:
+
+        - ``w`` -- ``Word``
+        - ``check`` -- boolean
+
+    OUTPUT:
+
+        - boolean
+                
+    EXAMPLES ::
+    
+        sage: from stallings_graphs.modular_misc import is_in_modular_normal_form
+        sage: from stallings_graphs.about_words import is_valid_Word
+        sage: w = Word('abaBabaB')
+        sage: is_in_modular_normal_form(w)
+        True
+        
+    ::
+        
+        sage: u = Word('abABabaB')
+        sage: is_in_modular_normal_form(u)
+        False
+        
+    ::
+        
+        sage: u = Word('abaBBabaB')
+        sage: is_in_modular_normal_form(u)
+        False
+        
+    ::
+        
+        sage: u = Word('A')
+        sage: is_in_modular_normal_form(u)
+        False
+        
+    ::
+        
+        sage: u = Word('a')
+        sage: is_in_modular_normal_form(u)
+        True
+
+    ::
+        
+        sage: u = Word()
+        sage: is_in_modular_normal_form(u)
+        True
+        
+    """
+    if not is_valid_Word_for_modular(w):
+        raise ValueError('the argument is not a valid (alphabetic) Word for the modular group')
+    if len(w) == 0:
+        return True
+    if w[-1] == 'A':
+        return False
+    if len(w) > 0:
+        return not any(w[i] == 'A' or w[i] == w[i+1] or alphabetic_inverse(w[i]) == w[i+1] for i in range(len(w)-1))
+
+
+def modular_group_normalization(w,check=False):
+    r"""
+    Return the reduced word that is equivalent to this word.
+    
+    `w` is expected to be a ``Word`` on alphabet `a, b, A, B`. The option ``check = True``
+    verifies that this is the case. The normal form equivalent to a word `w` is obtained
+    from `w` by repeatedly deleting pairs of consecutive letters which are mutually
+    inverse, replacing `A` by `a`, deleting pairs of consecutive `a`, replacing pairs of
+    consecutive `b` by `B` and pairs of consecutive `B` by `b`.
+    
+    INPUT:
+
+        - ``w`` -- ``Word``
+        - ``check`` -- boolean
+
+    OUTPUT:
+
+        - ``Word``
+                
+    EXAMPLES ::
+    
+        sage: from stallings_graphs.modular_misc import modular_group_normalization
+        sage: from stallings_graphs.about_words import is_valid_Word
+        sage: w = Word('abbABaabbA')
+        sage: modular_group_normalization(w)
+        word: aBaba
+    
+    ALGORITHM:
+    
+    This method implements the classical algorithm, based on the usage of a pushdown
+    automaton.
+            
+    """
+    if check == True:
+        if not(is_valid_Word_for_modular(w)):
+            raise ValueError('the argument is not a valid Word for the modular group')
+    if len(w) < 1:
+        return w
+    stack = []
+    for i in range(len(w)):
+        if w[i] == 'a' or w[i] == 'A':
+            if stack == [] or stack[-1] != 'a':
+                stack.append('a')
+            else:
+                stack = stack[:-1]
+        if w[i] == 'b':
+            if stack == [] or stack[-1] == 'a' or stack[-1] == 'A':
+                stack.append('b')
+            elif stack[-1] == 'B':
+                stack = stack[:-1]
+            else:
+                # now stack[-1] is 'b'
+                stack = stack[:-1]
+                stack.append('B')
+        if w[i] == 'B':
+            if stack == [] or stack[-1] == 'a' or stack[-1] == 'A':
+                stack.append('B')
+            elif stack[-1] == 'b':
+                stack = stack[:-1]
+            else:
+                # now stack[-1] is 'B'
+                stack = stack[:-1]
+                stack.append('b')
+    return Word(stack)
+
+##########################
+### about automata #######
+##########################
+
+def pruning_modular_version(G,root=0):
+    r"""
+    Prune a graph in the modular sense. That is, remove the vertices other than the root, that are not adjacent
+    to both a 1- and a 2-labeled edge.
+    
+    ``G`` is expected to be a graph with edges labeled 1 or 2, already folded in the usual (free group) sense and
+    such that the 1-labeled edges define an involution on its domain.
+    
+    INPUT:
+    
+    - ``G`` -- ``DiGraph``
+    - ``root`` -- a vertex of ``G``
+    
+    OUPTUT:
+    
+    - ``DiGraph``
+    
+    EXAMPLES::
+    
+        sage: from stallings_graphs.modular_misc import pruning_modular_version
+        sage: V = range(9)
+        sage: E1 = [(1,2,1), (2,1,1), (4,4,1), (0,5,1), (5,0,1), (6,6,1), (7,8,1), (8,7,1)]
+        sage: E2 = [(0,1,2), (2,4,2), (4,3,2), (3,2,2), (5,6,2), (6,7,2), (7,5,2)]
+        sage: G = DiGraph([V,E1+E2], format='vertices_and_edges', loops=True, multiedges=True)
+        sage: G
+        Looped multi-digraph on 9 vertices
+        
+        ::
+        
+        sage: PG = pruning_modular_version(G,root=0)
+        sage: PG
+        Looped multi-digraph on 6 vertices
+        
+    
+    """
+    done = False
+    while not done:
+        dropV = []
+        for v in G.vertices():
+            if v != root:
+                keepa = False
+                keepb = False
+                for w in G.vertices():
+                    if (v,w,1) in G.edges():
+                        keepa = True
+                    if (v,w,2) in G.edges() or (w,v,2) in G.edges():
+                        keepb = True
+                keep = keepa and keepb
+                if not keep:
+                    dropV.append(v)
+        if len(dropV) == 0:
+            done = True
+        G.delete_vertices(dropV)
+    from stallings_graphs.about_automata import normalize_vertex_names
+    G = normalize_vertex_names(G)
+    return G
+
+def visualization_graph_modular_version(G,visu_tool='plot'):
+    r"""
+    Return a graphics object, representing the graph ``G`` with undirected red edges (those labeled `a`)
+    and directed blue edges (those labeled `b`).
+    
+    ``G`` is expected to be a ``DiGraph`` with edge labels 1 and 2 and vertex set `[0..n]`. The argument
+    ``visu_tool`` prepares the usage of the ``plot`` method for graphs (``visu_tool='plot'``) or of Sébastien Labbé's
+    ``TikzPicture`` method (``visu_tool='tikz'``). 
+        
+    INPUT:
+
+        - ``G`` -- ``DiGraph``
+
+        - ``visu_tool`` -- string, which can be either ``'plot'`` or ``'tikz'``
+
+    OUTPUT: 
+
+        - ``DiGraph``
+
+    EXAMPLES::
+    
+        sage: from stallings_graphs import PartialInjection, FGSubgroup_of_modular
+        sage: from stallings_graphs.modular_misc import visualization_graph_modular_version
+        sage: L = [[5, 4, 3, 2, 1, 0, 9, 8, 7, 6],[1, 2, 0, 3, 9, 6, 7, 5, 8, None]]
+        sage: M = [PartialInjection(x) for x in L]
+        sage: H = FGSubgroup_of_modular(M)
+        sage: G = H.stallings_graph()
+        sage: print(visualization_graph_modular_version(G,visu_tool='plot'))
+        Graphics object consisting of 45 graphics primitives
+        
+    ::
+    
+#        sage: GGG = visualization_graph_modular_version(GG,alphabet_type='abc',visu_tool='tikz')
+#        sage: from slabbe import TikzPicture
+#        sage: t = TikzPicture.from_graph(GGG, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
+#        sage: t.tex()         # not tested
+#        sage: t.pdf()         # not tested
+#        sage: t.png()         # not tested
+#    
+#    TESTS:
+#
+#    Dear User, we made sure that production of images works::
+#    
+#        sage: _ = t.tex()
+#        sage: _ = t.pdf(view=False)
+#        sage: _ = t.png(view=False)
+    
+    """
+    P0 = G.plot(save_pos = True, axes=False, spring=True)
+    positions = G.get_pos()
+    Ea = []
+    Eb = []
+    for e in G.edges():
+        if e[2] == 1:
+            Ea.append((e[0],e[1]))
+        if e[2] == 2:
+            Eb.append((e[0],e[1]))
+    Ga = Graph([G.vertices(),Ea], format='vertices_and_edges', loops=True, multiedges=False)
+    Gb = DiGraph([G.vertices(),Eb], format='vertices_and_edges', loops=True, multiedges=False)
+#
+    if visu_tool == 'plot':
+        V = G.vertices()
+        V.remove(0)
+        Pb = Gb.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : V}, edge_labels=False, edge_color = 'blue', spring=True)
+        Pa = Ga.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : V}, edge_labels=False, edge_color = 'red', spring=True)
+        return Pa+Pb
+    elif visu_tool == 'tikz':
+        from slabbe import TikzPicture
+#        return TikzPicture.from_graph(GG, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
+        return print('not yet implemented')
+
+
+
+##########################
+### about bases ##########
+##########################
+
+def spanning_tree_and_paths_modular_version(G,root=0):
+    r"""
+    Return a spanning tree `T` of this ``DiGraph`` containing the given seed, a list of the leaves of `T`,
+    and shortest paths in `T`, from the root to each vertex. The seed is a forest in `G`.
+    
+    ``G`` is expected to be a ``DiGraph`` with numerical edge labels 1 or 2. Computes a spanning tree `T`
+    (also a ``DiGraph``) by `\textit{breadth first search}` starting at vertex ``root``, prioritizing the 2-labeled
+    edges --, along with a list of the non-root leaves of `T`, and a dictionary associating with each vertex `v`
+    the word labeling the geodesic path in `T` from ``root`` to `v`.
+    
+    INPUT:
+
+    - ``G`` -- ``DiGraph``
+    - ``root`` -- a vertex of ``G``
+
+    OUTPUT: 
+
+    - a triple consisting of a ``DiGraph``, a list and a dictionary
+
+    EXAMPLES::
+    
+        sage: from stallings_graphs import FinitelyGeneratedSubgroup
+        sage: from stallings_graphs.about_bases import spanning_tree_and_paths
+        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
+        sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+        sage: G = H.stallings_graph()
+        sage: T,list_of_leaves,path_in_tree = spanning_tree_and_paths(G)
+        sage: T
+        Multi-digraph on 12 vertices
+        
+    ::
+        
+        sage: list_of_leaves
+        [2, 10, 3, 6, 5]
+        
+    ::
+        
+        sage: path_in_tree
+        {0: word: ,
+         1: word: 3,
+         2: word: 31,
+         3: word: -3,1,
+         4: word: -3,
+         5: word: 1,2,-1,
+         6: word: -2,-1,
+         7: word: -2,
+         8: word: 1,
+         9: word: 12,
+         10: word: -1,3,
+         11: word: -1}
+        
+    """
+    visited_vertices = set()
+    visited_vertices.add(root)
+    visited_edges = []
+    to_be_handled = [root]
+    visited_edges = []
+    list_of_leaves = []
+    path_in_tree = {}
+    path_in_tree[root] = Word()
+    #
+    # new attempt in BFS, prioritizing b and B neighbors in global graph G
+    while to_be_handled:
+        v = to_be_handled[0]
+        to_be_handled[:1] = []
+        is_leaf = True
+        if v == root:
+            is_leaf = False
+        # check whether visited already? no, because when a vertex is added to be handled, it is also added to visited.
+        for w in G.neighbors_out(v):
+            if w not in visited_vertices and (v,w,2) in G.edges():
+                visited_vertices.add(w)
+                visited_edges.append((v,w,2))
+                to_be_handled.append(w)
+                path_in_tree[w] = path_in_tree[v] + Word('b')
+                is_leaf = False
+        for w in G.neighbors_in(v):
+            if w not in visited_vertices and (w,v,2) in G.edges():
+                visited_vertices.add(w)
+                visited_edges.append((w,v,2))
+                to_be_handled.append(w)
+                path_in_tree[w] = path_in_tree[v] + Word('B')
+                is_leaf = False
+        for w in G.neighbors_out(v):
+            if w not in visited_vertices and (v,w,1) in G.edges():
+                visited_vertices.add(w)
+                visited_edges.append((v,w,1))
+                to_be_handled.append(w)
+                path_in_tree[w] = path_in_tree[v] + Word('a')
+                is_leaf = False
+        if is_leaf:
+            list_of_leaves.append(v)
+    return DiGraph(visited_edges,multiedges = True), list_of_leaves, path_in_tree         
 
 
 

@@ -298,12 +298,12 @@ def basis_interpreter(L, C, alphabet_type = 'abc', check = False):
         sage: from stallings_graphs.finitely_generated_subgroup import FinitelyGeneratedSubgroup
         sage: from stallings_graphs.about_bases import basis_interpreter
         sage: generators = ['abbC','aabCa','aaCBA','cBa']
-        sage: w = Word('abcbCbCabcAA')
         sage: basis_interpreter([Word([])], generators, alphabet_type = 'abc', check = False)
         [word: ]
         
     ::
         
+        sage: w = Word('abcbCbCabcAA')
         sage: basis_interpreter([w], generators, alphabet_type = 'abc', check = False)
         [word: -3,2,-4,-3]
         
@@ -347,6 +347,7 @@ def basis_interpreter(L, C, alphabet_type = 'abc', check = False):
     chi = psiC.inverse()
 #    
     return [image_of_Word_by_endomorphism(chi, x, alphabet_type = '123') for x in LB]
+
 
 
 

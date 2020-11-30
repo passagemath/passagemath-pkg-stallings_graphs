@@ -1021,6 +1021,39 @@ def fibered_product(G1,G2):
 ### Displaying an automaton
 ############################
 
+def show_rooted_graph(G,base_vertex=0):
+    r"""
+    Show this rooted ``DiGraph``, emphasizing its base vertex, using the ``graph.plot`` method.
+    
+    ``G`` is expected to be a ``DiGraph`` with at least one vertex, with a distinguished
+    ``base_vertex``. The ``graph.plot`` function is used to show ``G``.
+    The declared ``base_vertex`` is colored green, the other vertices are colored white.
+        
+    INPUT:
+
+        - ``G`` -- ``DiGraph``
+
+        - ``base_vertex`` -- an object which is a vertex of ``G``
+
+    OUTPUT: 
+
+        - A ``graphics`` object
+
+    EXAMPLES ::
+    
+        sage: from stallings_graphs.about_automata import prepare4visualization_graph, bouquet, show_rooted_graph
+        sage: from stallings_graphs.about_folding import NT_fold
+        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
+        sage: G = bouquet(L)
+        sage: GG = NT_fold(G)
+        sage: show_rooted_graph(GG, base_vertex=0)
+        Graphics object consisting of 41 graphics primitives
+
+    """
+    V = G.vertices()
+    V.remove(base_vertex)
+    return G.plot(vertex_colors = {"green" : [base_vertex], "white" : V}, edge_labels=True, spring = True)
+
 def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz'):
     r"""
     Return a ``DiGraph`` ready for visualization, with good-looking edge labels.
@@ -1090,38 +1123,6 @@ def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz'):
         raise ValueError('the 2rd argument must be "123" or "abc"')
     return DiGraph([G.vertices(),edges], format='vertices_and_edges', loops=True, multiedges=True)
 
-def show_rooted_graph(G,base_vertex=0):
-    r"""
-    Show this rooted ``DiGraph``, emphasizing its base vertex, using the ``graph.plot`` method.
-    
-    ``G`` is expected to be a ``DiGraph`` with at least one vertex, with a distinguished
-    ``base_vertex``. The ``graph.plot`` function is used to show ``G``.
-    The declared ``base_vertex`` is colored green, the other vertices are colored white.
-        
-    INPUT:
-
-        - ``G`` -- ``DiGraph``
-
-        - ``base_vertex`` -- an object which is a vertex of ``G``
-
-    OUTPUT: 
-
-        - A ``graphics`` object
-
-    EXAMPLES ::
-    
-        sage: from stallings_graphs.about_automata import prepare4visualization_graph, bouquet, show_rooted_graph
-        sage: from stallings_graphs.about_folding import NT_fold
-        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
-        sage: G = bouquet(L)
-        sage: GG = NT_fold(G)
-        sage: show_rooted_graph(GG, base_vertex=0)
-        Graphics object consisting of 41 graphics primitives
-
-    """
-    V = G.vertices()
-    V.remove(base_vertex)
-    return G.plot(vertex_colors = {"green" : [base_vertex], "white" : V}, edge_labels=True, spring = True)
 
 
 
