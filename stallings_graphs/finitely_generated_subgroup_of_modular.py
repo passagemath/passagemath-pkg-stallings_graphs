@@ -71,7 +71,7 @@ EXAMPLES::
     sage: G = H.stallings_graph()
     sage: K = FGSubgroup_of_modular.from_digraph(G)
     sage: K
-    A subgroup of the modular group, whose Stallings graph has 2 vertices
+    A subgroup of the modular group, whose Stallings graph has 5 vertices
     
 ::
 

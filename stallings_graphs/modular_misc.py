@@ -7,6 +7,23 @@ We have the functions
 - ``is_valid_for_modular``, to check whether a list of two objects of type ``PartialInjection`` determine a subgroup
 of the modular group.
 
+- ``is_valid_Word_for_modular``, to check whether an object of type ``Word`` is a valid representation of an element
+of the modular group (not necessarily in normal form).
+
+- ``is_in_modular_normal_form``, to check whether an object of type ``Word`` is in normal form for the modular group.
+
+- ``modular_group_normalization``, to turn an object of type ``Word`` into its normal form.
+
+- ``pruning_modular_version``, to prune a rooted ``DiGraph`` in the modular sense (make sure that every vertex but
+the root is adjacent to an `a`- and a `b`-edge).
+
+- ``visualization_graph_modular_version``, to visualize the Stallings graph of a subgroup of the modular group in a
+graphically attractive way.
+
+- ``spanning_tree_and_paths_modular_version``, to compute a spanning tree, the list of its leaves and the geodesics
+from the root, in a way that guarantees that the isolated `b`-edges and 2 edges from every `b`-triangle are included
+in the tree.
+
 
 AUTHOR:
 
@@ -342,7 +359,7 @@ def visualization_graph_modular_version(G,visu_tool='plot'):
 
     OUTPUT: 
 
-        - ``DiGraph``
+        - graphics object
 
     EXAMPLES::
     
@@ -395,6 +412,99 @@ def visualization_graph_modular_version(G,visu_tool='plot'):
         from slabbe import TikzPicture
 #        return TikzPicture.from_graph(GG, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
         return print('not yet implemented')
+
+
+def visualization_graph_and_tree_modular_version(G,T,visu_tool='plot'):
+    r"""
+    Return a graphic object, representing the graph ``G`` with undirected red edges (those labeled `a`)
+    and directed blue edges (those labeled `b`). The edges of the tree ``T`` are represented with dotted lines.
+    
+    ``G`` is expected to be a ``DiGraph`` with edge labels 1 and 2 and vertex set `[0..n]`. ``T`` is expected
+    to be a subgraph of ``G``. The argument ``visu_tool`` prepares the usage of the ``plot`` method for graphs
+    (``visu_tool='plot'``) or of Sébastien Labbé's ``TikzPicture`` method (``visu_tool='tikz'``). 
+        
+    INPUT:
+
+        - ``G`` -- ``DiGraph``
+        
+        - ``T`` -- ``DiGraph``
+
+        - ``visu_tool`` -- string, which can be either ``'plot'`` or ``'tikz'``
+
+    OUTPUT: 
+
+        - graphics object
+
+    EXAMPLES::
+    
+        sage: from stallings_graphs import FGSubgroup_of_modular
+        sage: from stallings_graphs.modular_misc import visualization_graph_and_tree_modular_version
+        sage: from stallings_graphs.modular_misc import spanning_tree_and_paths_modular_version
+        sage: L = ['Babab','aBababa','babaBa']
+        sage: H = FGSubgroup_of_modular.from_generators(L)
+        sage: G = H.stallings_graph()
+        sage: T,L,D = spanning_tree_and_paths_modular_version(G)
+        sage: print(visualization_graph_and_tree_modular_version(G,T))
+        Graphics object consisting of 67 graphics primitives
+        
+    ::
+    
+#        sage: GGG = visualization_graph_and_tree_modular_version(G,T,visu_tool='tikz')
+#        sage: from slabbe import TikzPicture
+#        sage: t = TikzPicture.from_graph(G, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
+#        sage: t.tex()         # not tested
+#        sage: t.pdf()         # not tested
+#        sage: t.png()         # not tested
+#    
+#    TESTS:
+#
+#    Dear User, we made sure that production of images works::
+#    
+#        sage: _ = t.tex()
+#        sage: _ = t.pdf(view=False)
+#        sage: _ = t.png(view=False)
+    
+    """
+    P0 = G.plot(save_pos = True, axes=False)
+    positions = G.get_pos()
+    Ea = []
+    Eb = []
+    ETa = []
+    ETb = []
+    for e in G.edges():
+        if e[2] == 1:
+            if e in T.edges() or (e[1],e[0],1) in T.edges():
+                ETa.append((e[0],e[1]))
+            else:
+                Ea.append((e[0],e[1]))
+        if e[2] == 2:
+            if e in T.edges():
+                ETb.append((e[0],e[1]))
+            else:
+                Eb.append((e[0],e[1]))
+    Ga = Graph([G.vertices(),Ea], format='vertices_and_edges', loops=True, multiedges=False)
+    Gb = DiGraph([G.vertices(),Eb], format='vertices_and_edges', loops=True, multiedges=False)
+    Ta = Graph([G.vertices(),ETa], format='vertices_and_edges', loops=True, multiedges=False)
+    Tb = DiGraph([G.vertices(),ETb], format='vertices_and_edges', loops=True, multiedges=False)
+#
+    if visu_tool == 'plot':
+        V = G.vertices()
+        V.remove(0)
+        PGb = Gb.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : [1,2,3,4]}, edge_labels=False,
+             edge_color = 'blue')
+        PGa = Ga.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : [1,2,3,4]}, edge_labels=False,
+             edge_color = 'red', spring = True)
+        PTb = Tb.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : [1,2,3,4]}, edge_labels=False,
+             edge_color = 'blue', edge_style='dashed', spring = True)
+        PTa = Ta.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : [1,2,3,4]}, edge_labels=False,
+             edge_color = 'red', edge_style='dashed', spring = True)
+        return PGa+PGb+PTa+PTb
+    elif visu_tool == 'tikz':
+        from slabbe import TikzPicture
+#        return TikzPicture.from_graph(GG, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
+        raise ValueError('not yet implemented')
+
+
 
 
 
