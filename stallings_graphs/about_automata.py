@@ -1054,23 +1054,26 @@ def show_rooted_graph(G,base_vertex=0):
     V.remove(base_vertex)
     return G.plot(vertex_colors = {"green" : [base_vertex], "white" : V}, edge_labels=True, spring = True)
 
-def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz'):
+def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz',FGens=[]):
     r"""
     Return a ``DiGraph`` ready for visualization, with good-looking edge labels.
     
     ``G`` is expected to be a ``DiGraph`` with numerical edge labels. The value of
     ``alphabet_type`` decides whether these labels will appear as `a_1,...,a_r`
-    (``alphabet_type='123'``) or as `a,b,c,...,z` (``alphabet_type='abc'``)`. The argument
-    ``visu_tool`` prepares the usage of the ``plot`` method for graphs (``visu_tool='plot'``) or of Sébastien Labbé's
-    ``TikzPicture`` method (``visu_tool='tikz'``). 
+    (``alphabet_type='123'``), as `a,b,c,...,z` (``alphabet_type='abc'``)` or as the
+    elements of ``FGens`` (``alphabet_type='FG'``)`. The argument ``visu_tool``
+    prepares the usage of the ``plot`` method for graphs (``visu_tool='plot'``) or
+    of Sébastien Labbé's ``TikzPicture`` method (``visu_tool='tikz'``). 
         
     INPUT:
 
         - ``G`` -- ``DiGraph``
 
-        - ``alphabet_type`` -- string, which can be either ``'abc'`` or ``'123'``
+        - ``alphabet_type`` -- string, which can be one of ``'abc'``, ``'123'`` or ``'FG'``
 
         - ``visu_tool`` -- string, which can be either ``'plot'`` or ``'tikz'``
+        
+        - ``FGens`` -- a list of generators of the ambient free group, used only if ``alphabet_type`` is set to ``FG``
 
     OUTPUT: 
 
@@ -1119,8 +1122,16 @@ def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz'):
             edges = [(a,b,LatexExpr(translate_numeric_to_character(c))) for (a,b,c) in G.edges()]
         else:
             raise ValueError('the 3rd argument must be "plot" or "tikz"')
+    elif alphabet_type == 'FG':
+        if visu_tool == 'plot':
+            edges = [(a,b,FGens[c-1]) for (a,b,c) in G.edges()]
+        elif visu_tool == 'tikz':
+            edges = [(a,b,LatexExpr('FGens[c-1]')) for (a,b,c) in G.edges()]
+        else:
+            raise ValueError('the 3rd argument must be "plot" or "tikz"')
+        
     else:
-        raise ValueError('the 2rd argument must be "123" or "abc"')
+        raise ValueError('the 2rd argument must be "123", "abc" or "FG"')
     return DiGraph([G.vertices(),edges], format='vertices_and_edges', loops=True, multiedges=True)
 
 
