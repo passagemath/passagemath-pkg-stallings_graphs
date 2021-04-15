@@ -597,8 +597,8 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         Edge labels can be of the form `a_1,...,a_r` (``alphabet_type='123'``) or of the form
         `a,b,c,...,z` (``alphabet_type='abc'``). The visualization tool can be ``graph.plot``
-        (with a color coding for the base vertex) or Sébastien Labbé's ``TikzPicture``
-        `method <http://www.slabbe.org/Sage>`_. 
+        with a color coding for the base vertex (``visu_tool = 'plot'``) or Sébastien Labbé's
+        ``TikzPicture`` `method <http://www.slabbe.org/Sage>`_ (``visu_tool = 'tikz'``). 
 
         INPUT:
 
@@ -625,7 +625,7 @@ class FinitelyGeneratedSubgroup(SageObject):
         ::
             
             sage: t = H.show_Stallings_graph(alphabet_type='abc',visu_tool='tikz')
-            sage: # one can then type t.png, t.tex, t.pdf
+            sage: # possible commands: print(t), t.png(), t.tex(), t.pdf()
         
         """
         G = self.stallings_graph()

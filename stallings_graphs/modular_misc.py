@@ -17,8 +17,11 @@ of the modular group (not necessarily in normal form).
 - ``pruning_modular_version``, to prune a rooted ``DiGraph`` in the modular sense (make sure that every vertex but
 the root is adjacent to an `a`- and a `b`-edge).
 
-- ``visualization_graph_modular_version``, to visualize the Stallings graph of a subgroup of the modular group in a
-graphically attractive way.
+- ``plot_for_modular`` and ``tikz_for_modular``, to prepare the visualization of the Stallings graph of a subgroup
+of the modular group in a graphically attractive way.
+
+- ``visualization_graph_and_tree_modular_version``, to visualize the Stallings graph of a subgroup of the modular
+group and a designated spanning tree in a graphically attractive way (for ``plot`` only).
 
 - ``spanning_tree_and_paths_modular_version``, to compute a spanning tree, the list of its leaves and the geodesics
 from the root, in a way that guarantees that the isolated `b`-edges and 2 edges from every `b`-triangle are included
@@ -342,20 +345,19 @@ def pruning_modular_version(G,root=0):
     G = normalize_vertex_names(G)
     return G
 
-def visualization_graph_modular_version(G,visu_tool='plot'):
+################################
+### about visualization ########
+################################
+
+def plot_for_modular(G):
     r"""
     Return a graphics object, representing the graph ``G`` with undirected red edges (those labeled `a`)
-    and directed blue edges (those labeled `b`).
-    
-    ``G`` is expected to be a ``DiGraph`` with edge labels 1 and 2 and vertex set `[0..n]`. The argument
-    ``visu_tool`` prepares the usage of the ``plot`` method for graphs (``visu_tool='plot'``) or of Sébastien Labbé's
-    ``TikzPicture`` method (``visu_tool='tikz'``). 
-        
+    and directed blue edges (those labeled `b`). This is to be used with argument ``visu_tool='plot'`` in the
+    visualization of the Stallings graph of a ``FGSubgroup_of_modular``.
+            
     INPUT:
 
         - ``G`` -- ``DiGraph``
-
-        - ``visu_tool`` -- string, which can be either ``'plot'`` or ``'tikz'``
 
     OUTPUT: 
 
@@ -364,31 +366,13 @@ def visualization_graph_modular_version(G,visu_tool='plot'):
     EXAMPLES::
     
         sage: from stallings_graphs import PartialInjection, FGSubgroup_of_modular
-        sage: from stallings_graphs.modular_misc import visualization_graph_modular_version
+        sage: from stallings_graphs.modular_misc import plot_for_modular
         sage: L = [[5, 4, 3, 2, 1, 0, 9, 8, 7, 6],[1, 2, 0, 3, 9, 6, 7, 5, 8, None]]
         sage: M = [PartialInjection(x) for x in L]
         sage: H = FGSubgroup_of_modular(M)
         sage: G = H.stallings_graph()
-        sage: print(visualization_graph_modular_version(G,visu_tool='plot'))
-        Graphics object consisting of 45 graphics primitives
-        
-    ::
-    
-#        sage: GGG = visualization_graph_modular_version(GG,alphabet_type='abc',visu_tool='tikz')
-#        sage: from slabbe import TikzPicture
-#        sage: t = TikzPicture.from_graph(GGG, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
-#        sage: t.tex()         # not tested
-#        sage: t.pdf()         # not tested
-#        sage: t.png()         # not tested
-#    
-#    TESTS:
-#
-#    Dear User, we made sure that production of images works::
-#    
-#        sage: _ = t.tex()
-#        sage: _ = t.pdf(view=False)
-#        sage: _ = t.png(view=False)
-    
+        sage: print(plot_for_modular(G))
+        Graphics object consisting of 45 graphics primitives            
     """
     P0 = G.plot(save_pos = True, axes=False, spring=True)
     positions = G.get_pos()
@@ -402,17 +386,110 @@ def visualization_graph_modular_version(G,visu_tool='plot'):
     Ga = Graph([G.vertices(),Ea], format='vertices_and_edges', loops=True, multiedges=False)
     Gb = DiGraph([G.vertices(),Eb], format='vertices_and_edges', loops=True, multiedges=False)
 #
-    if visu_tool == 'plot':
-        V = G.vertices()
-        V.remove(0)
-        Pb = Gb.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : V}, edge_labels=False, edge_color = 'blue', spring=True)
-        Pa = Ga.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : V}, edge_labels=False, edge_color = 'red', spring=True)
-        return Pa+Pb
-    elif visu_tool == 'tikz':
-        from slabbe import TikzPicture
-#        return TikzPicture.from_graph(GG, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
-        return print('not yet implemented')
+    V = G.vertices()
+    V.remove(0)
+    Pb = Gb.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : V}, edge_labels=False, edge_color = 'blue', spring=True)
+    Pa = Ga.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : V}, edge_labels=False, edge_color = 'red', spring=True)
+    return Pa+Pb
 
+
+def tikz_for_modular(latex_representation):
+    r"""
+    Modifies a ``TikzPicture`` object (from Sébastien Labbé's package) representing a subgroup of the modular group
+    into a new ``TikzPicture`` object with undirected red edges (those labeled `a`) and directed blue edges (those
+    labeled `b`).
+    
+    ``latex_representation`` is expected to be a ``TikzPicture`` object representing a graph with edge labels `a`
+    and `b` and vertex set `[0..n]`.
+        
+    INPUT:
+
+        - ``latex_representation`` -- ```TikzPicture`` object
+
+    OUTPUT: 
+
+        - ``TikzPicture`` object
+
+    EXAMPLES::
+    
+        sage: from stallings_graphs import PartialInjection, FGSubgroup_of_modular
+        sage: from stallings_graphs.modular_misc import tikz_for_modular
+        sage: L = [[5, 4, 3, 2, 1, 0, 9, 8, 7, 6],[1, 2, 0, 3, 9, 6, 7, 5, 8, None]]
+        sage: M = [PartialInjection(x) for x in L]
+        sage: H = FGSubgroup_of_modular(M)
+        sage: HF = H.canonical_in_free()
+        sage: latex_representation = HF.show_Stallings_graph(alphabet_type = 'abc', visu_tool='tikz')
+        sage: tikz_for_modular(latex_representation)
+        \documentclass[tikz]{standalone}
+        \standaloneconfig{border=4mm}
+        \usepackage{amsmath}
+        \begin{document}
+        <BLANKLINE>
+        \begin{tikzpicture}[>=latex,line join=bevel,]
+        %%
+        \node (node_0) at (85.0bp,426.5bp) [draw,color=green!60!black,draw=none] {$0$};
+          \node (node_1) at (151.0bp,357.0bp) [draw,draw=none] {$1$};
+        ...
+        ... 45 lines not printed (3812 characters in total) ...
+        ...
+        %
+          \draw [red,-] (node_9) ..controls (174.5bp,201.17bp) and (175.07bp,181.73bp)  .. (node_6);
+        %
+        %
+        \end{tikzpicture}
+        \end{document}
+
+    """
+    from slabbe import TikzPicture
+    latex_string = latex_representation.content()
+    latex_lines = latex_string.splitlines()
+    latex_lines[2] = latex_lines[2].replace('draw,','draw,color=green!60!black,')
+    for i in range(len(latex_lines)):
+        if latex_lines[i].endswith('a$};') or latex_lines[i].endswith('b$};'):
+            # line i specifies an a- or a b- edge label
+            essayer_edge = True
+            j = i-1
+            while essayer_edge:
+                if latex_lines[j].find('black') > 0:
+                    essayer_edge = False
+                else:
+                    j = j-1
+            # line j specifies the nodes between which that edge is drawn
+            if latex_lines[i][-4] == 'b':
+                latex_lines[j] = latex_lines[j].replace('black','blue')
+    #            
+            if latex_lines[i][-4] == 'a':
+#                first_location = latex_lines[j].find('node_')
+#                h = first_location+6
+#                essayer = True
+#                while essayer:
+#                    if latex_lines[j][h]==')':
+#                        essayer = False
+#                    else: h = h+1
+#                first_node = int(latex_lines[j][first_location+5:h])
+#        #
+#                h = -2
+#                essayer = True
+#                while essayer:
+#                    if latex_lines[j][h]=='_':
+#                        essayer = False
+#                    else:
+#                        h = h-1
+#                second_node = int(latex_lines[j][h+1:-2])
+#              
+#                if second_node < first_node:
+#                    latex_lines[j] = '%'
+#                else:
+#                    latex_lines[j] = latex_lines[j].replace('black','red')
+#                    latex_lines[j] = latex_lines[j].replace('->','-')
+                latex_lines[j] = latex_lines[j].replace('black','red')
+                latex_lines[j] = latex_lines[j].replace('->','-')
+            latex_lines[i] = '%'
+    new_latex_representation = str('')
+    for string in latex_lines:
+        new_latex_representation = new_latex_representation + '\n' + string
+    return TikzPicture(new_latex_representation, standalone_options=["border=4mm"])
+    
 
 def visualization_graph_and_tree_modular_version(G,T,visu_tool='plot'):
     r"""
@@ -490,13 +567,13 @@ def visualization_graph_and_tree_modular_version(G,T,visu_tool='plot'):
     if visu_tool == 'plot':
         V = G.vertices()
         V.remove(0)
-        PGb = Gb.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : [1,2,3,4]}, edge_labels=False,
+        PGb = Gb.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : V}, edge_labels=False,
              edge_color = 'blue')
-        PGa = Ga.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : [1,2,3,4]}, edge_labels=False,
+        PGa = Ga.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : V}, edge_labels=False,
              edge_color = 'red', spring = True)
-        PTb = Tb.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : [1,2,3,4]}, edge_labels=False,
+        PTb = Tb.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : V}, edge_labels=False,
              edge_color = 'blue', edge_style='dashed', spring = True)
-        PTa = Ta.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : [1,2,3,4]}, edge_labels=False,
+        PTa = Ta.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : V}, edge_labels=False,
              edge_color = 'red', edge_style='dashed', spring = True)
         return PGa+PGb+PTa+PTb
     elif visu_tool == 'tikz':

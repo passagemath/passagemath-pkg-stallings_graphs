@@ -9,40 +9,37 @@ Methods implemented in this file:
 
 - definition of a ``FGSubgroup_of_modular`` from a ``DiGraph`` (by folding and pruning)
 
-init
-repr
+- definition of a ``FGSubgroup_of_modular`` from a list of generators (words in the free group over `a` and `b`)
+
+- direct definition of the trivial ``FGSubgroup_of_modular``
 
 - ``canonical_in_free``, to compute the subgroup of the rank 2 free group with the same Stallings graph
 (that is, given by the same partial injections)
+
+- ``eq``, to check whether two objects represent the same finitely generated subgroup of the modular group
 
 - ``stallings_graph_size``
 
 - ``stallings_graph``, to compute the Stallings graph of the subgroup
 
+- ``show_Stallings_graph``, to visualize the Stallings graph in a modular_group_appropriate way
 
-Remains to be handled:
+- ``has_index``, to compute the index of the subgroup
 
-- definition of a ``FGSubgroup_of_modular`` from a list of generators (``Words``) -- introduce first the computation of normal forms
-
-- random instance
-
-- ``rank``, to compute the rank of the subgroup (isomorphism type)
-
-- ``show_Stallings_graph``, to visualize the Stallings graph (same as for free)
-
-- ``is_valid``, to check the necessary properties of connectedness and trimness (useless here)
-
-- ``eq``, to check whether two objects represent the same finitely generated subgroup (same as for free)
-
-- ``basis`` (needs cleaning)
-
-- ``contains_element``, to check whether the subgroup contains a given word (requires computation of normal form)
+- ``contains_element``, to check whether the subgroup contains a given word
 
 - ``contains_subgroup``, to check whether the subgroup contains a given subgroup
 
+- ``basis``
+
+- ``isomorphism_type``, to compute the isomorphism type of the subgroup, a triple of integers
+
 - ``intersection``
 
-- ``has_index``, to compute the index of the subgroup
+
+Remains to be handled:
+
+- random instance
 
 - ``conjugated_by``, to compute the conjugate of a subgroup by a given word
 
@@ -548,22 +545,17 @@ class FGSubgroup_of_modular(SageObject):
         return H.stallings_graph()    
 
     def show_Stallings_graph(self,visu_tool='plot'):
-        r"""
+        r"""        
+        Show the Stallings graph of this ``FGSubgroup_of_modular``, with the `a`-labeled edges shown as undirected
+        and in red, and the `b`-labeled edges shown in blue. The visualization tool can be ``graph.plot``
+        with a color coding for the base vertex (``visu_tool = 'plot'``) or Sébastien Labbé's
+        ``TikzPicture`` `method <http://www.slabbe.org/Sage>`_ (``visu_tool = 'tikz'``). 
         
-        Show the Stallings graph of this ``FGSubgroup_of_modular``.
-        
-        The `a`-labeled edges are shown as undirected and in red, the `b`-labeled edges are shown in blue.
-        
-        Currently only implemented for ``plot``. 
-        
-        The visualization tool can be ``graph.plot`` (with a color coding for the base vertex) or
-        Sébastien Labbé's ``TikzPicture`` `method <http://www.slabbe.org/Sage>`_. 
-
         INPUT:
 
-        - ``self`` -- ``FinitelyGeneratedSubgroup``
+        - ``self`` -- ``FGSubgroup_of_modular``
                 
-        - ``visu_tool`` -- string which is either ``'plot'`` or ``'tikz'``
+        - ``visu_tool`` -- a string which is either ``'plot'`` or ``'tikz'``
         
         OUTPUT:
 
@@ -582,12 +574,27 @@ class FGSubgroup_of_modular(SageObject):
         ::
             
 #            sage: t = H.show_Stallings_graph(visu_tool='tikz')
-#            sage: # one can then type t.png, t.tex, t.pdf
+#            sage: # possible commands: print(t), t.png(), t.tex(), t.pdf()
+        
+        .. WARNING::
+        
+            Unfortunately, in Sage 9.2, the tikz option does not show the `a`-labeled (red) edges as undirected.
+            This seems to come from a bug in graphviz.
         
         """
-        G = self.stallings_graph()
-        return visualization_graph_modular_version(G,visu_tool=visu_tool)
-
+        if visu_tool == 'plot':
+            G = self.stallings_graph()
+            return plot_for_modular(G)
+        #
+        if visu_tool == 'tikz':
+            HF = self.canonical_in_free()
+            G = HF.stallings_graph()
+            for (u,v,i) in G.edges():
+                if i == 1 and u > v:
+                    G.delete_edge((u,v,i))
+            representation = TikzPicture.from_graph(G, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
+            return tikz_for_modular(representation)
+        
 
     def has_index(self):
         r"""
