@@ -35,16 +35,18 @@ AUTHOR:
 """
 
 from sage.combinat.words.word import Word
+from sage.graphs.digraph import DiGraph
+from sage.graphs.graph import Graph
 
-from stallings_graphs import *
-from stallings_graphs.about_words import is_valid_Word, rank, translate_alphabetic_Word_to_numeric, alphabetic_inverse
+from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
+# from stallings_graphs.about_words import is_valid_Word, rank, translate_alphabetic_Word_to_numeric, alphabetic_inverse
 
 def is_valid_for_modular(L,verbose=False):
     r"""
     Check whether a list ``L`` determines a subgroup of the modular group: it must be a list of two objects of
     type ``PartialInjection``, of the same size, with ``L[0]`` an involution on its domain, and ``L[1]`` such that
     if `h` maps to `i` and `i` maps to `j`, then `j` maps to `h`; together, they must determine a connected graph;
-    finally, every vertex, except maybe vertex 0, must have degree at least 2.
+    finally, every vertex, except maybe vertex 0, must be adjacent to an `a`- and a `b`-edge.
         
     INPUT:
     
@@ -52,7 +54,7 @@ def is_valid_for_modular(L,verbose=False):
     
     OUTPUT:
     
-    - ``True``, unless an error is raised.
+    - boolean
     
     
     EXAMPLES ::
@@ -71,46 +73,51 @@ def is_valid_for_modular(L,verbose=False):
         False      
                 
     """
-    check = True
-    if len(L) != 2 or not (isinstance(L[0], PartialInjection) and isinstance(L[1], PartialInjection)):
+    test = len(L) == 2 and isinstance(L[0], PartialInjection) and isinstance(L[1], PartialInjection)
+    if not test:
         if verbose:
             print('the input must be a list of two PartialInjections')
-        check = False
+        return False
     L0 = L[0]._list_of_images
     L1 = L[1]._list_of_images
     n = len(L0)
     if len(L1) != n:
         if verbose:
             print('both partial injections must have the same length')
-        check = False
-    for h in range(n):
-        if L0[h] and L0[L0[h]] != h:
+        return False
+    # now check that every vertex except the root is adjacent to an a-edge and a b-edge
+    for h in range(1,n):
+        if L0[h] == None or h not in L0:
             if verbose:
-                print('problem with the first partial injections on input', h)
-            check = False
-        elif L0[h] == False:
+                print('vertex ', h, ' is not adjacent to an a-edge')
+            return False
+        if L0[h] != None and L0[L0[h]] != h:
             if verbose:
-                print('vertex ',h,' is not adjacent to an `a`-labeled edge')
-            check = False
-        if L1[h] and L1[L1[h]] and L1[L1[L1[h]]] != h:
-            if verbose:
-                print('problem with the second partial injections on input', h)
-            check = False
-        elif L1[h] == None and all(L1[i] == h for i in range(n)):
+                print('the first partial injection is not an involution, see the orbit of ',h)
+            return False
+        #
+        if L1[h] == None and h not in L1:
             if verbose:
                 print('vertex ',h,' is not adjacent to a `b`-labeled edge')
-            check = False                      
-    # must still check connectedness
+            return False
+        if L1[h] != None and L1[L1[h]] != None and L1[L1[L1[h]]] != h:
+            if verbose:
+                print('the second partial injection is not a possible "b"-transition, see the orbit of ', h)
+            return False
+    # now the set of a-edges and the set of b-edges are okay; check connectedness
     E = []
     for i in range(n):
-        if L0[i]:
+        if L0[i] != None:
             E.append((i,L0[i]))
-        if L1[i]:
+        if L1[i] != None:
             E.append((i,L1[i]))
-    H = FinitelyGeneratedSubgroup(L)
-    G = H.stallings_graph()
-    check = G.is_connected()
-    return check
+    G = Graph(E,format='list_of_edges', loops=True, multiedges=True)
+    if G.is_connected():
+        return True
+    else:
+        if verbose:
+            print('the induced graph is not connected')
+        return False
 
 ##########################
 ### about words ##########
@@ -131,7 +138,7 @@ def is_valid_Word_for_modular(w):
         
     EXAMPLES::
     
-        sage: from stallings_graphs.modular_misc import is_valid_Word_for_modular, is_valid_Word
+        sage: from stallings_graphs.modular_misc import is_valid_Word_for_modular
         sage: w = Word([1,2,-2,1])
         sage: is_valid_Word_for_modular(w)
         False
@@ -149,6 +156,7 @@ def is_valid_Word_for_modular(w):
         True
         
     """
+    from stallings_graphs.about_words import is_valid_Word, rank, translate_alphabetic_Word_to_numeric
     if is_valid_Word(w, alphabet_type='abc') and rank(translate_alphabetic_Word_to_numeric(w)) <= 2:
         return True
     return False
@@ -157,7 +165,7 @@ def is_valid_Word_for_modular(w):
 def is_in_modular_normal_form(w):
     r"""
     Return whether this word is in modular normal form. A normal form is an alternation of
-    `a` and `b` or `B` (no `A`).
+    `a` and (`b` or `B`). In particular, there should be no occurrence of `A`.
     
     `w` is expected to be a ``Word`` on the 2-letter alphabetical alphabet.
     
@@ -216,12 +224,13 @@ def is_in_modular_normal_form(w):
     if w[-1] == 'A':
         return False
     if len(w) > 0:
+        from stallings_graphs.about_words import alphabetic_inverse
         return not any(w[i] == 'A' or w[i] == w[i+1] or alphabetic_inverse(w[i]) == w[i+1] for i in range(len(w)-1))
 
 
 def modular_group_normalization(w,check=False):
     r"""
-    Return the reduced word that is equivalent to this word.
+    Return the word in modular normal form that is equivalent to this word.
     
     `w` is expected to be a ``Word`` on alphabet `a, b, A, B`. The option ``check = True``
     verifies that this is the case. The normal form equivalent to a word `w` is obtained
@@ -241,7 +250,6 @@ def modular_group_normalization(w,check=False):
     EXAMPLES ::
     
         sage: from stallings_graphs.modular_misc import modular_group_normalization
-        sage: from stallings_graphs.about_words import is_valid_Word
         sage: w = Word('abbABaabbA')
         sage: modular_group_normalization(w)
         word: aBaba
@@ -299,6 +307,7 @@ def pruning_modular_version(G,root=0):
     INPUT:
     
     - ``G`` -- ``DiGraph``
+    
     - ``root`` -- a vertex of ``G``
     
     OUPTUT:
@@ -342,8 +351,7 @@ def pruning_modular_version(G,root=0):
             done = True
         G.delete_vertices(dropV)
     from stallings_graphs.about_automata import normalize_vertex_names
-    G = normalize_vertex_names(G)
-    return G
+    return normalize_vertex_names(G)
 
 ################################
 ### about visualization ########
@@ -352,8 +360,8 @@ def pruning_modular_version(G,root=0):
 def plot_for_modular(G):
     r"""
     Return a graphics object, representing the graph ``G`` with undirected red edges (those labeled `a`)
-    and directed blue edges (those labeled `b`). This is to be used with argument ``visu_tool='plot'`` in the
-    visualization of the Stallings graph of a ``FGSubgroup_of_modular``.
+    and directed blue edges (those labeled `b`). This is meant to be used with argument
+    ``visu_tool='plot'`` in the visualization of the Stallings graph of a ``FGSubgroup_of_modular``.
             
     INPUT:
 
@@ -374,7 +382,10 @@ def plot_for_modular(G):
         sage: print(plot_for_modular(G))
         Graphics object consisting of 45 graphics primitives            
     """
-    P0 = G.plot(save_pos = True, axes=False, spring=True)
+    for (u,v,i) in G.edges():
+        if i == 1 and u > v:
+            G.delete_edge((u,v,i))
+    G.plot(save_pos = True)
     positions = G.get_pos()
     Ea = []
     Eb = []
@@ -430,23 +441,22 @@ def tikz_for_modular(latex_representation):
         \node (node_0) at (85.0bp,426.5bp) [draw,color=green!60!black,draw=none] {$0$};
           \node (node_1) at (151.0bp,357.0bp) [draw,draw=none] {$1$};
         ...
-        ... 45 lines not printed (3812 characters in total) ...
+        ... 45 lines not printed (3814 characters in total) ...
         ...
         %
-          \draw [red,-] (node_9) ..controls (174.5bp,201.17bp) and (175.07bp,181.73bp)  .. (node_6);
+          \draw [red,-] (node_9) ..controls (174.47bp,201.75bp) and (175.08bp,181.56bp)  .. (node_6);
         %
         %
         \end{tikzpicture}
         \end{document}
-
-    """
+            """
     from slabbe import TikzPicture
     latex_string = latex_representation.content()
     latex_lines = latex_string.splitlines()
     latex_lines[2] = latex_lines[2].replace('draw,','draw,color=green!60!black,')
     for i in range(len(latex_lines)):
-        if latex_lines[i].endswith('a$};') or latex_lines[i].endswith('b$};'):
-            # line i specifies an a- or a b- edge label
+        if latex_lines[i].endswith('node {$1$};') or latex_lines[i].endswith('node {$2$};'):
+            # line i specifies an 1- or a 2- edge label
             essayer_edge = True
             j = i-1
             while essayer_edge:
@@ -455,10 +465,10 @@ def tikz_for_modular(latex_representation):
                 else:
                     j = j-1
             # line j specifies the nodes between which that edge is drawn
-            if latex_lines[i][-4] == 'b':
+            if latex_lines[i][-4] == '2':
                 latex_lines[j] = latex_lines[j].replace('black','blue')
     #            
-            if latex_lines[i][-4] == 'a':
+            if latex_lines[i][-4] == '1':
 #                first_location = latex_lines[j].find('node_')
 #                h = first_location+6
 #                essayer = True
@@ -485,7 +495,7 @@ def tikz_for_modular(latex_representation):
                 latex_lines[j] = latex_lines[j].replace('black','red')
                 latex_lines[j] = latex_lines[j].replace('->','-')
             latex_lines[i] = '%'
-    new_latex_representation = str('')
+    new_latex_representation = str('%')
     for string in latex_lines:
         new_latex_representation = new_latex_representation + '\n' + string
     return TikzPicture(new_latex_representation, standalone_options=["border=4mm"])
@@ -526,24 +536,14 @@ def visualization_graph_and_tree_modular_version(G,T,visu_tool='plot'):
         
     ::
     
-#        sage: GGG = visualization_graph_and_tree_modular_version(G,T,visu_tool='tikz')
-#        sage: from slabbe import TikzPicture
-#        sage: t = TikzPicture.from_graph(G, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
-#        sage: t.tex()         # not tested
-#        sage: t.pdf()         # not tested
-#        sage: t.png()         # not tested
-#    
-#    TESTS:
-#
-#    Dear User, we made sure that production of images works::
-#    
-#        sage: _ = t.tex()
-#        sage: _ = t.pdf(view=False)
-#        sage: _ = t.png(view=False)
+        sage: GGG = visualization_graph_and_tree_modular_version(G,T,visu_tool='tikz')
+        sage: from slabbe import TikzPicture
+        sage: t = TikzPicture.from_graph(G, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
+        sage: t
+        sage: # possible commands: print(t), t.png(), t.tex(), t.pdf()
+
     
     """
-    P0 = G.plot(save_pos = True, axes=False)
-    positions = G.get_pos()
     Ea = []
     Eb = []
     ETa = []
@@ -565,6 +565,8 @@ def visualization_graph_and_tree_modular_version(G,T,visu_tool='plot'):
     Tb = DiGraph([G.vertices(),ETb], format='vertices_and_edges', loops=True, multiedges=False)
 #
     if visu_tool == 'plot':
+        G.plot(save_pos = True)
+        positions = G.get_pos()
         V = G.vertices()
         V.remove(0)
         PGb = Gb.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : V}, edge_labels=False,
@@ -576,12 +578,68 @@ def visualization_graph_and_tree_modular_version(G,T,visu_tool='plot'):
         PTa = Ta.plot(pos = positions, axes=False, vertex_colors = {"green" : [0], "white" : V}, edge_labels=False,
              edge_color = 'red', edge_style='dashed', spring = True)
         return PGa+PGb+PTa+PTb
+#    
     elif visu_tool == 'tikz':
-        from slabbe import TikzPicture
+#        from slabbe import TikzPicture
 #        return TikzPicture.from_graph(GG, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
-        raise ValueError('not yet implemented')
-
-
+#        raise ValueError('not yet implemented')
+#       What I want to do is build the graph based on Ea, ETa, Eb, ETb, then TikzPicture it
+        HF = FinitelyGeneratedSubgroup.from_digraph(G)
+        latex_representation = HF.show_Stallings_graph(alphabet_type = '123', visu_tool='tikz')
+        from slabbe import TikzPicture
+        latex_string = latex_representation.content()
+        latex_lines = latex_string.splitlines()
+        latex_lines[2] = latex_lines[2].replace('draw,','draw,color=green!60!black,')
+        for i in range(len(latex_lines)):
+            if latex_lines[i].endswith('node {$a_1$};') or latex_lines[i].endswith('node {$a_2$};'):
+                # line i specifies an 1- or a 2- edge label
+                essayer_edge = True
+                j = i-1
+                while essayer_edge:
+                    if latex_lines[j].find('black') > 0:
+                        essayer_edge = False
+                    else:
+                        j = j-1
+                # line j specifies the nodes between which that edge is drawn
+                # retrieve start and end vertices
+                # string_start_v is the string that starts with latex_lines[j][23] and ends at the character before
+                # a closing parenthesis.
+                string_start_v = latex_lines[j][25]
+                x = 26
+                while latex_lines[j][x] != ')':
+                    string_start_v = string_start_v + latex_lines[j][x]
+                    x = x+1
+                start_v = int(string_start_v)
+                # string_end_v is the string that ends with latex_lines[j][-3] and starts after the preceding
+                # underscore
+                string_end_v = latex_lines[j][-3]
+                x = -4
+                while latex_lines[j][x] != '_':
+                    string_end_v = latex_lines[j][x] + string_end_v
+                    x = x-1
+                end_v = int(string_end_v)
+                if latex_lines[i][-4] == '2':
+                    if (start_v,end_v) in ETb:
+                        latex_lines[j] = latex_lines[j].replace('black,->','blue,-latex,dashed')
+                    else:
+                        latex_lines[j] = latex_lines[j].replace('black,->','blue,-latex')
+#                    latex_lines[j] = latex_lines[j].replace('black','blue')
+#                    if (start_v,end_v) in ETb:
+#                        latex_lines[j] = latex_lines[j].replace('->','.>')
+        #            
+                elif latex_lines[i][-4] == '1' and start_v <= end_v:
+                    if (start_v,end_v) in ETa:
+                        latex_lines[j] = latex_lines[j].replace('black,->','red,-,dashed')
+                    else:
+                        latex_lines[j] = latex_lines[j].replace('black,->','red,-')
+#                    latex_lines[j] = latex_lines[j].replace('black','red')
+                elif latex_lines[i][-4] == '1' and start_v > end_v:
+                    latex_lines[j] = '%'
+                latex_lines[i] = '%'
+        new_latex_representation = str('%')
+        for string in latex_lines:
+            new_latex_representation = new_latex_representation + '\n' + string
+        return TikzPicture(new_latex_representation, standalone_options=["border=4mm"])
 
 
 
@@ -591,31 +649,30 @@ def visualization_graph_and_tree_modular_version(G,T,visu_tool='plot'):
 
 def spanning_tree_and_paths_modular_version(G,root=0):
     r"""
-    Return a spanning tree `T` of this ``DiGraph`` containing the given seed, a list of the leaves of `T`,
-    and shortest paths in `T`, from the root to each vertex. The seed is a forest in `G`.
+    Return a spanning tree `T` of the ``DiGraph`` `G` containing two edges of each `b`-triangle, a list of the leaves of `T`,
+    and shortest paths in `T`, from the root to each vertex.
     
-    ``G`` is expected to be a ``DiGraph`` with numerical edge labels 1 or 2. Computes a spanning tree `T`
-    (also a ``DiGraph``) by `\textit{breadth first search}` starting at vertex ``root``, prioritizing the 2-labeled
-    edges --, along with a list of the non-root leaves of `T`, and a dictionary associating with each vertex `v`
-    the word labeling the geodesic path in `T` from ``root`` to `v`.
+    `G` is expected to be the Stallings graph of a subgroup of the modular group.
     
     INPUT:
 
-    - ``G`` -- ``DiGraph``
-    - ``root`` -- a vertex of ``G``
+        - ``G`` -- ``DiGraph``
+        
+        - ``root`` -- `integer
 
     OUTPUT: 
 
-    - a triple consisting of a ``DiGraph``, a list and a dictionary
+        - a triple consisting of a ``DiGraph``, a list and a dictionary
 
     EXAMPLES::
     
-        sage: from stallings_graphs import FinitelyGeneratedSubgroup
-        sage: from stallings_graphs.about_bases import spanning_tree_and_paths
-        sage: L = [[3,1,-2,-1,3],[1,2,-1,-2,1,2],[1,2,-3,-3,1]]
-        sage: H = FinitelyGeneratedSubgroup.from_generators(L)
+        sage: from stallings_graphs import FGSubgroup_of_modular
+        sage: from stallings_graphs.modular_misc import visualization_graph_and_tree_modular_version
+        sage: from stallings_graphs.modular_misc import spanning_tree_and_paths_modular_version
+        sage: L = ['Babab','aBababa','babaBa']
+        sage: H = FGSubgroup_of_modular.from_generators(L)
         sage: G = H.stallings_graph()
-        sage: T,list_of_leaves,path_in_tree = spanning_tree_and_paths(G)
+        sage: T,L,D = spanning_tree_and_paths_modular_version(G)
         sage: T
         Multi-digraph on 12 vertices
         
@@ -640,20 +697,20 @@ def spanning_tree_and_paths_modular_version(G,root=0):
          10: word: -1,3,
          11: word: -1}
         
+    
     """
+    #
     visited_vertices = set()
     visited_vertices.add(root)
     visited_edges = []
     to_be_handled = [root]
-    visited_edges = []
     list_of_leaves = []
     path_in_tree = {}
     path_in_tree[root] = Word()
     #
-    # new attempt in BFS, prioritizing b and B neighbors in global graph G
+    # new attempt in DFS, prioritizing b and B neighbors in global graph G
     while to_be_handled:
-        v = to_be_handled[0]
-        to_be_handled[:1] = []
+        v = to_be_handled.pop()
         is_leaf = True
         if v == root:
             is_leaf = False

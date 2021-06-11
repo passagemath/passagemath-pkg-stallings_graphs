@@ -55,8 +55,7 @@ AUTHOR:
 from sage.structure.sage_object import SageObject
 from sage.misc.prandom import shuffle, randint
 from random import randrange
-import itertools
-from stallings_graphs.partial_injections_misc import *
+# import itertools
 
 class PartialInjection(SageObject):
     r"""
@@ -131,6 +130,7 @@ class PartialInjection(SageObject):
         if check == True:
             if not isinstance(list_of_images, list):
                 raise TypeError('list_of_images(={}) must be of type list'.format(list_of_images))
+            from stallings_graphs.partial_injections_misc import is_valid_partial_injection
             if not is_valid_partial_injection(list_of_images):
                 raise ValueError('list_of_images(={}) does not represent a partial injection from [0..{}] into itself'.format(list_of_images, len(list_of_images) - 1))
 #                
@@ -416,9 +416,9 @@ class PartialInjection(SageObject):
             except for a preprocessing which is cached.
         """
         
+        from stallings_graphs.partial_injections_misc import number_of_partial_injections_list
     # first: produce two lists, namely the list of sizes of cycle
     # components and the list of sizes of stick components
-        n0 = size
         cycles = []
         sticks = []
         Inj = number_of_partial_injections_list(size + 1)
@@ -536,6 +536,7 @@ class PartialInjection(SageObject):
             
         """
         
+        from stallings_graphs.partial_injections_misc import schema_of_partial_injection
         P = schema_of_partial_injection(sequence_profile,cycle_profile)
         R = PartialInjection.random_permutation(sum(sequence_profile)+sum(cycle_profile))
         return P.conjugate_partial_injection(R)

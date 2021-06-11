@@ -31,12 +31,11 @@ AUTHOR:
 #from sage.misc.prandom import randint
 #from sage.combinat.words.word import Word
 from sage.graphs.digraph import DiGraph
-from sage.sets.disjoint_set import DisjointSet
 #from sage.misc.latex import LatexExpr
 #
 #from partial_injections import PartialInjection
-from stallings_graphs.about_words import *
-from stallings_graphs.about_automata import *
+#from stallings_graphs.about_words import *
+#from stallings_graphs.about_automata import *
 
     
 def NT_data_structures_initialization(digr):
@@ -110,6 +109,8 @@ def NT_data_structures_initialization(digr):
            13: [set(), {12}]}})
     
     """
+    from sage.sets.disjoint_set import DisjointSet
+    from stallings_graphs.about_words import positive_letters
     # r is the maximum (numeric) value of the edge labels of digr.
     if digr.edges():
         r = max(digr.edge_labels())
@@ -316,6 +317,7 @@ def NT_fold(digr):
         Graphics object consisting of 62 graphics primitives
     
     """
+    from stallings_graphs.about_automata import normalize_vertex_names
     NT_vertices,NT_edge_structure = NT_data_structures_initialization(digr)
     NT_unfolded = NT_initially_unfolded_construction(digr,NT_vertices,NT_edge_structure)
     while NT_unfolded:

@@ -87,14 +87,12 @@ AUTHOR:
 
 from sage.combinat.words.word import Word
 from stallings_graphs import FinitelyGeneratedSubgroup
-from stallings_graphs.about_words import rank, positive_alphabetic_content, group_inverse
-from stallings_graphs.about_bases import spanning_tree_and_paths, basis_interpreter
-from stallings_graphs.about_TC_morphisms import FGendomorphism, image_of_Word_by_endomorphism
+#from stallings_graphs.about_TC_morphisms import FGendomorphism, image_of_Word_by_endomorphism
                 
 
 def SilvaWeil_free_factor_of_ambient(H, maxletter = 0, complement = True):
     r"""
-    If ``complement`` is set to ``False``, returns whether `H`is a free factor of the ambient
+    If ``complement`` is set to ``False``, returns whether `H` is a free factor of the ambient
     free group (a boolean). If ``complement`` is set to ``True``, returns a pair of a boolean
     as above, and a string explaining why `H` is not a free factor, or a basis for a complement
     of `H` if `H` is a free factor (in numerical form). In that case, the ambient free group
@@ -161,6 +159,8 @@ def SilvaWeil_free_factor_of_ambient(H, maxletter = 0, complement = True):
         True
                 
     """
+    from stallings_graphs.about_words import rank, positive_alphabetic_content
+    from stallings_graphs.about_words import group_inverse
     original_graph = H.stallings_graph()
     original_basis = H.basis(alphabet_type = '123')
     if maxletter > 0:
@@ -183,6 +183,7 @@ def SilvaWeil_free_factor_of_ambient(H, maxletter = 0, complement = True):
         else:
             return False
     # now H has size at least 2 and rank of H < rank of the ambient group
+    from stallings_graphs.about_bases import spanning_tree_and_paths
     current_list = [(original_graph,[])]
     while current_list:
         (G,B) = current_list[-1]
@@ -316,13 +317,27 @@ def SilvaWeil_free_factor_of(H, K, complement = True):
     rK = len(basisK)
     basisH = H.basis(alphabet_type = '123')
     if all(K.contains_element(x) for x in basisH):
-        translatedbasisH = basis_interpreter(basisH, basisK, alphabet_type = '123')
+        from stallings_graphs.about_bases import basis_interpreter_for_a_list
+        translatedbasisH = basis_interpreter_for_a_list(basisH, basisK, alphabet_type = '123')
         translatedH = FinitelyGeneratedSubgroup.from_generators(translatedbasisH,alphabet_type = '123')
-        if complement:
+        if complement:            
             (valeur,base) = SilvaWeil_free_factor_of_ambient(translatedH, maxletter = rK, complement = complement)
             if valeur:
-                phi = FGendomorphism(basisK, alphabet_type = '123')
-                translatedbase = [image_of_Word_by_endomorphism(phi, w, alphabet_type='123') for w in base]
+                # this part must be redone, with the image by an endomorphism
+                from sage.groups.free_group import FreeGroup
+                from sage.groups.libgap_wrapper import libgap
+                from stallings_graphs.about_words import rank
+                FK = FreeGroup(rK)
+                ambient_rank = max([rank(x) for x in basisK])
+                Fambient = FreeGroup(ambient_rank)
+                phi = libgap.GroupHomomorphismByImages(FK,Fambient,[Fambient(x) for x in basisK])
+                translatedbase = [FK(x) for x in base]
+                translatedbase = [phi.ImageElm(w) for w in translatedbase]
+                translatedbase = [Fambient(w).Tietze() for w in translatedbase]
+                translatedbase = [Word(w) for w in translatedbase]
+                # original
+#                phi = FGendomorphism(basisK, alphabet_type = '123')
+#                translatedbase = [image_of_Word_by_endomorphism(phi, w, alphabet_type='123') for w in base]
                 return (valeur,translatedbase)
             else:
                 return (valeur,base)
@@ -362,7 +377,9 @@ def set_of_possible_additional_generators(G):
     """
     # should return the empty set if G has a single vertex
     S = set()
+    from stallings_graphs.about_words import group_inverse
     from stallings_graphs.about_automata import fibered_product
+    from stallings_graphs.about_bases import spanning_tree_and_paths
     T,L,D = spanning_tree_and_paths(G)
     GG = fibered_product(G,G)
     CC = GG.connected_components()

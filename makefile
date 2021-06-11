@@ -4,10 +4,12 @@
 PACKAGE = stallings_graphs
 
 # change to your sage command if needed
-SAGEROOT = /Applications/SageMath-9.0.app
+#SAGEROOT = /Applications/SageMath-9.3.app
+SAGEROOT = /usr/local/bin
+#SAGEROOT = /Users/pascalweil/GitBox/sage
 SAGE = $(SAGEROOT)/sage
 
-all: install test
+all: install ptest
 
 install:
 	$(SAGE) -pip install --upgrade --no-index -v .
@@ -38,7 +40,10 @@ develop:
 	$(SAGE) -pip install --upgrade -e .
 
 test:
-	$(SAGE) setup.py test
+	$(SAGE) -t --force-lib stallings_graphs
+
+ptest:
+	$(SAGE) -tp --force-lib stallings_graphs
 
 coverage:
 	$(SAGE) -coverage $(PACKAGE)/*

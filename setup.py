@@ -11,12 +11,12 @@ def readfile(filename):
     with open(filename,  encoding='utf-8') as f:
         return f.read()
 
-# For the tests
-class SageTest(TestCommand):
-    def run_tests(self):
-        errno = os.system("sage -t --force-lib stallings_graphs")
-        if errno != 0:
-            sys.exit(1)
+## For the tests
+#class SageTest(TestCommand):
+#    def run_tests(self):
+#        errno = os.system("sage -t --force-lib stallings_graphs")
+#        if errno != 0:
+#            sys.exit(1)
 
 setup(
     name = "stallings_graphs",
@@ -42,7 +42,8 @@ setup(
     ], # classifiers list: https://pypi.python.org/pypi?%3Aaction=list_classifiers
     keywords = "SageMath Stallings Graphs Finitely Generated Subgroups Free Groups",
     packages = ['stallings_graphs'],
-    install_requires = ['slabbe','train_track'],
-    cmdclass = {'test': SageTest} # adding a special setup command for tests
+#    install_requires = ['slabbe','train_track'],
+    install_requires = ['slabbe'],
+#    cmdclass = {'test': SageTest} # adding a special setup command for tests
 )
 

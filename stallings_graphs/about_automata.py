@@ -71,9 +71,9 @@ from sage.graphs.digraph import DiGraph
 #from sage.sets.disjoint_set import DisjointSet
 from sage.misc.latex import LatexExpr
 #
-from stallings_graphs.partial_injections import PartialInjection
-from stallings_graphs.partial_injections_misc import *
-from stallings_graphs.about_words import *
+# from stallings_graphs.about_words import *
+# from stallings_graphs.partial_injections import PartialInjection
+# from stallings_graphs.partial_injections_misc import *
 
 
 def bouquet(list_of_Words, alphabet_type='123', check=False):
@@ -85,8 +85,7 @@ def bouquet(list_of_Words, alphabet_type='123', check=False):
     The option ``check = True`` verifies that this argument is a valid list of ``Word`` over the
     given ``alphabet_type``.
     The bouquet in question is a ``DiGraph`` with vertex set of the form `[0..n]`, where every
-    word in ``list_of_Words`` labels a loop at vertex 0. The edges are labeled by letters from
-    the symmetric alphabet.
+    word in ``list_of_Words`` labels a loop at vertex 0. The edges are labeled by positive integers.
     
     INPUT:
 
@@ -115,10 +114,13 @@ def bouquet(list_of_Words, alphabet_type='123', check=False):
         Looped multi-digraph on 1 vertex
         
     """
+    from stallings_graphs.about_words import inverse_letter
     if check:
+        from stallings_graphs.about_words import is_valid_list_of_Words
         if not is_valid_list_of_Words(list_of_Words,alphabet_type):
             raise ValueError('the first argument is not a valid list of words, with respect to the alphabet type.')
     if alphabet_type == 'abc':
+        from stallings_graphs.about_words import translate_alphabetic_Word_to_numeric
         new_list_of_Words = [translate_alphabetic_Word_to_numeric(w) for w in list_of_Words]
     else:
         new_list_of_Words = list_of_Words
@@ -185,7 +187,6 @@ def transitions(digr):
     alphabet = set()
     for x in digr.edge_labels():
         alphabet.add(x)
-    emptyset = set()
     transitions_dict = {}
     for x in alphabet:
         transitions_dict[x] = [set() for _ in digr.vertices()]
@@ -298,6 +299,7 @@ def is_folded(G):
     if is_deterministic(G)==False:
         return False
     L = transition_function(G)
+    from stallings_graphs.partial_injections_misc import is_valid_partial_injection
     return all(is_valid_partial_injection(L[a]) for a in L.keys())
     
 
@@ -359,6 +361,7 @@ def DiGraph_to_list_of_PartialInjection(G):
     pinj = [[None for _ in range(NV)] for _ in range(r)]
     for a in EL:
         pinj[a-1] = transition_function(G)[a]
+    from stallings_graphs import PartialInjection
     pinj = [PartialInjection(pinj[x]) for x in range(r)]
     return pinj
 
@@ -451,7 +454,9 @@ def image_of_word(G,w,qinitial=0,trace=False):
             return (qinitial, 0, qinitial) if trace else qinitial
         else:
             return (None, 0, qinitial) if trace else None
-    # now if prePI is not the empty list
+    # now if PI is not the empty list
+    from stallings_graphs import PartialInjection
+    from stallings_graphs.about_words import rank
     for a in range(1,rank(w)+1):
         if a not in PI.keys():
             PI[a] = [None for _ in G.vertices()]
@@ -485,12 +490,13 @@ def image_of_word(G,w,qinitial=0,trace=False):
 
 def are_equal_as_rooted_unlabeled(G, H, certificate=False, verbose=False):
     r"""
-    Return whether two folded ``DiGraph`` are the Stallings graphs of the same subgroup, possibly with different vertex labels.
+    Return whether two folded ``DiGraph`` are the Stallings graphs of the same subgroup, possibly with
+    different vertex labels.
 
-    The two first arguments are expected to be folded ``DiGraph``. They represent the same subgroup if
-    the corresponding tuples of ``PartialInjection`` coincide, up to a relabeling of the vertices which
-    fixes the base vertex (vertex 0). That is: if the partial injections defining the second
-    argument are obtained by conjugating the partial injections defining the first argument
+    The two first arguments are expected to be folded ``DiGraph`` whose labels are positive integers.
+    They represent the same subgroup if the corresponding tuples of ``PartialInjection`` coincide, up
+    to a relabeling of the vertices which fixes the base vertex (vertex 0). That is: if the partial injections
+    defining the second argument are obtained by conjugating the partial injections defining the first argument
     by a permutation which fixes 0.
     In ``verbose`` mode: details are given as to why the graphs do not represent the same subgroup or, if they
     do, which permutation fixing 0 maps one to the other.
@@ -736,9 +742,9 @@ def relabeling(G, R):
     r"""
     Relabels this ``DiGraph`` using the given permutation.
     
-    ``G`` is expected to a ``DiGraph`` with vertices labeled in `[0..n]`. ``R`` is expected to be
-    a permutation of `[0..n]`. (No verification is made of that fact.) The output ``DiGraph`` is
-    obtained from ``G`` by relabeling the vertices of ``G`` using the permutation ``R``. 
+    ``G`` is expected to a ``DiGraph`` with vertices labeled in `[0..n]`. ``R`` is expected to be a list
+    representing a permutation of `[0..n]`. (No verification is made of that fact.) The output ``DiGraph``
+    is obtained from ``G`` by relabeling the vertices of ``G`` using the permutation ``R``. 
             
     INPUT:
 
@@ -768,7 +774,7 @@ def exchange_labels(G,i,j):
     r"""
     Exchanges the given vertex names in this ``DiGraph``.
     
-    ``G`` is expected to be a ``DiGraph`` with vertices `0,\dots,n-1`, and ``i``, ``j``
+    ``G`` is expected to be a ``DiGraph`` with vertices `[0..n-1]`, and ``i``, ``j``
     are expected to be vertices of `G`. Outputs an isomorphic ``DiGraph``, where the names of the vertices
     `i` and `j` have been exchanged.
     
@@ -938,6 +944,7 @@ def cyclic_reduction(G,trace=False):
         word: 1
         
     """
+    from stallings_graphs.about_words import group_inverse
     if len(G.vertices()) > 1:
         GG = pruning(G)
         extremity = 0
@@ -1000,14 +1007,14 @@ def fibered_product(G1,G2):
         26
     
     """
-    if G1.edges():
-        r1 = max(G1.edge_labels())
-    else:
-        r1 = 0
-    if G2.edges():
-        r2 = max(G2.edge_labels())
-    else:
-        r2 = 0
+#    if G1.edges():
+#        r1 = max(G1.edge_labels())
+#    else:
+#        r1 = 0
+#    if G2.edges():
+#        r2 = max(G2.edge_labels())
+#    else:
+#        r2 = 0
     vertices = [(u1,u2) for u1 in G1.vertices() for u2 in G2.vertices()]
     edges = []
     for (u1,v1,i) in G1.edges():
@@ -1103,9 +1110,9 @@ def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz',FGens=[])
 
     Dear User, we made sure that production of images works::
     
-        sage: _ = t.tex()
-        sage: _ = t.pdf(view=False)
-        sage: _ = t.png(view=False)
+        sage: _ = t.tex()             # not tested
+        sage: _ = t.pdf(view=False)   # not tested
+        sage: _ = t.png(view=False)   # not tested
     
     """
     if alphabet_type == '123':
@@ -1116,6 +1123,7 @@ def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz',FGens=[])
         else:
             raise ValueError('the 3rd argument must be "plot" or "tikz"')
     elif alphabet_type == 'abc':
+        from stallings_graphs.about_words import translate_numeric_to_character
         if visu_tool == 'plot':
             edges = [(a,b,translate_numeric_to_character(c)) for (a,b,c) in G.edges()]
         elif visu_tool == 'tikz':

@@ -576,7 +576,7 @@ def is_reduced(w,check=False):
     
     INPUT:
 
-        - ``w`` -- ``Word``
+        - ``w`` -- ``Word`` in numerical form
         - ``check`` -- boolean
 
     OUTPUT:
@@ -617,12 +617,12 @@ def free_group_reduction(w,check=False):
     
     INPUT:
 
-        - ``w`` -- ``Word``
+        - ``w`` -- ``Word`` in numerical form
         - ``check`` -- boolean
 
     OUTPUT:
 
-        - ``Word``
+        - ``Word`` in numerical form
                 
     EXAMPLES ::
     
@@ -797,7 +797,7 @@ def random_word(n,r):
 
     OUTPUT:
 
-        - ``Word``
+        - ``Word`` in numerical form
                 
     EXAMPLES ::
     
@@ -826,7 +826,7 @@ def random_reduced_word(n,r):
 
     OUTPUT:
 
-        - ``Word``
+        - ``Word`` in numerical form
                 
     EXAMPLES ::
     
