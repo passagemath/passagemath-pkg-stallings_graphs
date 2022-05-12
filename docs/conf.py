@@ -43,7 +43,8 @@ release = version
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
-    'sage_docbuild.ext.sage_autodoc',
+#    'sage_docbuild.ext.sage_autodoc',
+    'sphinx.ext.autodoc',
     'sphinx.ext.doctest',
     'sphinx.ext.coverage',
     'sphinx.ext.todo',
