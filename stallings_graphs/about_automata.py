@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 r"""
-The methods for the class ``FinitelyGeneratedSubgroup`` use a number of ancillary functions. These are the functions which deal with graphs and automata, in the context of group theory.
+The methods for the class ``FinitelyGeneratedSubgroup`` use a number of ancillary functions.
+These are the functions which deal with graphs and automata, in the context of group theory.
 
 A word is a string of characters from either a numerical or an alphabetical set
 of letters: ``alphabet_type='123'`` or ``'abc'``.
@@ -16,7 +17,8 @@ When represented in a (say LaTeX) file (``.tex``, ``.pdf``), the letters are wri
 and their inverses are the corresponding upper case letters (`A`:`Z`).
 
 Automata are objects of class ``DiGraph`` whose edge labels are positive letters (always numerical).
-When automata are visualized, the value of ``alphabet_type`` determines how these edge labels will appear. In most cases, the vertex set of a ``DiGraph` is a set of integers, usually of the form `[0..n]`.
+When automata are visualized, the value of ``alphabet_type`` determines how these edge labels will appear.
+In most cases, the vertex set of a ``DiGraph` is a set of integers, usually of the form `[0..n]`.
 
 We have functions to:
 
@@ -24,9 +26,11 @@ We have functions to:
 
 - extract from a ``DiGraph`` the list of its transitions (one for each letter labeling an edge)
 
-- determine whether a ``DiGraph`` is deterministic and in that case, compute the transition functions (one for each letter labeling an edge)
+- determine whether a ``DiGraph`` is deterministic and in that case, compute the transition functions
+(one for each letter labeling an edge)
 
-- determine whether a ``DiGraph`` is folded and in that case, compute the corresponding tuple of partial injections (objects of class ``PartialInjection``)
+- determine whether a ``DiGraph`` is folded and in that case, compute the corresponding tuple of partial
+injections (objects of class ``PartialInjection``)
 
 - relabel vertices
 
@@ -42,7 +46,8 @@ We have functions to:
 
 - compute the fibered product of two objects of class ``DiGraph``
 
-- prepare a rooted ``DiGraph`` to be visualized using ``TikzPicture`` with ``alphabet_type`` ``'123'`` or ``'abc'``
+- prepare a rooted ``DiGraph`` to be visualized using ``TikzPicture`` with ``alphabet_type`` ``'123'``
+or ``'abc'``
 
 - show a rooted ``DiGraph`` (using ``graph.plot``), with the root in a different color
 
