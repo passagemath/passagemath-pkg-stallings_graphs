@@ -1,6 +1,9 @@
 # la crap de mac
 .DS_Store
 
+# documentation
+docs/docs_build/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
