@@ -87,8 +87,6 @@ AUTHOR:
 
 from sage.combinat.words.word import Word
 from stallings_graphs import FinitelyGeneratedSubgroup
-#from stallings_graphs.about_TC_morphisms import FGendomorphism, image_of_Word_by_endomorphism
-                
 
 def SilvaWeil_free_factor_of_ambient(H, maxletter = 0, complement = True):
     r"""

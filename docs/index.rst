@@ -19,7 +19,6 @@ Finitely generated subgroups of free groups
    about_automata
    about_folding
    about_bases
-   about_TC_morphisms
    about_free_factors
 
 
