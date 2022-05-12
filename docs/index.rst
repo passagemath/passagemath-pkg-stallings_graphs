@@ -40,6 +40,8 @@ References, Indices and tables
 
 .. [BNW2008] F. Bassino, C. Nicaud, P. Weil. Random generation of finitely generated subgroups of a free group, *International Journal of Algebra and Computation* **18** (2008) 1-31.
 
+.. [BNW2021] F. Bassino, C. Nicaud, P. Weil. Statistics of subgroups of the modular group. *International Journal of Algebra and Computation* **31** (2021) 1691-1751.
+
 .. [MVW2007] A. Miasnikov, E. Ventura, P. Weil. Algebraic extensions in free groups, in (G.N. Arzhantseva, L. Bartholdi, J. Burillo, E. Ventura eds.) *Geometric group theory, Geneva and Barcelona conferences, Trends in Mathematics, Birkhaüser* (2007), pp. 225-253. 
 
 .. [SW2008] P. Silva, P. Weil. On an algorithm to decide whether a free group is a free factor of another, *Theoretical Informatics and Applications* **42** (2008) 395-414.

@@ -13,6 +13,22 @@ Methods implemented in this file:
 
 - direct definition of the trivial ``FGSubgroup_of_modular``
 
+- random generation of a cyclically reduced ``FGSubgroup_of_modular`` of a given size
+
+- random generation of a loop-free ``FGSubgroup_of_modular`` of a given size
+
+- random generation of a 1-loop cyclically reduced ``FGSubgroup_of_modular`` of a given size
+
+- random generation of a free ``FGSubgroup_of_modular`` of a given size
+
+- random generation of a finite index ``FGSubgroup_of_modular`` of a given size
+
+- random generation of a free and finite index ``FGSubgroup_of_modular`` of a given size
+
+- random generation of a ``FGSubgroup_of_modular`` of a given size (with no additional constraint)
+
+
+
 - ``canonical_in_free``, to compute the subgroup of the rank 2 free group with the same Stallings graph
 (that is, given by the same partial injections)
 
@@ -385,7 +401,469 @@ class FGSubgroup_of_modular(SageObject):
         
         return FGSubgroup_of_modular([PartialInjection([None]),PartialInjection([None])])
 
+    @staticmethod
+    def random_instance_cyclically_reduced(size):
+        r"""
+        Return a randomly chosen ``FGSubgroup_of_modular`` of size ``size``, which is cyclically reduced.
+        
+        ``size`` is expected to be at least 1, a ``ValueError`` will be raised otherwise.
+                
+        INPUT:
 
+        - ``size`` -- integer
+
+        OUTPUT:
+
+        - an object of the class ``FGSubgroup_of_modular``
+
+        EXAMPLES::
+        
+            sage: from stallings_graphs import FGSubgroup_of_modular
+            sage: H = FGSubgroup_of_modular.random_instance_cyclically_reduced(14)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 14 vertices
+            
+        ::
+            
+            sage: H = FGSubgroup_of_modular.random_instance_cyclically_reduced(2)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 2 vertices
+            
+        ::
+            
+            sage: H = FGSubgroup_of_modular.random_instance_cyclically_reduced(1)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 1 vertices
+                        
+            
+        ALGORITHM:
+        
+        This uses a rejection algorithm. It consists in drawing uniformly at random
+        a tau_2 structure and a tau_3 structure, each of size ``size``, and testing
+        whether they define a valid cyclically reduced ``FGSubgroup_of_modular``. If they do not, the tuple
+        is tossed and another is drawn.
+        
+        For details and a justification, see [BNW2021]_.
+        
+
+        """
+        if size < 1:
+            raise ValueError('the argument is expected to be at least 1')
+        # now size >= 1
+        from stallings_graphs.modular_misc import is_valid_for_modular
+        unfinished = True
+        while unfinished:
+            tau2 = PartialInjection.random_tau_2_structure(size)
+            tau3 = PartialInjection.random_tau_3_structure(size)
+            if is_valid_for_modular([tau2,tau3]):
+                unfinished = False
+        return FGSubgroup_of_modular([tau2,tau3])
+
+    @staticmethod
+    def random_instance_loop_free_cyclically_reduced(size):
+        r"""
+        Return a randomly chosen ``FGSubgroup_of_modular`` of size ``size``, which is cyclically reduced
+        and loop-free.
+        
+        ``size`` is expected to be at least 2, a ``ValueError`` will be raised otherwise (a size 1
+        cyclically reduced subgroup is never loop-free).
+                
+        INPUT:
+
+        - ``size`` -- integer
+
+        OUTPUT:
+
+        - an object of the class ``FGSubgroup_of_modular``
+
+        EXAMPLES::
+
+            sage: from stallings_graphs import FGSubgroup_of_modular
+            sage: H = FGSubgroup_of_modular.random_instance_loop_free_cyclically_reduced(14)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 14 vertices
+            
+        ::
+            
+            sage: H = FGSubgroup_of_modular.random_instance_loop_free_cyclically_reduced(2)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 2 vertices
+            
+
+        ALGORITHM:
+        
+        This uses a rejection algorithm. It consists in drawing uniformly at random
+        a tau_2 structure and a loop-free tau_3 structure, each of size ``size``, and testing
+        whether they define a valid cyclically reduced ``FGSubgroup_of_modular``. If they do not, the tuple
+        is tossed and another is drawn.
+        
+        For details and a justification, see [BNW2021]_.
+        
+        """
+        if size < 2:
+            raise ValueError('the argument is expected to be at least 2')
+        # now size >= 2
+        from stallings_graphs.modular_misc import is_valid_for_modular
+        unfinished = True
+        while unfinished:
+            tau2 = PartialInjection.random_tau_2_structure(size)
+            tau3 = PartialInjection.random_loop_free_tau_3_structure(size)
+            if is_valid_for_modular([tau2,tau3]):
+                unfinished = False
+        return FGSubgroup_of_modular([tau2,tau3])
+
+    @staticmethod
+    def random_instance_1_loop_cyclically_reduced(size):
+        r"""
+        Return a randomly chosen ``FGSubgroup_of_modular`` of size ``size``, which is cyclically reduced, and
+        has exactly 1 loop, at vertex 0. 
+
+        `n` is expected to be a positive integer greater than or equal to 3 (size 1 or 2
+        cyclically reduced subgroups cannot have a single loop).
+
+        INPUT:
+
+        - ``size`` -- integer
+
+        OUTPUT:
+
+        - An object of the class ``FGSubgroup_of_modular``
+
+        EXAMPLES::
+
+            sage: from stallings_graphs import FGSubgroup_of_modular
+            sage: H = FGSubgroup_of_modular.random_instance_1_loop_cyclically_reduced(13)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 13 vertices
+            
+        ::
+            
+            sage: H = FGSubgroup_of_modular.random_instance_1_loop_cyclically_reduced(12)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 12 vertices
+            
+
+        ALGORITHM:
+        
+        This uses a rejection algorithm. It consists in drawing uniformly at random
+        a tau_2 structure and a tau_3 structure, each of size ``size``, which together have a single loop,
+        and testing whether they define a valid cyclically reduced ``FGSubgroup_of_modular``. If they do not,
+        the tuple is tossed and another is drawn.
+        
+        If ``size'' is even, the tau_2 structure cannot have a loop, so the tau_3 structure must have one, and if
+        ``size'' is odd, the tau_2 structure must have a loop, so the tau_3 structure does not.
+        
+        For details and a justification, see [BNW2021]_.
+            
+
+        """
+        if size < 1:
+            raise ValueError('the argument is expected to be at least 1')
+        # now size >= 1
+        if size <= 2:
+            # there is no such group of size 2
+            raise ValueError('there is no size 1 or 2 cyclically reduced subgroup with a single loop')
+        # now size > 2
+        # if size is even > 0, a tau2-structure cannot have a single loop
+        # if size is odd > 1, there is no loop-free tau2-structure
+        from stallings_graphs.modular_misc import is_valid_for_modular
+        from sage.misc.functional import is_odd
+        unfinished = True
+        if is_odd(size):        
+            while unfinished:
+                smalltau2 = PartialInjection.random_fixpoint_free_permutation_by_regular_profile(2,size-1)
+                pretau2 = [0]+[1 + i for i in smalltau2._list_of_images]
+                tau2 = PartialInjection(pretau2)
+                tau3 = PartialInjection.random_loop_free_tau_3_structure(size)
+                if is_valid_for_modular([tau2,tau3]):
+                    unfinished = False
+        else:
+            # now size is even
+            while unfinished:
+                tau2 = PartialInjection.random_fixpoint_free_permutation_by_regular_profile(2,size)
+                smalltau3 = PartialInjection.random_loop_free_tau_3_structure(size-1)._list_of_images
+                shifted_smalltau3 = []
+                for x in smalltau3:
+                    if isinstance(x,int):
+                        shifted_smalltau3.append(1 + x)
+                    else:
+                        shifted_smalltau3.append(None)
+                pretau3 = [0]+shifted_smalltau3
+                tau3 = PartialInjection(pretau3)
+                if is_valid_for_modular([tau2,tau3]):
+                    unfinished = False
+        #
+        return FGSubgroup_of_modular([tau2,tau3])
+
+    
+    @staticmethod
+    def random_instance_free(size):
+        r"""
+        Return a randomly chosen ``FGSubgroup_of_modular`` of size ``size``, which is free (but maybe
+        not cyclically reduced). 
+
+        `size` is expected to be a positive integer greater than or equal to 1.
+
+        INPUT:
+
+        - ``size`` -- integer
+
+        OUTPUT:
+
+        - An object of the class ``FGSubgroup_of_modular``
+
+        EXAMPLES::
+
+            sage: from stallings_graphs import FGSubgroup_of_modular
+            sage: H = FGSubgroup_of_modular.random_instance_free(13)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 13 vertices
+            
+        ::
+            
+            sage: H = FGSubgroup_of_modular.random_instance_free(12)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 12 vertices
+            
+        ::
+            
+            sage: H = FGSubgroup_of_modular.random_instance_free(1)
+            sage: H.isomorphism_type()
+            (0,0,0)
+            
+
+        ALGORITHM:
+        
+        This program first decides randomly whether the subgroup is cyclically reduced, or whether it is
+        obtained from a 1-loop cyclically reduced subgroup (with the loop at vertex `0`). It then calls
+        ``random_instance_cyclically_reduced`` or ``number_of_labeled_1_loop_subgroups`` and, in the latter
+        case, deletes the one loop.
+        
+        For details and a justification, see [BNW2021]_.
+            
+
+        """
+        if size < 1:
+            raise ValueError('the argument is expected to be at least 1')
+        # now size >= 1
+        from sage.misc.prandom import randint
+        dice = randint(1,number_of_labeled_free_subgroups(size))
+        if dice <= number_of_labeled_1_loop_subgroups(size):
+            H = FGSubgroup_of_modular.random_instance_1_loop_cyclically_reduced(size)
+            HF = H.canonical_in_free()
+            G = HF.stallings_graph()
+            from sage.misc.functional import is_odd
+            if is_odd(size):
+                G.delete_edge((0,0,1))
+            else:
+                G.delete_edge((0,0,2))
+            #    
+            return FGSubgroup_of_modular.from_digraph(G)
+
+        else:
+            return FGSubgroup_of_modular.random_instance_cyclically_reduced(size)
+        
+
+    @staticmethod
+    def random_instance_finite_index(size):
+        r"""
+        Return a randomly chosen ``FGSubgroup_of_modular`` of size ``size``, which has finite index (and in
+        particular must be cyclically reduced). 
+
+        `size` is expected to be a positive integer greater than or equal to 1.
+
+        INPUT:
+
+        - ``size`` -- integer
+
+        OUTPUT:
+
+        - An object of the class ``FGSubgroup_of_modular``
+
+        EXAMPLES::
+
+            sage: from stallings_graphs import FGSubgroup_of_modular
+            sage: H = FGSubgroup_of_modular.random_instance_finite_index(13)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 13 vertices
+            
+        ::
+            
+            sage: H = FGSubgroup_of_modular.random_instance_finite_index(12)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 12 vertices
+            
+        ::
+            
+            sage: H = FGSubgroup_of_modular.random_instance_finite_index(1)
+            sage: H.isomorphism_type()
+            (1,1,0)
+            
+
+        ALGORITHM:
+        
+        This uses a rejection algorithm. It consists in drawing uniformly at random
+        a tau_2 structure and a permutative tau_3 structure, each of size ``size``
+        and testing whether they define a valid cyclically reduced ``FGSubgroup_of_modular``. If they do not,
+        the tuple is tossed and another is drawn.
+        
+        For details and a justification, see [BNW2021]_.            
+
+        """
+        if size < 1:
+            raise ValueError('the argument is expected to be at least 1')
+        # now size >= 1
+        from stallings_graphs.modular_misc import is_valid_for_modular
+        unfinished = True
+        while unfinished:
+            tau2 = PartialInjection.random_tau_2_structure(size)
+            tau3 = PartialInjection.random_permutative_tau_3_structure(size)
+            if is_valid_for_modular([tau2,tau3]):
+                unfinished = False
+        return FGSubgroup_of_modular([tau2,tau3])
+
+    @staticmethod
+    def random_instance_free_finite_index(size):
+        r"""
+        Return a randomly chosen ``FGSubgroup_of_modular`` of size ``size``, which is free and has finite
+        index.
+
+        `size` is expected to be a non-zero positive multiple of 6.
+
+        INPUT:
+
+        - ``size`` -- integer
+
+        OUTPUT:
+
+        - An object of the class ``FGSubgroup_of_modular``
+
+        EXAMPLES::
+
+            sage: from stallings_graphs import FGSubgroup_of_modular
+            sage: H = FGSubgroup_of_modular.random_instance_free_finite_index(13)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 13 vertices
+            
+        ::
+            
+            sage: H = FGSubgroup_of_modular.random_instance_free_finite_index(12)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 12 vertices
+            
+        ::
+            
+            sage: H = FGSubgroup_of_modular.random_instance_free_finite_index(6)
+            sage: H.isomorphism_type()
+            (0,0,2)
+            
+
+        ALGORITHM:
+        
+        This uses a rejection algorithm. It consists in drawing uniformly at random
+        a tau_2 structure and a permutative tau_3 structure, both fixpoint-free and of size ``size``
+        and testing whether they define a valid cyclically reduced ``FGSubgroup_of_modular``. If they do not,
+        the tuple is tossed and another is drawn.
+        
+        For details and a justification, see [BNW2021]_.            
+
+        """
+        if size < 1:
+            raise ValueError('the argument is expected to be at least 1')
+        # now size >= 1
+        if size%6 != 0:
+            raise ValueError('the argument is expected to be a multiple of 6')
+        # now size is a positive multiple of 6
+        from stallings_graphs.modular_misc import is_valid_for_modular
+        unfinished = True
+        while unfinished:
+            tau2 = PartialInjection.random_fixpoint_free_permutation_by_regular_profile(2,size)
+            tau3 = PartialInjection.random_fixpoint_free_permutation_by_regular_profile(3,size)
+            if is_valid_for_modular([tau2,tau3]):
+                unfinished = False
+        return FGSubgroup_of_modular([tau2,tau3])
+
+    @staticmethod
+    def random_instance(size):
+        r"""
+        Return a randomly chosen ``FGSubgroup_of_modular`` of size ``size``.
+
+        `size` is expected to be a positive integer.
+
+        INPUT:
+
+        - ``size`` -- integer
+
+        OUTPUT:
+
+        - An object of the class ``FGSubgroup_of_modular``
+
+        EXAMPLES::
+
+            sage: from stallings_graphs import FGSubgroup_of_modular
+            sage: H = FGSubgroup_of_modular.random_instance(13)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 13 vertices
+            
+        ::
+            
+            sage: H = FGSubgroup_of_modular.random_instance(12)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 12 vertices
+            
+        ::
+            
+            sage: H = FGSubgroup_of_modular.random_instance(1)
+            sage: H
+            A subgroup of the modular group, whose Stallings graph has 1 vertices
+
+            
+
+        ALGORITHM:
+        
+        This program consists in drawing uniformly at random a cyclically reduced ``FGSubgroup_of_modular``, and
+        then deciding, based on a random choice, whether it should be kept or one of its loops should be deleted.
+        
+        For details and a justification, see [BNW2021]_.            
+
+        """
+        if size < 1:
+            raise ValueError('the argument is expected to be at least 1')
+        # now size >= 1
+        # faire un special case for n = 1, où le sommet peut avoir deux loops. Il y a 4 groupes (trivial, a, b, psl)
+        # now n >= 2
+        from sage.misc.prandom import randint
+        from stallings_graphs.about_automata import exchange_labels
+        H = FGSubgroup_of_modular.random_instance_cyclically_reduced(size)
+        G = H.stallings_graph()
+        ella,ellb,r = H.isomorphism_type()
+        ell = ella + ellb
+        dice = randint(1,size+ell)
+        if dice <= ell:
+            # find the dice-th loop, delete it and root the graph there
+            ctr = 0
+            candidate = -1
+            while ctr < dice:
+                candidate = candidate + 1
+                if (candidate,candidate,1) in G.edges():
+                    ctr = ctr + 1
+                    last_label = 1
+                if (candidate,candidate,2) in G.edges():
+                    ctr = ctr + 1
+                    last_label = 2
+            # now ctr = dice and candidate has a loop with label last_label 
+            G.delete_edge((candidate,candidate,last_label))
+            G = exchange_labels(G,0,candidate)
+            return FGSubgroup_of_modular.from_digraph(G)
+        #
+        else:
+            # now dice > ell
+            G = H.stallings_graph()
+            G = exchange_labels(G,0,dice - ell)
+            return FGSubgroup_of_modular.from_digraph(G)
+
+
+        
     def __eq__(self, other):
         r"""
         Return whether these two objects of type ``FGSubgroup_of_modular`` represent the same subgroup
@@ -703,7 +1181,7 @@ class FGSubgroup_of_modular(SageObject):
         EXAMPLES ::
 
             sage: from stallings_graphs import FGSubgroup_of_modular
-            sage: L = ['BabaB','aBababa', 'babaBa']
+            sage: L = ['BabaBabaB','abaBaB']
             sage: H = FGSubgroup_of_modular.from_generators(L)
             sage: M = ['a','bababb','bbabab']
             sage: K = FGSubgroup_of_modular.from_generators(M)

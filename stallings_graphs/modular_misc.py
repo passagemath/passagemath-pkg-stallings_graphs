@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 r"""
-The methods for the class ``FGSubgroup_of_modular`` use a number of ancillary functions.
+The methods for the class ``FGSubgroup_of_modular`` use a number of ancillary functions. Here are functions which
+relate to basic verifications, and to drawing the Stallings graphs of finitely generated subgroups of the modular group.
 
 We have the functions
 
@@ -61,8 +62,8 @@ def is_valid_for_modular(L,verbose=False):
     
         sage: from stallings_graphs import *
         sage: from stallings_graphs.modular_misc import is_valid_for_modular
-        sage: L0 = PartialInjection([3, 8, 9, 0, 4, 7, None, 5, 1, 2, 11, 10])
-        sage: L1 = PartialInjection([6, 3, None, 11, None, 10, 9, 4, None, 0, None, 1])
+        sage: L0 = PartialInjection([3, 8, 9, 0, 4, 7, 6, 5, 1, 2, 11, 10])
+        sage: L1 = PartialInjection([6, 3, 8, 11, None, 10, 9, 4, None, 0, None, 1])
         sage: is_valid_for_modular([L0,L1])
         True
 
@@ -87,7 +88,7 @@ def is_valid_for_modular(L,verbose=False):
         return False
     # now check that every vertex except the root is adjacent to an a-edge and a b-edge
     for h in range(1,n):
-        if L0[h] == None or h not in L0:
+        if L0[h] == None and h not in L0:
             if verbose:
                 print('vertex ', h, ' is not adjacent to an a-edge')
             return False
@@ -435,21 +436,21 @@ def tikz_for_modular(latex_representation):
         \standaloneconfig{border=4mm}
         \usepackage{amsmath}
         \begin{document}
-        <BLANKLINE>
+        %
         \begin{tikzpicture}[>=latex,line join=bevel,]
         %%
         \node (node_0) at (85.0bp,426.5bp) [draw,color=green!60!black,draw=none] {$0$};
           \node (node_1) at (151.0bp,357.0bp) [draw,draw=none] {$1$};
         ...
-        ... 45 lines not printed (3814 characters in total) ...
+        ... 45 lines not printed (4526 characters in total) ...
         ...
-        %
-          \draw [red,-] (node_9) ..controls (174.47bp,201.75bp) and (175.08bp,181.56bp)  .. (node_6);
-        %
+          \draw (287.0bp,9.0bp) node {$b$};
+          \draw [black,->] (node_9) ..controls (174.47bp,201.75bp) and (175.08bp,181.56bp)  .. (node_6);
+          \draw (183.5bp,183.0bp) node {$a$};
         %
         \end{tikzpicture}
         \end{document}
-            """
+    """
     from slabbe import TikzPicture
     latex_string = latex_representation.content()
     latex_lines = latex_string.splitlines()
@@ -536,10 +537,26 @@ def visualization_graph_and_tree_modular_version(G,T,visu_tool='plot'):
         
     ::
     
-        sage: GGG = visualization_graph_and_tree_modular_version(G,T,visu_tool='tikz')
-        sage: from slabbe import TikzPicture
-        sage: t = TikzPicture.from_graph(G, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
+        sage: t = visualization_graph_and_tree_modular_version(G,T,visu_tool='tikz')
         sage: t
+        \documentclass[tikz]{standalone}
+        \standaloneconfig{border=4mm}
+        \usepackage{amsmath}
+        \begin{document}
+        %
+        \begin{tikzpicture}[>=latex,line join=bevel,]
+        %%
+        \node (node_0) at (153.14bp,286.5bp) [draw,color=green!60!black,draw=none] {$0$};
+          \node (node_5) at (87.143bp,218.5bp) [draw,draw=none] {$5$};
+        ...
+        ... 45 lines not printed (3285 characters in total) ...
+        ...
+        %
+        %
+        %
+        %
+        \end{tikzpicture}
+        \end{document}
         sage: # possible commands: print(t), t.png(), t.tex(), t.pdf()
 
     
@@ -580,10 +597,7 @@ def visualization_graph_and_tree_modular_version(G,T,visu_tool='plot'):
         return PGa+PGb+PTa+PTb
 #    
     elif visu_tool == 'tikz':
-#        from slabbe import TikzPicture
-#        return TikzPicture.from_graph(GG, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
-#        raise ValueError('not yet implemented')
-#       What I want to do is build the graph based on Ea, ETa, Eb, ETb, then TikzPicture it
+#
         HF = FinitelyGeneratedSubgroup.from_digraph(G)
         latex_representation = HF.show_Stallings_graph(alphabet_type = '123', visu_tool='tikz')
         from slabbe import TikzPicture
@@ -672,31 +686,28 @@ def spanning_tree_and_paths_modular_version(G,root=0):
         sage: L = ['Babab','aBababa','babaBa']
         sage: H = FGSubgroup_of_modular.from_generators(L)
         sage: G = H.stallings_graph()
-        sage: T,L,D = spanning_tree_and_paths_modular_version(G)
+        sage: T,list_of_leaves,path_in_tree = spanning_tree_and_paths_modular_version(G)
         sage: T
-        Multi-digraph on 12 vertices
+        Multi-digraph on 10 vertices
         
     ::
         
         sage: list_of_leaves
-        [2, 10, 3, 6, 5]
+        [3, 7, 2, 6]
         
     ::
         
         sage: path_in_tree
         {0: word: ,
-         1: word: 3,
-         2: word: 31,
-         3: word: -3,1,
-         4: word: -3,
-         5: word: 1,2,-1,
-         6: word: -2,-1,
-         7: word: -2,
-         8: word: 1,
-         9: word: 12,
-         10: word: -1,3,
-         11: word: -1}
-        
+         1: word: B,
+         2: word: Ba,
+         3: word: aBa,
+         4: word: aB,
+         5: word: a,
+         6: word: b,
+         7: word: abaB,
+         8: word: aba,
+         9: word: ab}        
     
     """
     #

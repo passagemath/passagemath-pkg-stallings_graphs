@@ -2,7 +2,8 @@
 r"""
 The class ``PartialInjection`` is meant to represent partial injections on a set of the form `[0..n-1]`.
 
-The representation of a ``PartialInjection`` is the list of images of `0,\dots,n-1`, in that order, with ``None`` in places where the partial injection is not defined.
+The representation of a ``PartialInjection`` is the list of images of `0,\dots,n-1`, in that order, with ``None``
+in places where the partial injection is not defined.
 
 Methods implemented in this file:
 
@@ -27,6 +28,15 @@ Methods implemented in this file:
 - random instance of a ``PartialInjection`` with a given profile
 
 - random instance of a ``PartialInjection`` which is a fixpoint-free permutation with regular profile
+
+- random instance of a ``PartialInjection`` which is a tau_2-structure (see [BNW2021]_)
+
+- random instance of a ``PartialInjection`` which is a tau_3-structure (see [BNW2021]_)
+
+- random instance of a ``PartialInjection`` which is a permutative tau_3-structure (see [BNW2021]_)
+
+- random instance of a ``PartialInjection`` which is a loop-free tau_3-structure (see [BNW2021]_)
+
 
 
 
@@ -376,6 +386,44 @@ class PartialInjection(SageObject):
         sequence_list = [d[i] for i in d.keys()]
         return sequence_list, cycle_list
 
+    def conjugate_partial_injection(self,R):
+        r"""
+        Outputs the ``PartialInjection`` `R^{-1} P R', where ``P`` is ``self``.
+        
+        ``R`` is expected to be of type ``PartialInjection``, of the same size as ``self``,
+        which is a permutation.
+        
+        INPUT:
+
+        - ``self`` -- ``PartialInjection``
+
+        - ``R`` -- ``PartialInjection``
+
+        OUTPUT: 
+
+        - ``PartialInjection``
+
+        EXAMPLES::
+        
+            sage: from stallings_graphs import PartialInjection
+            sage: P = PartialInjection([1, None, None, 4, 3, 6, 7, 5])
+            sage: R = PartialInjection([3, 6, 1, 0, 5, 4, 2, 7])
+            sage: Q = P.conjugate_partial_injection(R)
+            sage: Q._list_of_images
+            [5, 7, None, 2, 1, 0, None, 4]
+        
+        """
+        Rinv = R.inverse_partial_injection()
+        ImP = self._list_of_images
+        n = len(ImP)
+        ImR = R._list_of_images
+        ImRinv = Rinv._list_of_images
+        ImQ = [None for _ in range(n)]
+        for i in range(n):
+            if ImP[ImR[i]] != None:
+                ImQ[i] = ImRinv[ImP[ImR[i]]]
+        return PartialInjection(ImQ)
+
     @staticmethod
     def random_instance(size,statistics=False):
         r"""
@@ -442,44 +490,6 @@ class PartialInjection(SageObject):
         
         return(PartialInjection.random_instance_by_profile(sticks,cycles))            
     
-    def conjugate_partial_injection(self,R):
-        r"""
-        Outputs the ``PartialInjection`` `R^{-1} P R', where ``P`` is ``self``.
-        
-        ``R`` is expected to be of type ``PartialInjection``, of the same size as ``self``,
-        which is a permutation.
-        
-        INPUT:
-
-        - ``self`` -- ``PartialInjection``
-
-        - ``R`` -- ``PartialInjection``
-
-        OUTPUT: 
-
-        - ``PartialInjection``
-
-        EXAMPLES::
-        
-            sage: from stallings_graphs import PartialInjection
-            sage: P = PartialInjection([1, None, None, 4, 3, 6, 7, 5])
-            sage: R = PartialInjection([3, 6, 1, 0, 5, 4, 2, 7])
-            sage: Q = P.conjugate_partial_injection(R)
-            sage: Q._list_of_images
-            [5, 7, None, 2, 1, 0, None, 4]
-        
-        """
-        Rinv = R.inverse_partial_injection()
-        ImP = self._list_of_images
-        n = len(ImP)
-        ImR = R._list_of_images
-        ImRinv = Rinv._list_of_images
-        ImQ = [None for _ in range(n)]
-        for i in range(n):
-            if ImP[ImR[i]] != None:
-                ImQ[i] = ImRinv[ImP[ImR[i]]]
-        return PartialInjection(ImQ)
-
     @staticmethod
     def random_permutation(n):
         r"""
@@ -573,6 +583,207 @@ class PartialInjection(SageObject):
         q = n // r
         cycle_sizes = [r for _ in range(q)]
         return PartialInjection.random_instance_by_profile([],cycle_sizes)
+    
+    @staticmethod
+    def random_tau_2_structure(n):
+        r"""
+        Returns a ``PartialInjection`` which is a random tau_2 structure of size `n`. The term
+        ``tau_2 structure`` refers to [BNW2021]_.
+
+        `n` is expected to be a positive integer.
+
+        INPUT:
+
+        - ``n`` -- integer
+
+        OUTPUT:
+
+        - A ``PartialInjection``
+
+        EXAMPLES::
+
+            sage: from stallings_graphs import PartialInjection
+            sage: PartialInjection.random_tau_2_structure(6)    #random
+
+        """
+        # first: produce a list of sizes of cycle (all of them 1 or 2), adding to `n`.
+        from stallings_graphs.modular_statistics import number_of_tau_2_structures 
+        tau_2 = number_of_tau_2_structures(n)
+        #    n0 = n
+        cycle_sizes = []
+        size = n
+        while size > 0:
+            if size == 1:
+                cycle_sizes.append(1)
+            else:
+                dice = randint(1,tau_2[size])
+                if dice <= tau_2[size - 1]:
+                    cycle_sizes.append(1)
+                else:
+                    cycle_sizes.append(2)
+            size = size - cycle_sizes[-1]
+        # Now produce a random permutation with this profile
+        return PartialInjection.random_instance_by_profile([],cycle_sizes)
+
+    @staticmethod
+    def random_tau_3_structure(n):
+        r"""
+        Returns a ``PartialInjection`` which is a random tau_3 structure of size `n`. The term
+        ``tau_3 structure`` refers to [BNW2021]_.
+
+        `n` is expected to be a positive integer.
+
+        INPUT:
+
+        - ``n`` -- integer
+
+        OUTPUT:
+
+        - A ``PartialInjection``
+
+        EXAMPLES::
+
+            sage: from stallings_graphs import PartialInjection
+            sage: PartialInjection.random_tau_3_structure(6)    #random
+
+        """
+        # first: produce a list of sizes of orbits (all of them 1, 2 or 3), adding to `n`.
+        from stallings_graphs.modular_statistics import number_of_tau_3_structures 
+        tau_3 = number_of_tau_3_structures(n)
+    #    n0 = n
+        sequence_sizes = []
+        cycle_sizes = []
+        size = n
+        while size > 0:
+            if size == 1:
+                cycle_sizes.append(1)
+                size = 0
+            elif size == 2:
+                dice = randint(1,3)
+                if dice == 1:
+                    cycle_sizes = cycle_sizes + [1,1]
+                else:
+                    sequence_sizes.append(2)
+                size = 0
+            else:
+                dice = randint(1,tau_3[size])
+                if dice <= tau_3[size - 1]:
+                    cycle_sizes.append(1)
+                    size = size - 1
+                elif dice <= tau_3[size - 1] + 2 * (size - 1) * tau_3[size - 2]:
+                    sequence_sizes.append(2)
+                    size = size - 2
+                else:
+                    cycle_sizes.append(3)
+                    size = size - 3
+        # Now produce a random permutation with this profile
+        return PartialInjection.random_instance_by_profile(sequence_sizes,cycle_sizes)
+
+    @staticmethod
+    def random_permutative_tau_3_structure(n):
+        r"""
+        Returns a ``PartialInjection`` which is a random permutative tau_3 structure of size `n`. The term
+        ``tau_3 structure`` refers to [BNW2021]_.
+
+        `n` is expected to be a positive integer.
+
+        INPUT:
+
+        - ``n`` -- integer
+
+        OUTPUT:
+
+        - A ``PartialInjection``
+
+        EXAMPLES::
+
+            sage: from stallings_graphs import PartialInjection
+            sage: PartialInjection.random_permutative_tau_3_structure(6)    #random
+
+        """
+        # first: produce a list of sizes of cycle (all of them 1 or 3), adding to `n`.
+        from stallings_graphs.modular_statistics import number_of_permutative_tau_3_structures 
+        permutative_tau_3 = number_of_permutative_tau_3_structures(n)
+        # [1, 0, 2, 2, 12, 40, 160, 840, 3920, 22400, 131040, 800800, 5346880]
+        size = n
+        sequence_sizes = []
+        cycle_sizes = []
+        while size > 0:
+            if size == 1:
+                cycle_sizes = cycle_sizes+[1]
+                size = 0
+            elif size == 2:
+                cycle_sizes = cycle_sizes+[1,1]
+                size = 0
+            elif size == 3:
+                dice = randint(1,3)
+                if dice == 1:
+                    cycle_sizes = cycle_sizes+[1,1,1]
+                else:
+                    cycle_sizes = cycle_sizes+[3]
+                size = 0
+            else:
+                dice = randint(1,permutative_tau_3[size])
+                if dice <= permutative_tau_3[size - 1]:
+                    cycle_sizes.append(1)
+                    size = size - 1
+                else:
+                    cycle_sizes.append(3)
+                    size = size - 3
+        # Now produce a random permutation with this profile
+        return PartialInjection.random_instance_by_profile(sequence_sizes,cycle_sizes)
+
+    @staticmethod
+    def random_loop_free_tau_3_structure(n):
+        r"""
+        Returns a ``PartialInjection`` which is a random loop_free tau_3 structure of size `n`. The term
+        ``tau_3 structure`` refers to [BNW2021]_. There is no such structure of size 1.
+
+        `n` is expected to be a positive integer greater than 1.
+
+        INPUT:
+
+        - ``n`` -- integer
+
+        OUTPUT:
+
+        - A ``PartialInjection``
+
+        EXAMPLES::
+
+            sage: from stallings_graphs import PartialInjection
+            sage: PartialInjection.random_loop_free_tau_3_structure(6)    #random
+
+        """
+        if n < 2:
+            raise ValueError('there is no free tau_3 structure of size',n)
+        # now n >= 2
+        # first: produce a list of sizes of cycle (all of them 2 or 3), adding to `n`.
+        from stallings_graphs.modular_statistics import number_of_loop_free_tau_3_structures 
+        free_tau_3 = number_of_loop_free_tau_3_structures(n)
+        # [1, 0, 2, 2, 12, 40, 160, 840, 3920, 22400, 131040, 800800, 5346880]
+        size = n
+        sequence_sizes = []
+        cycle_sizes = []
+        while size > 0:
+            if size == 2:
+                sequence_sizes.append(2)
+                size = 0
+            elif size == 3:
+                cycle_sizes.append(3)
+                size = 0
+            else:
+                dice = randint(1,free_tau_3[size])
+                if dice <= 2 * (size - 1) * free_tau_3[size - 2]:
+                    sequence_sizes.append(2)
+                    size = size - 2
+                else:
+                    cycle_sizes.append(3)
+                    size = size - 3
+        # Now produce a random permutation with this profile
+        return PartialInjection.random_instance_by_profile(sequence_sizes,cycle_sizes)
+
+
 
         
 

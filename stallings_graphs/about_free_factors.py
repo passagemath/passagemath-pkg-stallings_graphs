@@ -468,6 +468,7 @@ def compute_algebraic_extensions(H):
           True,
           False]}
 
+
     """
     original_graph = H.stallings_graph()
     original_basis = H.basis(alphabet_type = '123')

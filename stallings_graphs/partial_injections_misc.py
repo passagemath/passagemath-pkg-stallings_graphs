@@ -6,10 +6,10 @@ We have the functions
 
 - ``is_valid_partial_injection``, to check whether a list represents a valid partial injection
 
-- ``number_of_partial_injections_list``, to compute the number of partial injections of a given size.
-
 - ``schema_of_partial_injection``, to produce a particular partial injections with a given profile (list of 
   sequence sizes and list of cycle sizes).
+
+- ``number_of_partial_injections_list``, to compute the number of partial injections of a given size.
 
 
 AUTHOR:
@@ -71,48 +71,10 @@ def is_valid_partial_injection(L):
     b2 = all((q[i] == -1) or not (q[i] == q[i+1]) for i in range(n-1))
     return b1 and b2
         
-@cached_function
-def number_of_partial_injections_list(n):
-    r"""
-    Return the list of the numbers of partial injections on `0, 1, 2,..., n-1`.
-    
-    The input integer is expected to be positive. A ``ValueError`` is raised otherwise.
-    
-    INPUT:
-
-        - ``n`` -- integer
-
-    OUTPUT:
-
-        - a List of length `n`
-        
-    EXAMPLES::
-    
-        sage: from stallings_graphs.partial_injections_misc import number_of_partial_injections_list
-        sage: number_of_partial_injections_list(7)
-        [1, 2, 7, 34, 209, 1546, 13327]
-    
-    ALGORITHM:
-    
-        The algorithm implements a recurrence relation described in [BNW2008]_.
-        
-    """
-    
-    if n == 0:
-        raise ValueError("the argument must be greater than 0")
-    elif n == 1:
-        P = [ZZ(1)]
-    elif n == 2:
-        P = [ZZ(1),ZZ(2)]
-    else:
-        P = [ZZ(1),ZZ(2)]
-        for t in range(2, n):
-            P.append(2 * t * P[-1] - (t - 1)**2 * P[-2])
-    return P
 
 def schema_of_partial_injection(sequence_profile,cycle_profile):
     r"""
-    Reurns a particular ``PartialInjection`` whose profile is the given lists of sequence sizes and cycle sizes.
+    Returns a particular ``PartialInjection`` whose profile is the given lists of sequence sizes and cycle sizes.
     
     ``sequence_profile`` and ``cycle_profile`` are expected to be lists of positive integers,
     possibly empty, such as the total sum of their entries is positive.
@@ -153,6 +115,45 @@ def schema_of_partial_injection(sequence_profile,cycle_profile):
             schema.append(next(sommets))
         schema.append(b)
     return PartialInjection(schema)
+
+@cached_function
+def number_of_partial_injections_list(n):
+    r"""
+    Return the list of the numbers of partial injections on `0, 1, 2,..., n-1`.
+    
+    The input integer is expected to be positive. A ``ValueError`` is raised otherwise.
+    
+    INPUT:
+
+        - ``n`` -- integer
+
+    OUTPUT:
+
+        - a List of length `n`
+        
+    EXAMPLES::
+    
+        sage: from stallings_graphs.partial_injections_misc import number_of_partial_injections_list
+        sage: number_of_partial_injections_list(7)
+        [1, 2, 7, 34, 209, 1546, 13327]
+    
+    ALGORITHM:
+    
+        The algorithm implements a recurrence relation described in [BNW2008]_.
+        
+    """
+    
+    if n == 0:
+        raise ValueError("the argument must be greater than 0")
+    elif n == 1:
+        P = [ZZ(1)]
+    elif n == 2:
+        P = [ZZ(1),ZZ(2)]
+    else:
+        P = [ZZ(1),ZZ(2)]
+        for t in range(2, n):
+            P.append(2 * t * P[-1] - (t - 1)**2 * P[-2])
+    return P
 
 
 
