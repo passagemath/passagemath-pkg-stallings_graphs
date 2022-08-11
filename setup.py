@@ -43,7 +43,7 @@ setup(
     keywords = "SageMath Stallings Graphs Finitely Generated Subgroups Free Groups",
     packages = ['stallings_graphs'],
 #    install_requires = ['slabbe','train_track'],
-    install_requires = ['slabbe'],
+#    install_requires = ['slabbe'],
 #    cmdclass = {'test': SageTest} # adding a special setup command for tests
 )
 

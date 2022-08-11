@@ -4,7 +4,7 @@
 PACKAGE = stallings_graphs
 
 # change to your sage command if needed
-#SAGEROOT = /Applications/SageMath-9.3.app
+
 #SAGEROOT = /usr/local/bin
 #SAGEROOT = /Users/pascalweil/GitBox/sage
 SAGEROOT = /Users/pascalweil/sagemath-forge/bin

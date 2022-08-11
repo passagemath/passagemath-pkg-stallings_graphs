@@ -665,6 +665,16 @@ class PartialInjection(SageObject):
                 else:
                     sequence_sizes.append(2)
                 size = 0
+            elif size == 3:
+                dice = randint(1,9)
+                if dice == 1:
+                    cycle_sizes = cycle_sizes + [1,1,1]
+                elif dice <= 7:
+                    cycle_sizes = cycle_sizes + [1]
+                    sequence_sizes = sequence_sizes + [2]
+                else:
+                    cycle_sizes = cycle_sizes + [3]
+                size = 0
             else:
                 dice = randint(1,tau_3[size])
                 if dice <= tau_3[size - 1]:

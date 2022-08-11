@@ -697,7 +697,7 @@ class FGSubgroup_of_modular(SageObject):
             
             sage: H = FGSubgroup_of_modular.random_instance_finite_index(1)
             sage: H.isomorphism_type()
-            (1,1,0)
+            (1, 1, 0)
             
 
         ALGORITHM:
@@ -741,12 +741,6 @@ class FGSubgroup_of_modular(SageObject):
         EXAMPLES::
 
             sage: from stallings_graphs import FGSubgroup_of_modular
-            sage: H = FGSubgroup_of_modular.random_instance_free_finite_index(13)
-            sage: H
-            A subgroup of the modular group, whose Stallings graph has 13 vertices
-            
-        ::
-            
             sage: H = FGSubgroup_of_modular.random_instance_free_finite_index(12)
             sage: H
             A subgroup of the modular group, whose Stallings graph has 12 vertices
@@ -755,7 +749,7 @@ class FGSubgroup_of_modular(SageObject):
             
             sage: H = FGSubgroup_of_modular.random_instance_free_finite_index(6)
             sage: H.isomorphism_type()
-            (0,0,2)
+            (0, 0, 2)
             
 
         ALGORITHM:
@@ -1025,8 +1019,8 @@ class FGSubgroup_of_modular(SageObject):
         r"""        
         Show the Stallings graph of this ``FGSubgroup_of_modular``, with the `a`-labeled edges shown as undirected
         and in red, and the `b`-labeled edges shown in blue. The visualization tool can be ``graph.plot``
-        with a color coding for the base vertex (``visu_tool = 'plot'``) or Sébastien Labbé's
-        ``TikzPicture`` `method <http://www.slabbe.org/Sage>`_ (``visu_tool = 'tikz'``). 
+        with a color coding for the base vertex (``visu_tool = 'plot'``) or 
+        ``TikzPicture`` (``visu_tool = 'tikz'``). 
         
         INPUT:
 
@@ -1051,6 +1045,7 @@ class FGSubgroup_of_modular(SageObject):
         ::
             
             sage: t = H.show_Stallings_graph(visu_tool='tikz')
+            ...
             sage: # possible commands: print(t), t.png(), t.tex(), t.pdf()
                 
         """
@@ -1061,7 +1056,7 @@ class FGSubgroup_of_modular(SageObject):
         #
         if visu_tool == 'tikz':
             from stallings_graphs.modular_misc import tikz_for_modular
-            from slabbe import TikzPicture
+            from sage.misc.latex_standalone import TikzPicture
             HF = self.canonical_in_free()
             G = HF.stallings_graph()
             for (u,v,i) in G.edges():

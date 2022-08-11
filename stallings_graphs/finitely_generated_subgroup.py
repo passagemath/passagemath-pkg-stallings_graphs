@@ -618,8 +618,8 @@ class FinitelyGeneratedSubgroup(SageObject):
         
         Edge labels can be of the form `a_1,...,a_r` (``alphabet_type='123'``) or of the form
         `a,b,c,...,z` (``alphabet_type='abc'``). The visualization tool can be ``graph.plot``
-        with a color coding for the base vertex (``visu_tool = 'plot'``) or Sébastien Labbé's
-        ``TikzPicture`` `method <http://www.slabbe.org/Sage>`_ (``visu_tool = 'tikz'``). 
+        with a color coding for the base vertex (``visu_tool = 'plot'``) or
+        ``TikzPicture``  (``visu_tool = 'tikz'``). 
 
         INPUT:
 
@@ -646,6 +646,7 @@ class FinitelyGeneratedSubgroup(SageObject):
         ::
             
             sage: t = H.show_Stallings_graph(alphabet_type='abc',visu_tool='tikz')
+            ...
             sage: # possible commands: print(t), t.png(), t.tex(), t.pdf()
         
         """
@@ -656,7 +657,7 @@ class FinitelyGeneratedSubgroup(SageObject):
             from stallings_graphs.about_automata import show_rooted_graph
             return show_rooted_graph(GG,0)
         elif visu_tool == 'tikz':
-            from slabbe import TikzPicture
+            from sage.misc.latex_standalone import TikzPicture
             return TikzPicture.from_graph(GG, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
 
 
@@ -1544,17 +1545,17 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: testH.algebraic_extensions()
             {0: [A subgroup of the free group of rank 2, whose Stallings graph has 10 vertices,
               set(),
-              {3, 6, 11},
+              {3, 6, 12},
               True],
              3: [A subgroup of the free group of rank 2, whose Stallings graph has 1 vertices,
-              {0, 6, 11},
+              {0, 6, 12},
               set(),
               True],
              6: [A subgroup of the free group of rank 2, whose Stallings graph has 3 vertices,
-              {0, 11},
+              {0, 12},
               {3},
               True],
-             11: [A subgroup of the free group of rank 2, whose Stallings graph has 8 vertices,
+             12: [A subgroup of the free group of rank 2, whose Stallings graph has 8 vertices,
               {0},
               {3, 6},
               True]}

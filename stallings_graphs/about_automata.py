@@ -1075,7 +1075,7 @@ def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz',FGens=[])
     (``alphabet_type='123'``), as `a,b,c,...,z` (``alphabet_type='abc'``)` or as the
     elements of ``FGens`` (``alphabet_type='FG'``)`. The argument ``visu_tool``
     prepares the usage of the ``plot`` method for graphs (``visu_tool='plot'``) or
-    of Sébastien Labbé's ``TikzPicture`` method (``visu_tool='tikz'``). 
+    of the ``TikzPicture`` method (``visu_tool='tikz'``). 
         
     INPUT:
 
@@ -1105,8 +1105,9 @@ def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz',FGens=[])
     ::
     
         sage: GGG = prepare4visualization_graph(GG,alphabet_type='abc',visu_tool='tikz')
-        sage: from slabbe import TikzPicture
+        sage: from sage.misc.latex_standalone import TikzPicture
         sage: t = TikzPicture.from_graph(GGG, merge_multiedges=False, edge_labels=True, color_by_label=False, prog='dot')
+        ...
         sage: t.tex()         # not tested
         sage: t.pdf()         # not tested
         sage: t.png()         # not tested

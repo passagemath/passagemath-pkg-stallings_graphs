@@ -407,7 +407,7 @@ def plot_for_modular(G):
 
 def tikz_for_modular(latex_representation):
     r"""
-    Modifies a ``TikzPicture`` object (from Sébastien Labbé's package) representing a subgroup of the modular group
+    Modifies a ``TikzPicture`` object representing a subgroup of the modular group
     into a new ``TikzPicture`` object with undirected red edges (those labeled `a`) and directed blue edges (those
     labeled `b`).
     
@@ -431,19 +431,20 @@ def tikz_for_modular(latex_representation):
         sage: H = FGSubgroup_of_modular(M)
         sage: HF = H.canonical_in_free()
         sage: latex_representation = HF.show_Stallings_graph(alphabet_type = 'abc', visu_tool='tikz')
+        ...
         sage: tikz_for_modular(latex_representation)
         \documentclass[tikz]{standalone}
         \standaloneconfig{border=4mm}
-        \usepackage{amsmath}
         \begin{document}
         %
         \begin{tikzpicture}[>=latex,line join=bevel,]
         %%
         \node (node_0) at (85.0bp,426.5bp) [draw,color=green!60!black,draw=none] {$0$};
           \node (node_1) at (151.0bp,357.0bp) [draw,draw=none] {$1$};
-        ...
-        ... 45 lines not printed (4526 characters in total) ...
-        ...
+        ---
+        45 lines not printed (4526 characters in total).
+        Use print to see the full content.
+        ---
           \draw (287.0bp,9.0bp) node {$b$};
           \draw [black,->] (node_9) ..controls (174.47bp,201.75bp) and (175.08bp,181.56bp)  .. (node_6);
           \draw (183.5bp,183.0bp) node {$a$};
@@ -451,7 +452,7 @@ def tikz_for_modular(latex_representation):
         \end{tikzpicture}
         \end{document}
     """
-    from slabbe import TikzPicture
+    from sage.misc.latex_standalone import TikzPicture
     latex_string = latex_representation.content()
     latex_lines = latex_string.splitlines()
     latex_lines[2] = latex_lines[2].replace('draw,','draw,color=green!60!black,')
@@ -499,7 +500,7 @@ def tikz_for_modular(latex_representation):
     new_latex_representation = str('%')
     for string in latex_lines:
         new_latex_representation = new_latex_representation + '\n' + string
-    return TikzPicture(new_latex_representation, standalone_options=["border=4mm"])
+    return TikzPicture(new_latex_representation, standalone_config=["border=4mm"])
     
 
 def visualization_graph_and_tree_modular_version(G,T,visu_tool='plot'):
@@ -509,7 +510,7 @@ def visualization_graph_and_tree_modular_version(G,T,visu_tool='plot'):
     
     ``G`` is expected to be a ``DiGraph`` with edge labels 1 and 2 and vertex set `[0..n]`. ``T`` is expected
     to be a subgraph of ``G``. The argument ``visu_tool`` prepares the usage of the ``plot`` method for graphs
-    (``visu_tool='plot'``) or of Sébastien Labbé's ``TikzPicture`` method (``visu_tool='tikz'``). 
+    (``visu_tool='plot'``) or of ``TikzPicture`` method (``visu_tool='tikz'``). 
         
     INPUT:
 
@@ -541,16 +542,16 @@ def visualization_graph_and_tree_modular_version(G,T,visu_tool='plot'):
         sage: t
         \documentclass[tikz]{standalone}
         \standaloneconfig{border=4mm}
-        \usepackage{amsmath}
         \begin{document}
         %
         \begin{tikzpicture}[>=latex,line join=bevel,]
         %%
         \node (node_0) at (153.14bp,286.5bp) [draw,color=green!60!black,draw=none] {$0$};
           \node (node_5) at (87.143bp,218.5bp) [draw,draw=none] {$5$};
-        ...
-        ... 45 lines not printed (3285 characters in total) ...
-        ...
+        ---
+        45 lines not printed (3285 characters in total).
+        Use print to see the full content.
+        ---
         %
         %
         %
@@ -600,7 +601,7 @@ def visualization_graph_and_tree_modular_version(G,T,visu_tool='plot'):
 #
         HF = FinitelyGeneratedSubgroup.from_digraph(G)
         latex_representation = HF.show_Stallings_graph(alphabet_type = '123', visu_tool='tikz')
-        from slabbe import TikzPicture
+        from sage.misc.latex_standalone import TikzPicture
         latex_string = latex_representation.content()
         latex_lines = latex_string.splitlines()
         latex_lines[2] = latex_lines[2].replace('draw,','draw,color=green!60!black,')
@@ -653,7 +654,7 @@ def visualization_graph_and_tree_modular_version(G,T,visu_tool='plot'):
         new_latex_representation = str('%')
         for string in latex_lines:
             new_latex_representation = new_latex_representation + '\n' + string
-        return TikzPicture(new_latex_representation, standalone_options=["border=4mm"])
+        return TikzPicture(new_latex_representation, standalone_config=["border=4mm"])
 
 
 
