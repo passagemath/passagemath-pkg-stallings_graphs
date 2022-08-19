@@ -1075,7 +1075,7 @@ def prepare4visualization_graph(G,alphabet_type='abc',visu_tool='tikz',FGens=[])
     (``alphabet_type='123'``), as `a,b,c,...,z` (``alphabet_type='abc'``)` or as the
     elements of ``FGens`` (``alphabet_type='FG'``)`. The argument ``visu_tool``
     prepares the usage of the ``plot`` method for graphs (``visu_tool='plot'``) or
-    of the ``TikzPicture`` method (``visu_tool='tikz'``). 
+    of the ``TikzPicture`` method (``visu_tool='tikz'``).
         
     INPUT:
 
