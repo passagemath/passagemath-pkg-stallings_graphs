@@ -440,8 +440,8 @@ class FGSubgroup_of_modular(SageObject):
         
         This uses a rejection algorithm. It consists in drawing uniformly at random
         a tau_2 structure and a tau_3 structure, each of size ``size``, and testing
-        whether they define a valid cyclically reduced ``FGSubgroup_of_modular``. If they do not, the tuple
-        is tossed and another is drawn.
+        whether they define a valid cyclically reduced ``FGSubgroup_of_modular``. If
+        they do not, the tuple is tossed and another is drawn.
         
         For details and a justification, see [BNW2021]_.
         
@@ -484,6 +484,12 @@ class FGSubgroup_of_modular(SageObject):
             A subgroup of the modular group, whose Stallings graph has 14 vertices
             
         ::
+        
+            sage: ell2, ell3, r = H.isomorphism_type()
+            sage: (ell2, ell3) == (0, 0)
+            True
+            
+        ::
             
             sage: H = FGSubgroup_of_modular.random_instance_loop_free_cyclically_reduced(2)
             sage: H
@@ -493,9 +499,9 @@ class FGSubgroup_of_modular(SageObject):
         ALGORITHM:
         
         This uses a rejection algorithm. It consists in drawing uniformly at random
-        a tau_2 structure and a loop-free tau_3 structure, each of size ``size``, and testing
-        whether they define a valid cyclically reduced ``FGSubgroup_of_modular``. If they do not, the tuple
-        is tossed and another is drawn.
+        a tau_2 structure and a loop-free tau_3 structure, each loop-free and of size ``size``,
+        and testing whether they define a valid cyclically reduced ``FGSubgroup_of_modular``.
+        If they do not, the tuple is tossed and another is drawn.
         
         For details and a justification, see [BNW2021]_.
         
@@ -506,7 +512,7 @@ class FGSubgroup_of_modular(SageObject):
         from stallings_graphs.modular_misc import is_valid_for_modular
         unfinished = True
         while unfinished:
-            tau2 = PartialInjection.random_tau_2_structure(size)
+            tau2 = PartialInjection.random_fixpoint_free_permutation_by_regular_profile(2,size)
             tau3 = PartialInjection.random_loop_free_tau_3_structure(size)
             if is_valid_for_modular([tau2,tau3]):
                 unfinished = False
@@ -535,6 +541,12 @@ class FGSubgroup_of_modular(SageObject):
             sage: H = FGSubgroup_of_modular.random_instance_1_loop_cyclically_reduced(13)
             sage: H
             A subgroup of the modular group, whose Stallings graph has 13 vertices
+            
+        ::
+        
+            sage: ell2, ell3, r = H.isomorphism_type()
+            sage: ell2 + ell3 == 1
+            True
             
         ::
             
@@ -568,11 +580,13 @@ class FGSubgroup_of_modular(SageObject):
         # if size is odd > 1, there is no loop-free tau2-structure
         from stallings_graphs.modular_misc import is_valid_for_modular
         from sage.misc.functional import is_odd
+        from sage.misc.prandom import shuffle
         unfinished = True
         if is_odd(size):        
             while unfinished:
                 smalltau2 = PartialInjection.random_fixpoint_free_permutation_by_regular_profile(2,size-1)
                 pretau2 = [0]+[1 + i for i in smalltau2._list_of_images]
+                shuffle(pretau2)
                 tau2 = PartialInjection(pretau2)
                 tau3 = PartialInjection.random_loop_free_tau_3_structure(size)
                 if is_valid_for_modular([tau2,tau3]):
@@ -589,6 +603,7 @@ class FGSubgroup_of_modular(SageObject):
                     else:
                         shifted_smalltau3.append(None)
                 pretau3 = [0]+shifted_smalltau3
+                shuffle(pretau3)
                 tau3 = PartialInjection(pretau3)
                 if is_valid_for_modular([tau2,tau3]):
                     unfinished = False
@@ -659,7 +674,6 @@ class FGSubgroup_of_modular(SageObject):
                 G.delete_edge((0,0,2))
             #    
             return FGSubgroup_of_modular.from_digraph(G)
-
         else:
             return FGSubgroup_of_modular.random_instance_cyclically_reduced(size)
         
