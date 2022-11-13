@@ -27,8 +27,6 @@ Methods implemented in this file:
 
 - random generation of a ``FGSubgroup_of_modular`` of a given size (with no additional constraint)
 
-
-
 - ``canonical_in_free``, to compute the subgroup of the rank 2 free group with the same Stallings graph
 (that is, given by the same partial injections)
 
@@ -55,7 +53,7 @@ Methods implemented in this file:
 
 Remains to be handled:
 
-- random instance
+- random instance by combinatorial type, by isomorphism type
 
 - ``conjugated_by``, to compute the conjugate of a subgroup by a given word
 
@@ -63,9 +61,7 @@ Remains to be handled:
 
 - ``is_malnormal``, to check whether the subgroup is malnormal and, optionally, compute a witness of its non-malnormality
 
-- ``is_free_factor_of_ambient``, to check whether the subgroup is a free factor of the ambient group and, optionally, to compute a complement
-
-- ``is_free_factor_of_``, to check whether the subgroup is a free factor of another and, optionally, to compute a complement
+- ``is_free_factor_of_``, to check whether the subgroup is a free factor of another and, optionally, to compute a complement (do I know how to do that in the modular group?
 
 
 
@@ -580,13 +576,11 @@ class FGSubgroup_of_modular(SageObject):
         # if size is odd > 1, there is no loop-free tau2-structure
         from stallings_graphs.modular_misc import is_valid_for_modular
         from sage.misc.functional import is_odd
-        from sage.misc.prandom import shuffle
         unfinished = True
         if is_odd(size):        
             while unfinished:
                 smalltau2 = PartialInjection.random_fixpoint_free_permutation_by_regular_profile(2,size-1)
                 pretau2 = [0]+[1 + i for i in smalltau2._list_of_images]
-                shuffle(pretau2)
                 tau2 = PartialInjection(pretau2)
                 tau3 = PartialInjection.random_loop_free_tau_3_structure(size)
                 if is_valid_for_modular([tau2,tau3]):
@@ -603,7 +597,6 @@ class FGSubgroup_of_modular(SageObject):
                     else:
                         shifted_smalltau3.append(None)
                 pretau3 = [0]+shifted_smalltau3
-                shuffle(pretau3)
                 tau3 = PartialInjection(pretau3)
                 if is_valid_for_modular([tau2,tau3]):
                     unfinished = False
@@ -635,35 +628,50 @@ class FGSubgroup_of_modular(SageObject):
             A subgroup of the modular group, whose Stallings graph has 13 vertices
             
         ::
-            
+        
+            sage: ell2, ell3, r = H.isomorphism_type()
+            sage: ell2 == 0 and ell3 == 0
+            True
+        
+        ::
+        
             sage: H = FGSubgroup_of_modular.random_instance_free(12)
             sage: H
             A subgroup of the modular group, whose Stallings graph has 12 vertices
             
         ::
+        
+            sage: ell2, ell3, r = H.isomorphism_type()
+            sage: ell2 == 0 and ell3 == 0
+            True
+
+::
             
-            sage: H = FGSubgroup_of_modular.random_instance_free(1)
+            sage: H = FGSubgroup_of_modular.random_instance_free(2)
             sage: H.isomorphism_type()
-            (0,0,0)
+            (0, 0, 1)
             
 
         ALGORITHM:
         
         This program first decides randomly whether the subgroup is cyclically reduced, or whether it is
         obtained from a 1-loop cyclically reduced subgroup (with the loop at vertex `0`). It then calls
-        ``random_instance_cyclically_reduced`` or ``number_of_labeled_1_loop_subgroups`` and, in the latter
-        case, deletes the one loop.
+        ``random_instance_cyclically_reduced`` or ``random_instance_1_loop_cyclically_reduced`` and,
+        in the latter case, deletes the one loop.
         
         For details and a justification, see [BNW2021]_.
             
 
         """
-        if size < 1:
-            raise ValueError('the argument is expected to be at least 1')
+        if size < 2:
+            raise ValueError('there are no free subgroups of the modular group of size ',size)
         # now size >= 1
+        from stallings_graphs.modular_statistics import number_of_connected_labeled_loop_free_structures
+        from stallings_graphs.modular_statistics import g_with_single_loop
         from sage.misc.prandom import randint
-        dice = randint(1,number_of_labeled_free_subgroups(size))
-        if dice <= number_of_labeled_1_loop_subgroups(size):
+        number_of_labeled_1_loop_subgroups = g_with_single_loop(size)[-1]
+        dice = randint(1,size * number_of_connected_labeled_loop_free_structures(size)[-1] + number_of_labeled_1_loop_subgroups)
+        if dice <= number_of_labeled_1_loop_subgroups:
             H = FGSubgroup_of_modular.random_instance_1_loop_cyclically_reduced(size)
             HF = H.canonical_in_free()
             G = HF.stallings_graph()
@@ -675,7 +683,7 @@ class FGSubgroup_of_modular(SageObject):
             #    
             return FGSubgroup_of_modular.from_digraph(G)
         else:
-            return FGSubgroup_of_modular.random_instance_cyclically_reduced(size)
+            return FGSubgroup_of_modular.random_instance_loop_free_cyclically_reduced(size)
         
 
     @staticmethod

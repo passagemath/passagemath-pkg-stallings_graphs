@@ -45,12 +45,7 @@ AUTHOR:
 
 """
 
-#from sage.combinat.words.word import Word
-#from sage.graphs.digraph import DiGraph
-#from sage.graphs.graph import Graph
-
-# from stallings_graphs import FinitelyGeneratedSubgroup, PartialInjection
-# from stallings_graphs.about_words import is_valid_Word, rank, translate_alphabetic_Word_to_numeric, alphabetic_inverse
+from sage.misc.cachefunc import cached_function
 
 ################################################
 # Counting as per paper [BNW2021]_ 
@@ -155,6 +150,7 @@ def trivariate_EGS_of_tau_3_structures(nmax):
                 T3[n][ell][k] = (T3[n - 1][ell - 1][k] + (2 * T3[n - 2][ell][k - 1]) + T3[n - 3][ell][k]) / n
     return T3
 
+@cached_function
 def number_of_tau_2_structures(n):
     r"""
     Returns the list of numbers of tau_2 structures of size 0, 1, up to `n`. By convention,
@@ -187,6 +183,7 @@ def number_of_tau_2_structures(n):
         L.append(L[-1] + (t - 1)*L[-2])
     return L
 
+@cached_function
 def number_of_tau_3_structures(n):
     r"""
     Returns the list of numbers of tau_3 structures of size 0, 1, up to `n`. By convention,
@@ -221,6 +218,7 @@ def number_of_tau_3_structures(n):
     return L
 
 
+@cached_function
 def number_of_permutative_tau_3_structures(n):
     r"""
     Returns the list of numbers of permutative tau_3 structures of size 0, 1, up to `n`. By convention,
@@ -255,6 +253,7 @@ def number_of_permutative_tau_3_structures(n):
         L.append(L[-1] + (t - 1)*(t - 2)*L[-3])
     return L
 
+@cached_function
 def number_of_loop_free_tau_2_structures(n):
     r"""
     Returns the list of numbers of loop-free tau_2 structures of size 0, 1, up to `n`. By convention,
@@ -293,6 +292,7 @@ def number_of_loop_free_tau_2_structures(n):
             L.append((t - 1) * L[-2])
     return L
 
+@cached_function
 def number_of_loop_free_tau_3_structures(n):
     r"""
     Returns the list of numbers of loop-free tau_3 structures of size 0, 1, up to `n`. By convention,
@@ -327,7 +327,7 @@ def number_of_loop_free_tau_3_structures(n):
         L.append(2*(t - 1)*L[-2] + (t - 1)*(t - 2)*L[-3])
     return L
 
-# now we need a function number_of_labeled_free_subgroups !!
+@cached_function
 def number_of_connected_labeled_loop_free_structures(n):
     r"""
     Returns the list of numbers of connected labeled loop-free structures of size 0, 1, up to `n`.
@@ -367,6 +367,7 @@ def number_of_connected_labeled_loop_free_structures(n):
         g.append(newentry)
     return g
 
+@cached_function
 def bivariate_number_of_loop_free_tau_3_structures(n):
     r"""
     Returns the list of lists of numbers of loop-free tau_3 structures of size 0, 1, up to `n`,
@@ -415,6 +416,7 @@ def bivariate_number_of_loop_free_tau_3_structures(n):
         L.append(Li)    
     return L
 
+@cached_function
 def tildegzero(n):
     r"""
     Returns the list of lists of numbers of pairs of a tau_2 and a tau_3 structure of size 0, 1,
@@ -456,6 +458,7 @@ def tildegzero(n):
         L.append(Li)
     return L
  
+@cached_function
 def gzero(n):
     r"""
     Returns the list of lists of numbers of pairs of a tau_2 and a tau_3 structure of size 0, 1,
@@ -506,6 +509,7 @@ def gzero(n):
     return g
 
 
+@cached_function
 def g_with_pointed_isolated_b_edge(n):
     r"""
     Returns the list of numbers of pairs consisting of a pair of a tau_2 and a tau_3 structure
@@ -540,6 +544,7 @@ def g_with_pointed_isolated_b_edge(n):
     return gv
 
 
+@cached_function
 def g_with_single_a_loop(n):
     r"""
     Returns the list of numbers of pairs consisting of a pair of a tau_2 and a tau_3 structure
@@ -575,6 +580,7 @@ def g_with_single_a_loop(n):
         L.append(i * gv[i-1] + 2 * i * (i - 1) * L[i - 2]) 
     return L
 
+@cached_function
 def g_with_single_loop(n):
     r"""
     Returns the list of numbers of pairs consisting of a pair of a tau_2 and a tau_3 structure
