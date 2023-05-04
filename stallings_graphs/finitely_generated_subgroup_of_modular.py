@@ -61,7 +61,7 @@ Remains to be handled:
 
 - ``is_malnormal``, to check whether the subgroup is malnormal and, optionally, compute a witness of its non-malnormality
 
-- ``is_free_factor_of_``, to check whether the subgroup is a free factor of another and, optionally, to compute a complement (do I know how to do that in the modular group?
+- ``is_free_factor_of_``, to check whether the subgroup is a free factor of another and, optionally, to compute a complement (do I know how to do that in the modular group?)
 
 
 
@@ -846,9 +846,19 @@ class FGSubgroup_of_modular(SageObject):
         if size < 1:
             raise ValueError('the argument is expected to be at least 1')
         # now size >= 1
-        # faire un special case for n = 1, où le sommet peut avoir deux loops. Il y a 4 groupes (trivial, a, b, psl)
-        # now n >= 2
+        # faire un special case for size = 1, où le sommet peut avoir deux loops. Il y a 4 groupes (trivial, a, b, psl)
         from sage.misc.prandom import randint
+        if size == 1:
+            dice = randint(1,4)
+            if dice == 1:
+                return FGSubgroup_of_modular.trivial()
+            if dice ==2:
+                return FGSubgroup_of_modular.from_generators(['a'])
+            if dice ==3:
+                return FGSubgroup_of_modular.from_generators(['b'])
+            if dice ==4:
+                return FGSubgroup_of_modular.from_generators(['a','b'])
+        # now size >= 2
         from stallings_graphs.about_automata import exchange_labels
         H = FGSubgroup_of_modular.random_instance_cyclically_reduced(size)
         G = H.stallings_graph()
@@ -868,14 +878,13 @@ class FGSubgroup_of_modular(SageObject):
                     ctr = ctr + 1
                     last_label = 2
             # now ctr = dice and candidate has a loop with label last_label 
-            G.delete_edge((candidate,candidate,last_label))
             G = exchange_labels(G,0,candidate)
+            G.delete_edge((0,0,last_label))
             return FGSubgroup_of_modular.from_digraph(G)
         #
         else:
             # now dice > ell
-            G = H.stallings_graph()
-            G = exchange_labels(G,0,dice - ell)
+            G = exchange_labels(G,0,dice - ell - 1)
             return FGSubgroup_of_modular.from_digraph(G)
 
 
