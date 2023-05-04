@@ -59,7 +59,6 @@ AUTHOR:
 
 - Pascal WEIL, CNRS, Univ. Bordeaux, LaBRI <pascal.weil@cnrs.fr>: initial version (2018-11-26)
 
-
 """
 
 from sage.structure.sage_object import SageObject
@@ -93,8 +92,8 @@ class PartialInjection(SageObject):
         
     ::
         
-        sage: PartialInjection.random_instance(1000)   # random
-        A partial injection of size 1000, whose domain has size 969
+        sage: PartialInjection.random_instance(20)   # random
+        A partial injection of size 20, whose domain has size 17
 
     
     """

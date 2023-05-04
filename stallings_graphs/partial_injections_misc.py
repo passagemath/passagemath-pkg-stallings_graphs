@@ -90,12 +90,14 @@ def schema_of_partial_injection(sequence_profile,cycle_profile):
         - ``PartialInjection``
         
     EXAMPLES::
+
         sage: from stallings_graphs.partial_injections_misc import schema_of_partial_injection
         sage: P = schema_of_partial_injection([2,1],[2,3])
         sage: P
         A partial injection of size 8, whose domain has size 6
         
     ::
+
         sage: P._list_of_images
         [1, None, None, 4, 3, 6, 7, 5]
         
