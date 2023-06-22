@@ -61,8 +61,6 @@ Remains to be handled:
 
 - ``is_malnormal``, to check whether the subgroup is malnormal and, optionally, compute a witness of its non-malnormality
 
-- ``is_free_factor_of_``, to check whether the subgroup is a free factor of another and, optionally, to compute a complement (do I know how to do that in the modular group?)
-
 
 
 EXAMPLES::

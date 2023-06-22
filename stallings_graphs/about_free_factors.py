@@ -442,7 +442,7 @@ def compute_algebraic_extensions(H):
         sage: testH = FinitelyGeneratedSubgroup.from_generators(testgens,alphabet_type='abc')
         sage: compute_algebraic_extensions(testH)
         {0: [set(),
-          {3, 6, 12},
+          {3, 6, 11},
           [],
           {word: -2,-1,-2,1,
            word: -1,-2,-2,1,-2,-1,-2,1,
@@ -451,24 +451,22 @@ def compute_algebraic_extensions(H):
            word: -1,-2,-2,1,1,
            word: -1,-2,1,
            word: -1,2,2,1,
-           word: -1,2,2,2,1,
            word: 1,
            word: 2,
            word: 21,
            word: 221},
           True,
           False],
-         3: [{0, 6, 12}, set(), [word: -1,-2,1], set(), True, False],
-         6: [{0, 12}, {3}, [word: 21], {word: -1}, True, False],
-         12: [{0},
+         3: [{0, 6, 11}, set(), [word: -1,-2,1], set(), True, False],
+         6: [{0, 11}, {3}, [word: 21], {word: -1}, True, False],
+         11: [{0},
           {3, 6},
           [word: -1,-2,-2,1,-2,1],
           {word: -1,-2,1, word: -1,2, word: 2},
           True,
           False]}
-
-
-    """
+          
+      """
     original_graph = H.stallings_graph()
     original_basis = H.basis(alphabet_type = '123')
     original_possible_additional_generators = set_of_possible_additional_generators(original_graph)

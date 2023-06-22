@@ -1545,21 +1545,20 @@ class FinitelyGeneratedSubgroup(SageObject):
             sage: testH.algebraic_extensions()
             {0: [A subgroup of the free group of rank 2, whose Stallings graph has 10 vertices,
               set(),
-              {3, 6, 12},
+              {3, 6, 11},
               True],
              3: [A subgroup of the free group of rank 2, whose Stallings graph has 1 vertices,
-              {0, 6, 12},
+              {0, 6, 11},
               set(),
               True],
              6: [A subgroup of the free group of rank 2, whose Stallings graph has 3 vertices,
-              {0, 12},
+              {0, 11},
               {3},
               True],
-             12: [A subgroup of the free group of rank 2, whose Stallings graph has 8 vertices,
+             11: [A subgroup of the free group of rank 2, whose Stallings graph has 8 vertices,
               {0},
               {3, 6},
               True]}
-
         """
 
         original_basis = self.basis(alphabet_type='123')
