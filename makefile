@@ -5,9 +5,10 @@ PACKAGE = stallings_graphs
 
 # change to your sage command if needed
 
-#SAGEROOT = /usr/local/bin
+SAGEROOT = /usr/local/bin
 #SAGEROOT = /Users/pascalweil/GitBox/sage
-SAGEROOT = /Users/pascalweil/sagemath-forge/bin
+#SAGEROOT = /Users/pascalweil/sagemath-forge/bin
+#SAGEROOT = /Applications/SageMath-10-0.app/Contents/Frameworks/Sage.framework/Versions/10.0
 SAGE = $(SAGEROOT)/sage
 
 all: install ptest
