@@ -783,7 +783,7 @@ class FGSubgroup_of_modular(SageObject):
 
         """
         if size < 1:
-            raise ValueError('the argument is expected to be at least 1')
+            raise ValueError('the argument is expected to be at least 1 (and a multiple of 6)')
         # now size >= 1
         if size%6 != 0:
             raise ValueError('the argument is expected to be a multiple of 6')
