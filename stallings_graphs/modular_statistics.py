@@ -78,7 +78,7 @@ def bivariate_EGS_of_tau_2_structures(nmax):
          [0, 1/8, 0, 1/12, 0, 1/120, 0, 0]]
         
     """
-    from sage.all import QQ
+    from sage.rings.rational_field import Q as QQ
     T2 = [[QQ(0) for _ in range(n+3)] for n in range(nmax+1)]
     T2[0][0] = QQ(1); T2[1][1] = QQ(1); T2[2][0] = QQ(1/2); T2[2][2] = QQ(1/2)
     for n in range(3,nmax+1):
@@ -135,7 +135,7 @@ def trivariate_EGS_of_tau_3_structures(nmax):
           [0, 0, 0, 0, 0, 0, 0, 0],
           [0, 0, 0, 0, 0, 0, 0, 0]]]        
     """
-    from sage.all import QQ
+    from sage.rings.rational_field import Q as QQ
     T3 = [[[QQ(0) for k in range(n+4)] for ell in range(n+4)] for n in range(nmax)]
     T3[0][0][0] = QQ(1); T3[1][1][0] = QQ(1)
     T3[2][0][1] = QQ(1); T3[2][2][0] = QQ(1/2)
