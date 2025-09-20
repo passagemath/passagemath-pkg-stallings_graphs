@@ -42,8 +42,13 @@ setup(
     ], # classifiers list: https://pypi.python.org/pypi?%3Aaction=list_classifiers
     keywords = "SageMath Stallings Graphs Finitely Generated Subgroups Free Groups",
     packages = ['stallings_graphs'],
-#    install_requires = ['slabbe','train_track'],
-#    install_requires = ['slabbe'],
+    install_requires = ['slabbe', 'train_track'],
+    extras_require={
+        'passagemath': [
+            'slabbe[passagemath]',
+            'train_track[passagemath]',
+        ]
+    },
 #    cmdclass = {'test': SageTest} # adding a special setup command for tests
 )
 
